@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petrobangla &amp; KUET — Assistant Programmer (CSE) Complete Job Prep Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">AP</div>
+        <div>
+          <h1>Assistant Programmer (CSE) Master Prep Hub</h1>
+          <p class="subtitle">Petrobangla &amp; KUET • Syllabus + Q&amp;A Bank + Shortcuts + Viva &amp; Practical</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Quick Study Timer -->
+        <div class="timer-widget" aria-label="Study Timer">
+          <span class="timer-display" id="timerDisplay">25:00</span>
+          <button class="btn-icon" id="timerToggleBtn" title="Start / Pause Timer">▶</button>
+          <button class="btn-icon" id="timerModeBtn" title="Switch 25m / 50m">25m</button>
+          <button class="btn-icon" id="timerResetBtn" title="Reset Timer">↺</button>
+        </div>
+
+        <button class="btn btn-ghost" id="themeToggleBtn" title="Toggle Dark/Light Mode">🌙 Dark</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-bar" aria-label="Main Navigation">
+      <div class="container tabs-inner">
+        <button class="tab-btn active" data-tab="dashboard">📊 Dashboard &amp; Analysis</button>
+        <button class="tab-btn" data-tab="syllabus">📚 Syllabus <span class="tab-count" id="syllabusBadge">0/0</span></button>
+        <button class="tab-btn" data-tab="plan">📅 60-Day Plan <span class="tab-count" id="planBadge">0/60</span></button>
+        <button class="tab-btn" data-tab="qa">❓ Q&amp;A Bank <span class="tab-count" id="qaBadge">0/0</span></button>
+        <button class="tab-btn" data-tab="shortcuts">⚡ Shortcuts &amp; Memory</button>
+        <button class="tab-btn" data-tab="viva">🎤 Viva &amp; Practical</button>
+        <button class="tab-btn" data-tab="resources">📖 Books &amp; Backup</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== TAB 1: DASHBOARD & ANALYSIS ==================== -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <!-- Overall Progress Hero -->
+      <div class="hero-grid">
+        <div class="card hero-card">
+          <div class="hero-top">
+            <div>
+              <span class="eyebrow">Overall Job Prep Progress</span>
+              <h2 class="hero-percent" id="overallPercent">0%</h2>
+              <p class="muted" id="overallSummary">0 of 0 syllabus topics completed • 0 of 60 days checked</p>
+            </div>
+            <div class="hero-cta">
+              <button class="btn btn-primary" id="jumpTodayBtn">Go to Next Study Day →</button>
+            </div>
+          </div>
+          <div class="progress-bar lg">
+            <div class="progress-fill" id="overallBar" style="width: 0%"></div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Departmental (CSE)</div>
+              <div class="stat-val" id="deptStat">0 / 0</div>
+              <div class="progress-bar sm"><div class="progress-fill blue" id="deptBar"></div></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Non-Departmental</div>
+              <div class="stat-val" id="nonDeptStat">0 / 0</div>
+              <div class="progress-bar sm"><div class="progress-fill green" id="nonDeptBar"></div></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">MCQ Quiz Score</div>
+              <div class="stat-val" id="mcqDashStat">0 / 0</div>
+              <div class="progress-bar sm"><div class="progress-fill purple" id="mcqDashBar"></div></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Starred for Revision</div>
+              <div class="stat-val" id="revisionStat">0 topics</div>
+              <button class="link-btn" id="viewRevisionBtn">Review starred →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exam Countdown & Daily Routine Card -->
+        <div class="card side-card">
+          <h3>⏳ Exam Countdowns</h3>
+          <p class="muted small">Exam date announce hole ekhane set kore rakho:</p>
+          <div class="countdown-list">
+            <div class="countdown-item">
+              <div class="countdown-head">
+                <strong>Petrobangla</strong>
+                <span class="countdown-days" id="petroDaysLeft">Set date</span>
+              </div>
+              <input type="date" id="petroDateInput" class="date-input" aria-label="Petrobangla exam date" />
+            </div>
+            <div class="countdown-item">
+              <div class="countdown-head">
+                <strong>KUET</strong>
+                <span class="countdown-days" id="kuetDaysLeft">Set date</span>
+              </div>
+              <input type="date" id="kuetDateInput" class="date-input" aria-label="KUET exam date" />
+            </div>
+          </div>
+
+          <hr class="divider" />
+          <h3>⏰ Daily 4.5-Hour Split</h3>
+          <ul class="routine-list">
+            <li><span class="dot blue"></span><strong>2.5 hrs:</strong> Core CSE (Theory + Code/SQL/Math)</li>
+            <li><span class="dot green"></span><strong>1.5 hrs:</strong> Non-Dept (Bangla / Eng / Math / GK)</li>
+            <li><span class="dot amber"></span><strong>0.5–1 hr:</strong> Q&amp;A Bank + Shortcuts Revision</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Exam Profiles Side-by-Side -->
+      <h3 class="section-heading">🎯 Target Exam Patterns &amp; Focus (Petrobangla vs KUET)</h3>
+      <div class="exam-grid" id="examProfilesGrid"></div>
+
+      <!-- Deep Exam Marks & ROI Analysis -->
+      <h3 class="section-heading">🔬 Deep Exam Analysis &amp; Marks Weightage (ROI Breakdown)</h3>
+      <div class="exam-grid" id="analysisGrid"></div>
+
+      <div class="card" style="margin-top: 16px;">
+        <div class="analysis-top-head">
+          <div>
+            <h3>🔥 Top 10 "Guaranteed Marks" High-Yield Topics</h3>
+            <p class="muted small">Ei 10ta area master korle Petrobangla &amp; KUET-er 65–75% marks direct cover hoye jabe!</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="analysis-table" id="guaranteedTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>High-Yield Topic</th>
+                <th>Frequency</th>
+                <th>Exam Focus</th>
+                <th>Typical Weight</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="insights-box" id="killerInsightsBox"></div>
+      </div>
+
+      <!-- Subject-wise Progress Overview -->
+      <h3 class="section-heading">📈 Subject-wise Completion Breakdown</h3>
+      <div class="subject-progress-grid" id="subjectProgressGrid"></div>
+    </section>
+
+    <!-- ==================== TAB 2: FULL SYLLABUS ==================== -->
+    <section id="tab-syllabus" class="tab-panel">
+      <div class="card filter-card">
+        <div class="filter-row">
+          <div class="search-wrap">
+            <input type="search" id="searchInput" class="search-input" placeholder="Search topic, SQL, Subnetting, কারক, Pointers, K-Map..." />
+          </div>
+          <select id="trackFilter" class="select-input" aria-label="Filter by Track">
+            <option value="all">All Tracks (CSE + Non-Dept)</option>
+            <option value="departmental">Departmental (CSE Subjective)</option>
+            <option value="non-departmental">Non-Departmental (General)</option>
+          </select>
+          <select id="formatFilter" class="select-input" aria-label="Filter by Exam Format">
+            <option value="all">All Formats (MCQ &amp; Written)</option>
+            <option value="MCQ">MCQ Focused</option>
+            <option value="Written">Written Focused</option>
+            <option value="Both">Both MCQ &amp; Written</option>
+          </select>
+          <select id="examFilter" class="select-input" aria-label="Filter by Target Exam">
+            <option value="all">Both Exams</option>
+            <option value="Petrobangla">Petrobangla Priority</option>
+            <option value="KUET">KUET Priority</option>
+          </select>
+          <select id="statusFilter" class="select-input" aria-label="Filter by Status">
+            <option value="all">All Status</option>
+            <option value="pending">Pending Only</option>
+            <option value="done">Completed Only</option>
+            <option value="revision">★ Marked for Revision</option>
+            <option value="high">🔥 High-Yield Only</option>
+          </select>
+        </div>
+        <div class="filter-meta">
+          <span id="filterResultCount" class="muted small">Showing all topics</span>
+          <div class="filter-actions">
+            <button class="btn btn-sm btn-ghost" id="expandAllBtn">Expand All</button>
+            <button class="btn btn-sm btn-ghost" id="collapseAllBtn">Collapse All</button>
+            <button class="btn btn-sm btn-ghost" id="clearFiltersBtn">Reset Filters</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="syllabusContainer" class="syllabus-list"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 60-DAY STUDY PLAN ==================== -->
+    <section id="tab-plan" class="tab-panel">
+      <div class="card phase-bar-card">
+        <div class="phase-header">
+          <div>
+            <h2>📅 60-Day Balanced Study Roadmap</h2>
+            <p class="muted small">Daily 4–5 hours: 2.5h CSE + 1.5h Non-Dept + 0.5–1h Practice/Revision</p>
+          </div>
+          <div class="phase-pills" id="phaseFilterPills">
+            <button class="pill active" data-phase="all">All 60 Days</button>
+            <button class="pill" data-phase="1">Phase 1: Foundation (1–20)</button>
+            <button class="pill" data-phase="2">Phase 2: Systems &amp; Core (21–40)</button>
+            <button class="pill" data-phase="3">Phase 3: Written &amp; Past Papers (41–52)</button>
+            <button class="pill" data-phase="4">Phase 4: Mocks &amp; Viva (53–60)</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="planGrid" class="plan-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 4: Q&A BANK (MCQ + WRITTEN) ==================== -->
+    <section id="tab-qa" class="tab-panel">
+      <div class="card qa-toolbar">
+        <div class="qa-toolbar-top">
+          <div>
+            <h2>❓ Complete Question &amp; Answer Bank (MCQ + Written)</h2>
+            <p class="muted small">CSE Subjective, বাংলা, English, Math &amp; GK — interactive self-test &amp; exam-ready written solutions</p>
+          </div>
+          <div class="qa-mode-switch" id="qaModeSwitch">
+            <button class="pill active" data-qa-mode="mcq">📝 MCQ Practice (<span id="mcqTotalLabel">0</span>)</button>
+            <button class="pill" data-qa-mode="written">✍️ Written Model Q&amp;A (<span id="writtenTotalLabel">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="qa-controls-row">
+          <div class="phase-pills" id="qaSubjectPills">
+            <button class="pill active" data-qa-subj="all">All Subjects</button>
+            <button class="pill" data-qa-subj="CSE">💻 CSE Subjective</button>
+            <button class="pill" data-qa-subj="Bangla">📖 বাংলা</button>
+            <button class="pill" data-qa-subj="English">✍️ English</button>
+            <button class="pill" data-qa-subj="Math">🧮 Math &amp; Analytical</button>
+            <button class="pill" data-qa-subj="GK">🌍 GK &amp; Energy</button>
+          </div>
+
+          <div class="qa-right-controls" id="mcqActionBar">
+            <span class="score-pill" id="mcqScorePill">Score: 0 / 0</span>
+            <label class="toggle-inline">
+              <input type="checkbox" id="studyModeToggle" />
+              Study Mode (Show Answers)
+            </label>
+            <button class="btn btn-sm btn-ghost" id="resetMcqBtn">↺ Reset Quiz</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="qaContainer" class="qa-list"></div>
+    </section>
+
+    <!-- ==================== TAB 5: SHORTCUTS & MEMORY HACKS ==================== -->
+    <section id="tab-shortcuts" class="tab-panel">
+      <div class="card phase-bar-card">
+        <div class="phase-header">
+          <div>
+            <h2>⚡ Topic-Wise Shortcut Techniques &amp; Memory Hacks</h2>
+            <p class="muted small">Quick-solve formulas, Subnetting &amp; Big-O cheat codes, বাংলা ছন্দ, English rules, Math 10-sec tricks &amp; GK timelines</p>
+          </div>
+          <div class="phase-pills" id="shortcutSubjectPills">
+            <button class="pill active" data-sc-subj="all">All Subjects</button>
+            <button class="pill" data-sc-subj="CSE">💻 CSE</button>
+            <button class="pill" data-sc-subj="Bangla">📖 বাংলা</button>
+            <button class="pill" data-sc-subj="English">✍️ English</button>
+            <button class="pill" data-sc-subj="Math">🧮 Math</button>
+            <button class="pill" data-sc-subj="GK">🌍 GK</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="shortcutsGrid" class="shortcuts-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 6: VIVA & PRACTICAL ==================== -->
+    <section id="tab-viva" class="tab-panel">
+      <div class="card phase-bar-card">
+        <div class="phase-header">
+          <div>
+            <h2>🎤 Practical Lab Test &amp; Viva Voce Mastery</h2>
+            <p class="muted small">KUET &amp; Petrobangla Assistant Programmer — Live Coding, SQL, Linux/Network CLI &amp; Board Viva Q&amp;A</p>
+          </div>
+          <div class="phase-pills" id="vivaSectionPills">
+            <button class="pill active" data-viva-view="all">All (Practical + Viva)</button>
+            <button class="pill" data-viva-view="practical">🖥️ Practical Lab Test</button>
+            <button class="pill" data-viva-view="viva">🎙️ Viva Voce Q&amp;A</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Practical Section -->
+      <div id="practicalBlock">
+        <h3 class="section-heading">🖥️ Part 1: Practical / Lab Test Preparation (Coding, SQL, CLI, Web)</h3>
+        <div id="practicalGrid" class="exam-grid"></div>
+      </div>
+
+      <!-- Viva Section -->
+      <div id="vivaBlock">
+        <h3 class="section-heading">🎙️ Part 2: Viva Voce Board Q&amp;A (Petrobangla, KUET &amp; CSE Rapid-Fire)</h3>
+        <div id="vivaCategoriesContainer" class="syllabus-list"></div>
+
+        <div class="card" style="margin-top: 18px;">
+          <h3>✅ Viva &amp; Practical Day Final Checklist</h3>
+          <p class="muted small">Exam/Viva board-e jaoyar age egulo check kore nao:</p>
+          <div id="vivaChecklistContainer" class="viva-checklist"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: BOOKS, STRATEGY & BACKUP ==================== -->
+    <section id="tab-resources" class="tab-panel">
+      <div class="resources-grid">
+        <div class="card">
+          <h3>📚 Recommended Booklist (Bangladesh IT Job Prep)</h3>
+          <div id="booksList" class="resource-list"></div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <h3>🌐 Best Free Practice Websites</h3>
+            <div id="websitesList" class="resource-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>🧠 Exam Hall &amp; Study Strategy</h3>
+            <div id="tipsList" class="tips-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>💾 Save / Backup Your Progress</h3>
+            <p class="muted small">Progress auto-saves in this browser's localStorage. Export a JSON backup anytime so you never lose data.</p>
+            <div class="backup-actions">
+              <button class="btn btn-primary" id="exportBtn">⬇ Export Progress (JSON)</button>
+              <label class="btn btn-ghost file-btn">
+                ⬆ Import Backup
+                <input type="file" id="importInput" accept="application/json" hidden />
+              </label>
+              <button class="btn btn-danger" id="resetProgressBtn">🗑 Reset All Progress</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Topic Notes Modal -->
+  <div class="modal-backdrop" id="noteModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Personal Study Note</span>
+          <h3 id="noteModalTitle">Topic Title</h3>
+        </div>
+        <button class="btn-icon" id="closeNoteModal" aria-label="Close">✕</button>
+      </div>
+      <textarea id="noteTextarea" rows="7" placeholder="Write formulas, tricky MCQ notes, weak points, or links for this topic..."></textarea>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="clearNoteBtn">Clear Note</button>
+        <button class="btn btn-primary" id="saveNoteBtn">Save Note</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Built for <strong>Petrobangla &amp; KUET Assistant Programmer (CSE)</strong> Complete Preparation • All data &amp; progress stored locally.</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="study_mastery_data.js"></script>
+  <script src="qa_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
