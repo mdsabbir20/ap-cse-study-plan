@@ -1366,6 +1366,91 @@ h1, h2, h3, h4, p {
   border-color: var(--green);
 }
 
+/* ==================== SMART ADVISOR & DEEP STUDY NOTES ==================== */
+.advisor-card {
+  margin-top: 18px;
+  border-left: 4px solid var(--primary);
+}
+
+.advisor-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.advisor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.advisor-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px 14px;
+  font-size: 0.84rem;
+}
+
+.advisor-item strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.88rem;
+}
+
+.deep-chapter-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.deep-chapter-card.read-done {
+  border-color: var(--green);
+}
+
+.deep-chapter-body {
+  border-top: 1px solid var(--border);
+  padding: 16px 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.deep-chapter-card.collapsed .deep-chapter-body {
+  display: none;
+}
+
+.deep-chapter-card.collapsed .chevron {
+  transform: rotate(-90deg);
+}
+
+.deep-section {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 13px 15px;
+}
+
+.deep-section h4 {
+  font-size: 0.94rem;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.deep-section pre {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 960px) {
   .hero-grid,
@@ -1373,7 +1458,8 @@ h1, h2, h3, h4, p {
   .resources-grid,
   .plan-grid,
   .shortcuts-grid,
-  .insights-box {
+  .insights-box,
+  .advisor-grid {
     grid-template-columns: 1fr;
   }
 

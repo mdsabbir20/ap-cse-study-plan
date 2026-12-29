@@ -35,6 +35,7 @@
     <nav class="tabs-bar" aria-label="Main Navigation">
       <div class="container tabs-inner">
         <button class="tab-btn active" data-tab="dashboard">📊 Dashboard &amp; Analysis</button>
+        <button class="tab-btn" data-tab="notes">📘 Deep Study Notes <span class="tab-count" id="notesBadge">0/16</span></button>
         <button class="tab-btn" data-tab="syllabus">📚 Syllabus <span class="tab-count" id="syllabusBadge">0/0</span></button>
         <button class="tab-btn" data-tab="plan">📅 60-Day Plan <span class="tab-count" id="planBadge">0/60</span></button>
         <button class="tab-btn" data-tab="qa">❓ Q&amp;A Bank <span class="tab-count" id="qaBadge">0/0</span></button>
@@ -120,6 +121,18 @@
         </div>
       </div>
 
+      <!-- Smart Dynamic Study Advisor -->
+      <div class="card advisor-card" id="smartAdvisorCard">
+        <div class="advisor-head">
+          <div>
+            <span class="eyebrow">Live Smart Study Advisor</span>
+            <h3>🧠 Personalized Next-Step Suggestions (Based on Your Progress)</h3>
+          </div>
+          <span class="score-pill" id="advisorReadinessBadge">Readiness: 0%</span>
+        </div>
+        <div id="advisorList" class="advisor-grid"></div>
+      </div>
+
       <!-- Exam Profiles Side-by-Side -->
       <h3 class="section-heading">🎯 Target Exam Patterns &amp; Focus (Petrobangla vs KUET)</h3>
       <div class="exam-grid" id="examProfilesGrid"></div>
@@ -152,9 +165,66 @@
         <div class="insights-box" id="killerInsightsBox"></div>
       </div>
 
+      <!-- 270-Hour Allocation & Perfect Suggestion Playbook -->
+      <h3 class="section-heading">🏆 Perfect Preparation Playbook &amp; 270-Hour Allocation (60 Days × 4.5h)</h3>
+      <div class="exam-grid">
+        <div class="card">
+          <h4>⏱️ Optimal 270-Hour Time Split</h4>
+          <p class="muted small">60 dine 270 ghonta ei ratio-te porle Petrobangla ar KUET duitatei balanced strong hoba:</p>
+          <div class="table-wrap">
+            <table class="analysis-table" id="hourAllocTable">
+              <thead>
+                <tr>
+                  <th>Subject / Activity</th>
+                  <th>Hours</th>
+                  <th>Target Outcome</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>🎯 Expert Job-Winning Suggestions</h4>
+          <p class="muted small">Zero theke shuru kore final selection porjonto proven strategy:</p>
+          <div id="perfectSuggestionsList" class="tips-list"></div>
+        </div>
+      </div>
+
       <!-- Subject-wise Progress Overview -->
       <h3 class="section-heading">📈 Subject-wise Completion Breakdown</h3>
       <div class="subject-progress-grid" id="subjectProgressGrid"></div>
+    </section>
+
+    <!-- ==================== TAB: DEEP STUDY NOTES ==================== -->
+    <section id="tab-notes" class="tab-panel">
+      <div class="card qa-toolbar">
+        <div class="qa-toolbar-top">
+          <div>
+            <h2>📘 Deep In-Depth Study Notes (16 Complete Chapters)</h2>
+            <p class="muted small">Textbook-grade structured notes covering CSE Subjective, বাংলা ব্যাকরণ ও সাহিত্য, English, Math, Analytical &amp; Petrobangla/KUET GK</p>
+          </div>
+          <div class="qa-right-controls">
+            <input type="search" id="notesSearchInput" class="search-input" style="min-width: 240px;" placeholder="Search notes (e.g. VLAN, BCNF, কারক, K-Map, BAPEX)..." />
+          </div>
+        </div>
+        <div class="qa-controls-row">
+          <div class="phase-pills" id="notesSubjectPills">
+            <button class="pill active" data-note-subj="all">All 16 Chapters</button>
+            <button class="pill" data-note-subj="CSE">💻 CSE (9)</button>
+            <button class="pill" data-note-subj="Bangla">📖 বাংলা (2)</button>
+            <button class="pill" data-note-subj="English">✍️ English (1)</button>
+            <button class="pill" data-note-subj="Math">🧮 Math &amp; Analytical (2)</button>
+            <button class="pill" data-note-subj="GK">🌍 BD, Petrobangla &amp; KUET GK (2)</button>
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-sm btn-ghost" id="expandNotesBtn">Expand All</button>
+            <button class="btn btn-sm btn-ghost" id="collapseNotesBtn">Collapse All</button>
+          </div>
+        </div>
+      </div>
+      <div id="deepNotesContainer" class="syllabus-list"></div>
     </section>
 
     <!-- ==================== TAB 2: FULL SYLLABUS ==================== -->
@@ -247,10 +317,17 @@
           </div>
 
           <div class="qa-right-controls" id="mcqActionBar">
+            <input type="search" id="qaSearchInput" class="search-input" style="width: 200px;" placeholder="Search Q&amp;A..." />
+            <select id="mcqStatusFilter" class="select-input" style="width: auto;" aria-label="Filter MCQ Status">
+              <option value="all">All MCQs</option>
+              <option value="unanswered">Unanswered Only</option>
+              <option value="wrong">❌ Wrong Only (Weak Drill)</option>
+              <option value="correct">✅ Correct Only</option>
+            </select>
             <span class="score-pill" id="mcqScorePill">Score: 0 / 0</span>
             <label class="toggle-inline">
               <input type="checkbox" id="studyModeToggle" />
-              Study Mode (Show Answers)
+              Study Mode
             </label>
             <button class="btn btn-sm btn-ghost" id="resetMcqBtn">↺ Reset Quiz</button>
           </div>
@@ -379,7 +456,9 @@
 
   <script src="data.js"></script>
   <script src="study_mastery_data.js"></script>
+  <script src="deep_notes_data.js"></script>
   <script src="qa_data.js"></script>
+  <script src="qa_extra_data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

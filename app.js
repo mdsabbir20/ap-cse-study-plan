@@ -12,16 +12,22 @@
     collapsedSubjects: {},
     mcqAnswers: {},
     masteredWritten: {},
-    vivaChecks: {}
+    vivaChecks: {},
+    readNotes: {},
+    collapsedNotes: {}
   };
 
   let state = loadState();
   let activePhase = 'all';
   let activeNoteTopicId = null;
 
+  // Deep Notes filter state
+  let notesSubject = 'all';
+
   // Q&A Bank state
   let qaMode = 'mcq'; // 'mcq' | 'written'
   let qaSubject = 'all';
+  let mcqStatusFilter = 'all';
   let studyMode = false;
   let openWritten = {};
 
@@ -107,6 +113,10 @@
     document.getElementById('syllabusBadge').textContent = `${doneTopics}/${totalTopics}`;
     document.getElementById('planBadge').textContent = `${doneDays}/60`;
 
+    // Deep Notes read counter
+    const readNotesCount = DEEP_NOTES.filter(n => state.readNotes[n.id]).length;
+    document.getElementById('notesBadge').textContent = `${readNotesCount}/${DEEP_NOTES.length}`;
+
     // MCQ Score metrics
     const mcqCorrect = MCQ_BANK.filter(q => state.mcqAnswers[q.id] === q.ans).length;
     const mcqAttempted = MCQ_BANK.filter(q => state.mcqAnswers[q.id] !== undefined).length;
@@ -153,6 +163,63 @@
     }).join('');
 
     renderCountdowns();
+    renderSmartAdvisor(deptDone, dept.length, nonDeptDone, nonDept.length, readNotesCount, mcqCorrect, mcqAttempted, doneDays);
+  }
+
+  function renderSmartAdvisor(deptDone, deptTotal, nonDeptDone, nonDeptTotal, readNotesCount, mcqCorrect, mcqAttempted, doneDays) {
+    const deptPct = deptTotal ? Math.round((deptDone / deptTotal) * 100) : 0;
+    const nonDeptPct = nonDeptTotal ? Math.round((nonDeptDone / nonDeptTotal) * 100) : 0;
+    const notesPct = DEEP_NOTES.length ? Math.round((readNotesCount / DEEP_NOTES.length) * 100) : 0;
+    const mcqPct = MCQ_BANK.length ? Math.round((mcqCorrect / MCQ_BANK.length) * 100) : 0;
+    const readiness = Math.round((deptPct * 0.35) + (nonDeptPct * 0.25) + (notesPct * 0.20) + (mcqPct * 0.20));
+
+    document.getElementById('advisorReadinessBadge').textContent = `Job Readiness: ${readiness}%`;
+
+    // Find weakest MCQ subject
+    const subjects = ['CSE', 'Bangla', 'English', 'Math', 'GK'];
+    let weakestSubj = 'CSE';
+    let lowestRate = 101;
+    subjects.forEach(s => {
+      const qs = MCQ_BANK.filter(q => q.subject === s);
+      const corr = qs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
+      const rate = qs.length ? Math.round((corr / qs.length) * 100) : 0;
+      if (rate < lowestRate) {
+        lowestRate = rate;
+        weakestSubj = s;
+      }
+    });
+
+    const wrongCount = MCQ_BANK.filter(q => state.mcqAnswers[q.id] !== undefined && state.mcqAnswers[q.id] !== q.ans).length;
+
+    const cards = [
+      {
+        title: deptPct < nonDeptPct ? '💻 Boost CSE Subjective Priority' : (nonDeptPct < deptPct - 10 ? '⚖️ Balance Non-Dept for Petrobangla' : '📘 Deep Learning First Step'),
+        body: readNotesCount < 4
+          ? `Start with "Deep Study Notes" (${readNotesCount}/${DEEP_NOTES.length} chapters read). Read C Programming, DBMS/SQL & Networking first — they cover 40%+ of KUET & Petrobangla written marks!`
+          : deptPct < nonDeptPct
+            ? `Your CSE (${deptPct}%) is behind Non-Dept (${nonDeptPct}%). Prioritize handwritten C code, SQL JOINs, and VLSM Subnetting today.`
+            : `Your CSE (${deptPct}%) is ahead of Non-Dept (${nonDeptPct}%). Don't ignore Bangla, English & Math — they are 50–60% of Petrobangla's score!`
+      },
+      {
+        title: wrongCount > 0 ? `❌ Fix ${wrongCount} Wrong MCQs Now` : `🎯 Weakest Q&A Area: ${weakestSubj} (${lowestRate}%)`,
+        body: wrongCount > 0
+          ? `You currently have ${wrongCount} missed MCQs. Open Q&A Bank → Filter "Wrong Only" and re-solve them until you hit 0 mistakes!`
+          : `Practice ${weakestSubj} MCQs in the Q&A Bank (${mcqAttempted}/${MCQ_BANK.length} attempted so far) and review its Shortcuts card to lock quick marks.`
+      },
+      {
+        title: doneDays < 10 ? '📅 Build Your Daily 60-Day Streak' : '✍️ Paper Practice & Viva Edge',
+        body: doneDays < 10
+          ? `Day ${doneDays + 1} is waiting in the 60-Day Plan! Stick to 2.5h CSE + 1.5h Non-Dept + 1h Q&A Practice every single day.`
+          : `You completed ${doneDays}/60 days! Practice writing 2 SQL queries + 1 C program on blank paper daily, and review Petrobangla/KUET Viva answers.`
+      }
+    ];
+
+    document.getElementById('advisorList').innerHTML = cards.map(c => `
+      <div class="advisor-item">
+        <strong>${escapeHtml(c.title)}</strong>
+        <p class="muted">${escapeHtml(c.body)}</p>
+      </div>
+    `).join('');
   }
 
   function renderExamProfiles() {
@@ -221,6 +288,78 @@
     document.getElementById('killerInsightsBox').innerHTML = EXAM_ANALYSIS.killerInsights.map(ins => `
       <div class="insight-item">🎯 ${escapeHtml(ins)}</div>
     `).join('');
+
+    document.querySelector('#hourAllocTable tbody').innerHTML = EXAM_ANALYSIS.hourAllocation.map(h => `
+      <tr>
+        <td><strong>${escapeHtml(h.area)}</strong></td>
+        <td><span class="badge badge-dept">${escapeHtml(h.hours)} (${escapeHtml(h.pct)})</span></td>
+        <td class="muted small">${escapeHtml(h.goal)}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('perfectSuggestionsList').innerHTML = EXAM_ANALYSIS.perfectSuggestions.map(p => `
+      <div class="tip-box">
+        <strong>${escapeHtml(p.title)}</strong>
+        <p class="muted small">${escapeHtml(p.body)}</p>
+      </div>
+    `).join('');
+  }
+
+  // ==================== DEEP STUDY NOTES ====================
+  function renderDeepNotes() {
+    const query = (document.getElementById('notesSearchInput').value || '').trim().toLowerCase();
+    const container = document.getElementById('deepNotesContainer');
+
+    const filtered = DEEP_NOTES.filter(ch => {
+      if (notesSubject !== 'all' && ch.subject !== notesSubject) return false;
+      if (query) {
+        const hay = `${ch.title} ${ch.summary} ${ch.subject} ${ch.sections.map(s => `${s.heading} ${s.content}`).join(' ')}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      container.innerHTML = '<div class="card empty-state"><p>No study chapters match your search. Try another keyword or switch to "All 16 Chapters".</p></div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(ch => {
+      const isRead = !!state.readNotes[ch.id];
+      const isCollapsed = !!state.collapsedNotes[ch.id] && !query;
+      return `
+        <article class="deep-chapter-card ${isRead ? 'read-done' : ''} ${isCollapsed ? 'collapsed' : ''}">
+          <div class="subject-header" data-toggle-note-ch="${ch.id}">
+            <div class="subject-title-wrap">
+              <div>
+                <div class="badges" style="margin-bottom: 4px;">
+                  <span class="badge badge-dept">${escapeHtml(ch.subject)}</span>
+                  <span class="badge badge-written">${escapeHtml(ch.badge)}</span>
+                  <span class="badge badge-mcq">⏱ ${escapeHtml(ch.readTime)}</span>
+                </div>
+                <h3>${escapeHtml(ch.title)}</h3>
+                <p class="muted small">${escapeHtml(ch.summary)}</p>
+              </div>
+            </div>
+            <div class="subject-right">
+              <label class="toggle-inline" onclick="event.stopPropagation()">
+                <input type="checkbox" data-read-note="${ch.id}" ${isRead ? 'checked' : ''} />
+                ${isRead ? 'Mastered' : 'Mark Read'}
+              </label>
+              <span class="chevron">▼</span>
+            </div>
+          </div>
+          <div class="deep-chapter-body">
+            ${ch.sections.map(sec => `
+              <div class="deep-section">
+                <h4>${escapeHtml(sec.heading)}</h4>
+                <pre>${escapeHtml(sec.content)}</pre>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `;
+    }).join('');
   }
 
   function renderCountdowns() {
@@ -421,9 +560,25 @@
     document.getElementById('mcqActionBar').style.display = qaMode === 'mcq' ? 'flex' : 'none';
 
     const container = document.getElementById('qaContainer');
+    const qaQuery = (document.getElementById('qaSearchInput').value || '').trim().toLowerCase();
 
     if (qaMode === 'mcq') {
-      const list = qaSubject === 'all' ? MCQ_BANK : MCQ_BANK.filter(q => q.subject === qaSubject);
+      const list = MCQ_BANK.filter(q => {
+        if (qaSubject !== 'all' && q.subject !== qaSubject) return false;
+        if (qaQuery) {
+          const hay = `${q.q} ${q.topic} ${q.exp} ${q.options.join(' ')}`.toLowerCase();
+          if (!hay.includes(qaQuery)) return false;
+        }
+        const picked = state.mcqAnswers[q.id];
+        if (mcqStatusFilter === 'unanswered' && picked !== undefined) return false;
+        if (mcqStatusFilter === 'wrong' && (picked === undefined || picked === q.ans)) return false;
+        if (mcqStatusFilter === 'correct' && picked !== q.ans) return false;
+        return true;
+      });
+      if (!list.length) {
+        container.innerHTML = '<div class="card empty-state"><p>No MCQs match this filter! (Great job if you were filtering "Wrong Only" 🎉)</p></div>';
+        return;
+      }
       const letters = ['A', 'B', 'C', 'D'];
       container.innerHTML = list.map((q, idx) => {
         const picked = state.mcqAnswers[q.id];
@@ -820,7 +975,50 @@
       renderPlan();
     });
 
+    // Deep Study Notes controls
+    document.getElementById('notesSearchInput').addEventListener('input', renderDeepNotes);
+    document.getElementById('notesSubjectPills').addEventListener('click', e => {
+      const pill = e.target.closest('[data-note-subj]');
+      if (!pill) return;
+      notesSubject = pill.dataset.noteSubj;
+      document.querySelectorAll('#notesSubjectPills .pill').forEach(p => {
+        p.classList.toggle('active', p === pill);
+      });
+      renderDeepNotes();
+    });
+    document.getElementById('expandNotesBtn').addEventListener('click', () => {
+      state.collapsedNotes = {};
+      saveState();
+      renderDeepNotes();
+    });
+    document.getElementById('collapseNotesBtn').addEventListener('click', () => {
+      DEEP_NOTES.forEach(n => { state.collapsedNotes[n.id] = true; });
+      saveState();
+      renderDeepNotes();
+    });
+    document.getElementById('deepNotesContainer').addEventListener('click', e => {
+      const head = e.target.closest('[data-toggle-note-ch]');
+      if (!head || e.target.closest('input') || e.target.closest('label')) return;
+      const id = head.dataset.toggleNoteCh;
+      state.collapsedNotes[id] = !state.collapsedNotes[id];
+      saveState();
+      head.parentElement.classList.toggle('collapsed', state.collapsedNotes[id]);
+    });
+    document.getElementById('deepNotesContainer').addEventListener('change', e => {
+      const cb = e.target.closest('[data-read-note]');
+      if (!cb) return;
+      state.readNotes[cb.dataset.readNote] = cb.checked;
+      saveState();
+      renderDashboard();
+      renderDeepNotes();
+    });
+
     // Q&A Bank controls
+    document.getElementById('qaSearchInput').addEventListener('input', renderQABank);
+    document.getElementById('mcqStatusFilter').addEventListener('change', e => {
+      mcqStatusFilter = e.target.value;
+      renderQABank();
+    });
     document.getElementById('qaModeSwitch').addEventListener('click', e => {
       const pill = e.target.closest('[data-qa-mode]');
       if (!pill) return;
@@ -980,6 +1178,7 @@
           saveState();
           applyTheme();
           renderDashboard();
+          renderDeepNotes();
           renderSyllabus();
           renderPlan();
           renderQABank();
@@ -999,6 +1198,7 @@
       saveState();
       applyTheme();
       renderDashboard();
+      renderDeepNotes();
       renderSyllabus();
       renderPlan();
       renderQABank();
@@ -1013,6 +1213,7 @@
     renderExamProfiles();
     renderExamAnalysis();
     renderDashboard();
+    renderDeepNotes();
     renderSyllabus();
     renderPlan();
     renderQABank();

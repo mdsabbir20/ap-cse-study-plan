@@ -45,6 +45,34 @@ const EXAM_ANALYSIS = {
     'KUET-e selection depend kore DEPTH & NEATNESS-er upor: error-free handwritten C/C++ code, clean ER/Gantt/Tree diagrams, ar Practical exam-e fast SQL/coding execution.',
     'Negative Marking Rule: MCQ-te 0.25 ba 0.50 negative thakle 50/50 sure na hole skip koro. 80ta attempt kore 74 correct > 100ta attempt kore 70 correct!',
     'Written Answer Presentation Trick: Short note-e paragraph na likhe Definition (1 line) → Key Bullet Points (3–4) → Small Diagram/Example dao. Examiner 5 sec-e full marks dibe!'
+  ],
+  hourAllocation: [
+    { area: 'Programming (C/C++/OOP) + Handwritten Coding', hours: '40 hrs', pct: '15%', goal: 'Zero syntax error on paper + fast pointer/recursion trace' },
+    { area: 'DBMS & SQL (Joins, Subquery, ER, Normalization)', hours: '35 hrs', pct: '13%', goal: '100% score on SQL queries & 1NF–BCNF questions' },
+    { area: 'Computer Networks & Cyber Security', hours: '30 hrs', pct: '11%', goal: 'Master VLSM Subnetting in <3 mins + OSI/Ports/OWASP' },
+    { area: 'DSA, OS, DLD/COA, SE & Web Tech', hours: '45 hrs', pct: '17%', goal: 'Sorting table, Graph dry runs, Gantt/Banker/Paging, K-Map, REST' },
+    { area: 'English (Grammar, Vocab, Translation, Focus)', hours: '30 hrs', pct: '11%', goal: '15–18/20 in Petrobangla & strong written clarity for KUET' },
+    { area: 'Math & Analytical Ability (Speed + Written)', hours: '30 hrs', pct: '11%', goal: 'Solve 15–18 arithmetic/analytical Qs in 15–20 mins' },
+    { area: 'বাংলা (ব্যাকরণ, সাহিত্য ও লিখিত) + GK (BD/Energy/KUET)', hours: '30 hrs', pct: '11%', goal: 'Lock easy 20–25 Non-Dept marks in Petrobangla' },
+    { area: 'Past Papers, Full Mocks, Practical Lab & Viva', hours: '30 hrs', pct: '11%', goal: '4 full timed mocks + Live SQL/C coding + Viva confidence' }
+  ],
+  perfectSuggestions: [
+    {
+      title: '🚀 Starting From Zero? Follow the "3-Layer Method"',
+      body: '1st Pass (Days 1–40): Read the chapter in "Deep Study Notes" → memorize its card in "Shortcuts & Memory" → immediately solve its MCQs in "Q&A Bank". Never read passively without testing yourself! 2nd Pass (Days 41–52): Close notes and write C code, SQL, Subnetting & Math on blank paper. 3rd Pass (Days 53–60): Drill ONLY Wrong MCQs + Starred Topics + 4 Timed Mocks.'
+    },
+    {
+      title: '⛽ How to Score 80+ in Petrobangla (Hybrid Pattern)',
+      body: 'Petrobangla is won on SPEED + ZERO SILLY MISTAKES. Finish Non-Dept (Bangla, GK, English) first in 20–25 minutes (freeing 40+ mins for CSE Written + Math). Make sure you know Petrobangla\'s 13 subsidiaries, gas fields & energy GK — it gives easy bonus marks in both MCQ and Viva!'
+    },
+    {
+      title: '🎓 How to Rank Top 3 in KUET (Written + Practical)',
+      body: 'KUET examiners are Engineering University Professors — they reward clean algorithms, exact Big-O complexity, error-free C/C++ code, properly normalized ER/SQL schemas, and neat diagrams (Gantt chart, K-Map, Tree, OSI). Practice coding & MySQL queries without Google/ChatGPT before Practical Day!'
+    },
+    {
+      title: '⚠️ 5 Deadly Mistakes That Fail 85% of CSE Candidates',
+      body: '(1) Studying ONLY CSE and failing Non-Dept cut-off in Petrobangla. (2) Coding only in VS Code/IDE and freezing when writing C/SQL on paper. (3) Ignoring IPv4 Subnetting & OS numerical math (guaranteed 10–15 marks!). (4) Reading 5 big books instead of mastering 1 structured syllabus + past papers. (5) Blindly guessing MCQs with 0.25/0.50 negative marking.'
+    }
   ]
 };
 
@@ -308,6 +336,85 @@ const SHORTCUTS_DATA = [
       'KUET: Khulna University of Engineering & Technology — Est. 1967 (Khulna Engg College) → BIT Khulna (1986) → KUET (1 Sept 2003), Location: Fulbarigate, Khulna'
     ],
     quickRule: 'Both Petrobangla & KUET Viva boards LOVE when you know their establishment year, core mission & IT modernization needs!'
+  },
+  // ==================== EXTRA HIGH-YIELD SHORTCUTS (+6 → Total 24 Cards) ====================
+  {
+    subject: 'CSE',
+    badge: 'Web & Git',
+    title: 'HTTP Status Codes & Essential Git Commands Pocket Sheet',
+    mnemonic: '2xx = OK | 3xx = Redirect | 4xx = Client Error (Your fault) | 5xx = Server Error (Our fault)',
+    points: [
+      '200 OK | 201 Created | 204 No Content | 301 Permanent Redirect | 304 Not Modified',
+      '400 Bad Request | 401 Unauthorized (Login) | 403 Forbidden (No Permission) | 404 Not Found | 429 Rate Limited',
+      '500 Internal Server Error | 502 Bad Gateway | 503 Service Unavailable | 504 Gateway Timeout',
+      'Git Flow: git status → git add . → git commit -m "msg" → git pull --rebase → git push | git checkout -b feat'
+    ],
+    quickRule: 'Remember: 401 = Who are you? (Authentication) | 403 = I know who you are, but NO! (Authorization).'
+  },
+  {
+    subject: 'CSE',
+    badge: 'DBMS & SQL',
+    title: 'SQL Joins, Window Functions & ER Mapping 5-Sec Rules',
+    mnemonic: '1:N → FK goes to the "N" (Many) side! | M:N → ALWAYS create a NEW Junction Table!',
+    points: [
+      'INNER JOIN: Only overlap | LEFT JOIN: All Left + Matching Right | Find non-matching: LEFT JOIN ... WHERE right.id IS NULL',
+      'RANK() = 1,2,2,4 (skips) | DENSE_RANK() = 1,2,2,3 (no skip) | ROW_NUMBER() = 1,2,3,4 (unique)',
+      'UNION removes duplicates (slower) | UNION ALL keeps duplicates (faster)',
+      'ACID vs BASE: RDBMS = ACID (Strong Consistency); NoSQL = BASE (Eventual Consistency, High Availability)'
+    ],
+    quickRule: 'COUNT(*) counts ALL rows (including NULLs); COUNT(col) ignores NULL values!'
+  },
+  {
+    subject: 'Bangla',
+    badge: 'ব্যাকরণ',
+    title: 'উপসর্গ ("আসু বিনি"), বর্ণমালা ও বাংলা সাহিত্যের সুপার শর্টকাট',
+    mnemonic: 'বাংলা + তৎসম উভয় উপসর্গ (৪টি): "আসু বিনি" (আ, সু, বি, নি) | মাত্রা: ৩২ (পূর্ণ) + ৮ (অর্ধ) + ১০ (হীন) = ৫০',
+    points: [
+      'খাঁটি বাংলা উপসর্গ ২১টি | তৎসম/সংস্কৃত উপসর্গ ২০টি | মৌলিক স্বরধ্বনি ৭টি (অ, আ, ই, উ, এ, ও, অ্যা)',
+      'বানান হ্যাক (উ-ঊ-উ): মুমূর্ষু | (ই-ঈ-ই): পিপীলিকা, বিভীষিকা, মরীচিকা, নিশীথিনী',
+      '১ম উপন্যাস: দুর্গেশনন্দিনী (বঙ্কিম, ১৮৬৫) | ১ম মহাকাব্য: মেঘনাদবধ (মধুসূদন, ১৮৬১) | ১ম নাটক: শর্মিষ্ঠা',
+      'চর্যাপদ আবিষ্কার: ১৯০৭ (হরপ্রসাদ শাস্ত্রী, নেপাল); মোট পদ ৫১টি, সর্বাধিক পদ: কাহ্নপা (১৩টি)'
+    ],
+    quickRule: '‘তিলে তৈল হয়’ = অপাদানে ৭মী (উৎপন্ন), কিন্তু ‘তিলে তৈল আছে’ = অধিকরণে ৭মী (আধার)!'
+  },
+  {
+    subject: 'English',
+    badge: 'Error Detection',
+    title: '10 Zero-Fail Redundancy & Comparison Traps (BUET/IBA)',
+    mnemonic: 'NEVER say: return back, repeat again, discuss about, comprise of, cope up with, enter into (room)!',
+    points: [
+      'Uncountable (NO plural -s): advice, information, equipment, furniture, luggage, news, scenery, poetry',
+      'Compare like with like: "The roads of Dhaka are wider than THOSE OF Khulna" (singular → THAT OF)',
+      'Between = 2 items | Among = 3+ items | Few = Countable | Little = Uncountable',
+      'Parallelism: "not only + X + but also + X" — both sides MUST be same part of speech!'
+    ],
+    quickRule: 'Spelling double-letter trap: Ac-co-mmo-da-tion (2 C, 2 M), Co-mmi-ttee (2 M, 2 T, 2 E), Mi-lle-nnium (2 L, 2 N).'
+  },
+  {
+    subject: 'Math',
+    badge: 'Quick Tricks',
+    title: 'Divisibility (2–11), Unit Digit Cycle & Mirror Clock Hack',
+    mnemonic: 'Mirror Clock Time = 11:60 − Given Time! (e.g. 4:20 → 11:60 − 4:20 = 7:40)',
+    points: [
+      'Divisible by 11: |(Sum of odd positions) − (Sum of even positions)| = 0 or multiple of 11',
+      'Unit Digit of a^n: Divide power n by 4 → Remainder 1,2,3,0 (if 0, use power 4!)',
+      'Average Age/Weight change: New Member = New Avg + (Old Count × Change)',
+      'Cube/Circle Scaling: If side/radius grows by x%, Area grows by (2x + x²/100)%'
+    ],
+    quickRule: '3-4-5, 5-12-13, 8-15-17, 7-24-25 Pythagorean Triples solve 90% Direction & Geometry questions in 5 seconds!'
+  },
+  {
+    subject: 'GK',
+    badge: 'International',
+    title: 'International Headquarters 1-Line Memory Map',
+    mnemonic: 'Geneva = WHO, WTO, ILO, WIPO, UNHCR, WEF | Vienna = OPEC, IAEA | Washington = IMF, World Bank',
+    points: [
+      'New York: UN HQ, UNICEF, UNDP, UNFPA | The Hague (Netherlands): ICJ (World Court)',
+      'Paris: UNESCO, OECD | Rome: FAO, WFP | London: Commonwealth, Amnesty International',
+      'Dhaka: BIMSTEC Secretariat! | Kathmandu: SAARC Secretariat | Manila: ADB | Jeddah: OIC',
+      'Submarine Cables of BD: SEA-ME-WE 4 (Cox\'s Bazar) & SEA-ME-WE 5 (Kuakata) | Satellite: Bangabandhu-1 (119.1°E)'
+    ],
+    quickRule: 'Shortcut: Anything starting with "World" or ending in "Organization" in health/trade/labor is almost always Geneva!'
   }
 ];
 
@@ -437,7 +544,13 @@ const VIVA_PRACTICAL_DATA = {
         { q: 'Symmetric vs Asymmetric Encryption?', a: 'Symmetric (AES, DES) uses ONE shared secret key — very fast, used for bulk data. Asymmetric (RSA, ECC) uses Public + Private key pair — slower, used for secure key exchange (TLS) and Digital Signatures.' },
         { q: 'Stack vs Heap Memory?', a: 'Stack stores local variables & function call frames (LIFO, fast, auto-managed, fixed small size). Heap stores dynamically allocated objects (`malloc`/`new`, larger, manual `free` or Garbage Collected).' },
         { q: 'What is Deadlock and how do you prevent it?', a: 'Deadlock occurs when processes wait indefinitely for resources held by each other. Prevent by breaking any of the 4 Coffman conditions (e.g., impose resource ordering to break Circular Wait, or use Banker\'s Algorithm for avoidance).' },
-        { q: 'Cookie vs Session vs JWT?', a: 'Cookie stores small data in the browser. Session stores user state on the server and puts only a Session ID in a cookie. JWT (JSON Web Token) is stateless — signed user claims travel inside the token itself, great for REST APIs & microservices.' }
+        { q: 'Cookie vs Session vs JWT?', a: 'Cookie stores small data in the browser. Session stores user state on the server and puts only a Session ID in a cookie. JWT (JSON Web Token) is stateless — signed user claims travel inside the token itself, great for REST APIs & microservices.' },
+        { q: 'What is ACID vs CAP Theorem?', a: 'ACID ensures reliable transactions in relational DBs (Atomicity, Consistency, Isolation, Durability). CAP Theorem for distributed systems states you can guarantee at most 2 of 3 during a network Partition: Consistency (C), Availability (A), Partition Tolerance (P).' },
+        { q: 'What is a Reverse Proxy & Load Balancer (e.g., Nginx)?', a: 'A Reverse Proxy sits in front of backend servers to handle HTTPS termination, caching, security filtering, and Load Balancing — distributing incoming requests across multiple servers so one server never crashes under heavy traffic.' },
+        { q: 'Difference between Monolithic and Microservices Architecture?', a: 'Monolith packages all features in one codebase/deployment (simpler to start, harder to scale individual modules). Microservices split features into independent small services communicating via APIs (independent scaling & deployment, higher DevOps complexity).' },
+        { q: 'What is Virtual Memory and Paging?', a: 'Virtual Memory lets programs use more memory than physically available RAM by keeping active pages in RAM and inactive pages on Disk. Paging divides logical memory into fixed-size pages and physical RAM into equal frames, eliminating external fragmentation.' },
+        { q: 'How do you secure user passwords in a production database?', a: 'NEVER store plaintext or raw MD5/SHA1 hashes! Always hash passwords with a strong slow salted key-derivation algorithm like bcrypt, scrypt, or Argon2id so even a leaked database cannot be reversed with rainbow tables.' },
+        { q: 'What is CI/CD and why use Git in a government/university IT team?', a: 'Git provides version history, branching, code review, and instant rollback if a bug reaches production. CI/CD (Continuous Integration / Deployment) automatically runs tests, security checks, and deployments on every push, preventing human errors.' }
       ]
     }
   ],
@@ -450,3 +563,4 @@ const VIVA_PRACTICAL_DATA = {
     'Practice speaking calmly — if you don\'t know an answer, politely say "Sorry Sir, I\'m not certain right now, I will look it up" instead of bluffing!'
   ]
 };
+
