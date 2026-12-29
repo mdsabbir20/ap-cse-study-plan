@@ -66,7 +66,12 @@
   let modRulesSearch = '';
   let flippedCards = {};
   let fcFilter = 'all';
+  let fcTopic = 'all';
+  let fcSearch = '';
   let fcOrder = null;
+  let modScChapter = 'all';
+  let modScStatus = 'all';
+  let modScSearch = '';
   let modMcqTopic = 'all';
   let modMcqExam = 'all'; // 'all' | 'Petrobangla' | 'KUET'
   let modMcqStatus = 'all';
@@ -800,20 +805,37 @@
   }
 
   function renderModuleFlashcards(stage, fcs) {
+    const topics = [...new Set(fcs.map(c => c.topic))];
+    if (fcTopic !== 'all' && !topics.includes(fcTopic)) fcTopic = 'all';
+
     let list = fcOrder ? fcOrder.map(id => fcs.find(c => c.id === id)).filter(Boolean) : fcs;
+    if (fcTopic !== 'all') list = list.filter(c => c.topic === fcTopic);
+    const q = fcSearch.trim().toLowerCase();
+    if (q) {
+      list = list.filter(c => `${c.topic} ${c.front} ${c.back}`.toLowerCase().includes(q));
+    }
     if (fcFilter === 'unmemorized') list = list.filter(c => !state.memorizedCards[c.id]);
     if (fcFilter === 'memorized') list = list.filter(c => !!state.memorizedCards[c.id]);
 
     stage.innerHTML = `
-      <div class="card flashcard-toolbar">
-        <div class="phase-pills">
-          <button class="pill ${fcFilter === 'all' ? 'active' : ''}" data-fc-filter="all">All Cards (${fcs.length})</button>
-          <button class="pill ${fcFilter === 'unmemorized' ? 'active' : ''}" data-fc-filter="unmemorized">🔁 Need Review (${fcs.filter(c => !state.memorizedCards[c.id]).length})</button>
-          <button class="pill ${fcFilter === 'memorized' ? 'active' : ''}" data-fc-filter="memorized">✅ Memorized (${fcs.filter(c => state.memorizedCards[c.id]).length})</button>
+      <div class="card qa-toolbar">
+        <div class="qa-toolbar-top">
+          <div class="phase-pills">
+            <button class="pill ${fcFilter === 'all' ? 'active' : ''}" data-fc-filter="all">All Cards (${fcs.length})</button>
+            <button class="pill ${fcFilter === 'unmemorized' ? 'active' : ''}" data-fc-filter="unmemorized">🔁 Need Review (${fcs.filter(c => !state.memorizedCards[c.id]).length})</button>
+            <button class="pill ${fcFilter === 'memorized' ? 'active' : ''}" data-fc-filter="memorized">✅ Memorized (${fcs.filter(c => state.memorizedCards[c.id]).length})</button>
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-sm btn-ghost" id="fcFlipAllBtn">👁 Reveal / Hide All</button>
+            <button class="btn btn-sm btn-ghost" id="fcShuffleBtn">🔀 Shuffle</button>
+          </div>
         </div>
-        <div class="filter-actions">
-          <button class="btn btn-sm btn-ghost" id="fcFlipAllBtn">👁 Reveal / Hide All</button>
-          <button class="btn btn-sm btn-ghost" id="fcShuffleBtn">🔀 Shuffle</button>
+        <div class="qa-controls-row">
+          <select id="fcTopicSelect" class="select-input" style="width:auto;">
+            <option value="all">All Chapters (${fcs.length} Flashcards)</option>
+            ${topics.map(t => `<option value="${escapeHtml(t)}" ${fcTopic === t ? 'selected' : ''}>${escapeHtml(topicLabel(t))} (${fcs.filter(x => x.topic === t).length})</option>`).join('')}
+          </select>
+          <input type="search" id="fcSearchInput" class="search-input" style="width:240px;" value="${escapeHtml(fcSearch)}" placeholder="Search quick-memory card..." />
         </div>
       </div>
       ${list.length ? `
@@ -842,39 +864,82 @@
             `;
           }).join('')}
         </div>
-      ` : '<div class="card empty-state"><p>All flashcards in this filter are memorized! Awesome job 🎉</p></div>'}
+      ` : '<div class="card empty-state"><p>No flashcards match this chapter/filter. Try selecting "All Chapters" or "All Cards".</p></div>'}
     `;
   }
 
   function renderModuleShortcuts(stage, scs) {
+    const chapters = [...new Set(scs.map(s => s.badge))];
+    if (modScChapter !== 'all' && !chapters.includes(modScChapter)) modScChapter = 'all';
+
+    const q = modScSearch.trim().toLowerCase();
+    const doneCount = scs.filter(s => !!state.completedShortcuts[`sc-${SHORTCUTS_DATA.indexOf(s)}`]).length;
+
+    const filtered = scs.filter(s => {
+      const isDone = !!state.completedShortcuts[`sc-${SHORTCUTS_DATA.indexOf(s)}`];
+      if (modScChapter !== 'all' && s.badge !== modScChapter) return false;
+      if (modScStatus === 'done' && !isDone) return false;
+      if (modScStatus === 'pending' && isDone) return false;
+      if (q) {
+        const hay = `${s.badge} ${s.title} ${s.mnemonic} ${(s.points || []).join(' ')} ${s.quickRule || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
     stage.innerHTML = `
-      <div class="shortcuts-grid">
-        ${scs.map(s => {
-          const globalIdx = SHORTCUTS_DATA.indexOf(s);
-          const scKey = `sc-${globalIdx}`;
-          const isDone = !!state.completedShortcuts[scKey];
-          return `
-            <article class="shortcut-card ${isDone ? 'memorized' : ''}">
-              <div class="mcq-head" style="margin-bottom:0;">
-                <div class="badges">
-                  <span class="badge badge-dept">${escapeHtml(s.subject)}</span>
-                  <span class="badge badge-mcq">${escapeHtml(s.badge)}</span>
-                </div>
-                <label class="toggle-inline">
-                  <input type="checkbox" data-sc-done="${scKey}" ${isDone ? 'checked' : ''} />
-                  ${isDone ? 'Completed' : 'Mark Done'}
-                </label>
-              </div>
-              <h3>${escapeHtml(s.title)}</h3>
-              <div class="mnemonic-box">🧠 ${escapeHtml(s.mnemonic)}</div>
-              <ul class="shortcut-points">
-                ${s.points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}
-              </ul>
-              <div class="quick-rule">⚡ <strong>Quick Rule:</strong> ${escapeHtml(s.quickRule)}</div>
-            </article>
-          `;
-        }).join('')}
+      <div class="card qa-toolbar">
+        <div class="qa-toolbar-top">
+          <div>
+            <span class="eyebrow">Chapter-Wise Shortcut Tricks &amp; Quick Memory</span>
+            <h3>🧠 ${escapeHtml(activeModuleSubj)} — Shortcuts, Mnemonics &amp; Cheat Codes</h3>
+          </div>
+          <span class="score-pill">${doneCount} / ${scs.length} Memorized</span>
+        </div>
+        <div class="qa-controls-row">
+          <div class="qa-right-controls">
+            <select id="modScChapterSelect" class="select-input" style="width:auto;">
+              <option value="all">All Chapters (${scs.length} Cards)</option>
+              ${chapters.map(ch => `<option value="${escapeHtml(ch)}" ${modScChapter === ch ? 'selected' : ''}>${escapeHtml(topicLabel(ch))} (${scs.filter(x => x.badge === ch).length})</option>`).join('')}
+            </select>
+            <select id="modScStatusSelect" class="select-input" style="width:auto;">
+              <option value="all" ${modScStatus === 'all' ? 'selected' : ''}>All Cards</option>
+              <option value="pending" ${modScStatus === 'pending' ? 'selected' : ''}>Pending Only</option>
+              <option value="done" ${modScStatus === 'done' ? 'selected' : ''}>✅ Completed Only</option>
+            </select>
+          </div>
+          <input type="search" id="modScSearchInput" class="search-input" style="width:240px;" value="${escapeHtml(modScSearch)}" placeholder="Search shortcut, trick, mnemonic..." />
+        </div>
       </div>
+      ${filtered.length ? `
+        <div class="shortcuts-grid">
+          ${filtered.map(s => {
+            const globalIdx = SHORTCUTS_DATA.indexOf(s);
+            const scKey = `sc-${globalIdx}`;
+            const isDone = !!state.completedShortcuts[scKey];
+            return `
+              <article class="shortcut-card ${isDone ? 'memorized' : ''}">
+                <div class="mcq-head" style="margin-bottom:0;">
+                  <div class="badges">
+                    <span class="badge badge-dept">${escapeHtml(s.subject)}</span>
+                    <span class="badge badge-mcq">${escapeHtml(s.badge)}</span>
+                  </div>
+                  <label class="toggle-inline">
+                    <input type="checkbox" data-sc-done="${scKey}" ${isDone ? 'checked' : ''} />
+                    ${isDone ? 'Completed' : 'Mark Done'}
+                  </label>
+                </div>
+                <h3>${escapeHtml(s.title)}</h3>
+                <div class="mnemonic-box">🧠 ${escapeHtml(s.mnemonic)}</div>
+                <ul class="shortcut-points">
+                  ${s.points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}
+                </ul>
+                <div class="quick-rule">⚡ <strong>Quick Rule:</strong> ${escapeHtml(s.quickRule)}</div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      ` : '<div class="card empty-state"><p>No shortcut cards match this filter. Try selecting "All Chapters".</p></div>'}
     `;
   }
 
@@ -2686,6 +2751,15 @@
       } else if (e.target.id === 'modRulesStatusSelect') {
         modRulesStatus = e.target.value;
         renderSubjectModuleWorkspace();
+      } else if (e.target.id === 'fcTopicSelect') {
+        fcTopic = e.target.value;
+        renderSubjectModuleWorkspace();
+      } else if (e.target.id === 'modScChapterSelect') {
+        modScChapter = e.target.value;
+        renderSubjectModuleWorkspace();
+      } else if (e.target.id === 'modScStatusSelect') {
+        modScStatus = e.target.value;
+        renderSubjectModuleWorkspace();
       } else if (e.target.matches('[data-sc-done]')) {
         state.completedShortcuts[e.target.dataset.scDone] = e.target.checked;
         saveState();
@@ -2734,6 +2808,18 @@
         const pos = e.target.selectionStart;
         renderSubjectModuleWorkspace();
         const inp = document.getElementById('modMcqSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      } else if (e.target.id === 'fcSearchInput') {
+        fcSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderSubjectModuleWorkspace();
+        const inp = document.getElementById('fcSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      } else if (e.target.id === 'modScSearchInput') {
+        modScSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderSubjectModuleWorkspace();
+        const inp = document.getElementById('modScSearchInput');
         if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
       } else if (e.target.id === 'modNotesSearchInput') {
         modNotesSearch = e.target.value;
