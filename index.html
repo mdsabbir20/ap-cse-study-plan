@@ -27,15 +27,30 @@
           <button class="btn-icon" id="timerResetBtn" title="Reset Timer">↺</button>
         </div>
 
+        <!-- User Account / Guest Mode Pill -->
+        <div class="auth-widget" id="authWidget">
+          <span class="auth-badge guest" id="authStatusBadge">👤 Guest Mode</span>
+          <button class="btn btn-primary btn-sm" id="authActionBtn">🔐 Sign In</button>
+        </div>
+
         <button class="btn btn-ghost" id="themeToggleBtn" title="Toggle Dark/Light Mode">🌙 Dark</button>
       </div>
     </div>
 
-    <!-- Clean 6-Tab Navigation -->
+    <!-- Subtle Guest Mode Notice Bar -->
+    <div class="guest-banner" id="guestBanner">
+      <div class="container guest-banner-inner">
+        <span>👤 <strong>Guest Mode Active</strong> — Explore freely! Sign in with your personal account to keep your dedicated study progress, flashcards &amp; wrong answers tracked privately.</span>
+        <button class="btn btn-sm btn-primary" id="bannerSignInBtn">🔐 Sign In</button>
+      </div>
+    </div>
+
+    <!-- Clean 7-Tab Navigation -->
     <nav class="tabs-bar" aria-label="Main Navigation">
       <div class="container tabs-inner">
         <button class="tab-btn active" data-tab="dashboard">🏠 Home &amp; Analysis</button>
         <button class="tab-btn" data-tab="modules">🎯 Subject Modules <span class="tab-count" id="modulesBadge">5</span></button>
+        <button class="tab-btn" data-tab="wrong">❌ Wrong Vault <span class="tab-count wrong-badge" id="wrongVaultBadge">0</span></button>
         <button class="tab-btn" data-tab="exam">⏱️ Timed Mock Exam</button>
         <button class="tab-btn" data-tab="plan">📅 Plan &amp; Syllabus <span class="tab-count" id="planBadge">0/60</span></button>
         <button class="tab-btn" data-tab="viva">🎤 Viva &amp; Practical</button>
@@ -206,6 +221,36 @@
 
       <!-- Module Content Stage -->
       <div id="moduleStage"></div>
+    </section>
+
+    <!-- ==================== TAB: WRONG ANSWERS VAULT (MISTAKE NOTEBOOK) ==================== -->
+    <section id="tab-wrong" class="tab-panel">
+      <div class="card qa-toolbar" style="border-left: 4px solid var(--danger);">
+        <div class="qa-toolbar-top">
+          <div>
+            <span class="eyebrow" style="color: var(--danger);">Automatic Mistake Notebook</span>
+            <h2>❌ Wrong Answers Vault — Re-Practice Until 100% Perfect</h2>
+            <p class="muted small">Je kono MCQ (Subject Module ba Timed Mock Exam-e) vhul korlei ekhane auto-save hobe! Ekhane abar try kore sothik korle vault theke remove korte parba.</p>
+          </div>
+          <div class="qa-right-controls">
+            <button class="btn btn-primary" id="startWrongRetestBtn">⏱️ Timed Re-Test on Wrong Qs</button>
+            <button class="btn btn-sm btn-danger" id="clearWrongVaultBtn">🗑 Clear Vault</button>
+          </div>
+        </div>
+        <div class="qa-controls-row">
+          <div class="phase-pills" id="wrongSubjectPills">
+            <button class="pill active" data-wr-subj="all">All Mistakes</button>
+            <button class="pill" data-wr-subj="CSE">💻 CSE</button>
+            <button class="pill" data-wr-subj="Bangla">📖 বাংলা</button>
+            <button class="pill" data-wr-subj="English">✍️ English</button>
+            <button class="pill" data-wr-subj="Math">🧮 Math</button>
+            <button class="pill" data-wr-subj="GK">🌍 GK</button>
+          </div>
+          <span class="score-pill" id="wrongVaultSummaryPill">0 mistakes waiting for revision</span>
+        </div>
+      </div>
+
+      <div id="wrongVaultList" class="qa-list"></div>
     </section>
 
     <!-- ==================== TAB 3: TIMED MOCK EXAM SIMULATOR ==================== -->
@@ -488,6 +533,43 @@
       </div>
     </section>
   </main>
+
+  <!-- Professional Account Sign-In Modal -->
+  <div class="modal-backdrop" id="loginModal" hidden>
+    <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+      <div class="modal-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">AP</div>
+          <div>
+            <span class="eyebrow">Personal Study Account</span>
+            <h3 id="loginModalTitle">Sign In to Track Your Progress</h3>
+          </div>
+        </div>
+        <button class="btn-icon" id="closeLoginModal" aria-label="Close">✕</button>
+      </div>
+
+      <p class="muted small" style="margin-bottom: 14px;">Sign in with your personal credentials to keep your Syllabus, 60-Day Plan, Flashcards, MCQ Score, Exam History &amp; Wrong Answers Vault saved cleanly under your profile.</p>
+
+      <form id="loginForm" class="auth-form" autocomplete="on">
+        <label class="auth-field">
+          <span class="small"><strong>Username or Email</strong></span>
+          <input type="text" id="loginUsername" class="search-input" placeholder="e.g. sabbir" required autocomplete="username" />
+        </label>
+        <label class="auth-field">
+          <span class="small"><strong>Password</strong></span>
+          <div class="pwd-wrap">
+            <input type="password" id="loginPassword" class="search-input" placeholder="Enter your password" required autocomplete="current-password" />
+            <button type="button" class="btn-icon pwd-eye" id="togglePwdBtn" title="Show / Hide Password">👁</button>
+          </div>
+        </label>
+        <div class="auth-error" id="loginErrorMsg" hidden>Invalid username or password. Please try again.</div>
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-primary" style="flex:1; justify-content:center;">🔐 Sign In to My Account</button>
+          <button type="button" class="btn btn-ghost" id="continueGuestBtn">Continue as Guest</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Topic Notes Modal -->
   <div class="modal-backdrop" id="noteModal" hidden>

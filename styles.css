@@ -1941,6 +1941,177 @@ h1, h2, h3, h4, p {
   color: var(--primary);
 }
 
+/* ==================== PROFESSIONAL AUTH, GUEST MODE & DETAILED MCQ FEEDBACK ==================== */
+.auth-widget {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.auth-badge.guest {
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+.auth-badge.authed {
+  background: var(--green-soft);
+  color: var(--green);
+  border-color: var(--green);
+}
+
+.guest-banner {
+  background: var(--primary-soft);
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.guest-banner[hidden] {
+  display: none;
+}
+
+.guest-banner-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  flex-wrap: wrap;
+}
+
+.wrong-badge {
+  background: var(--danger-soft) !important;
+  color: var(--danger) !important;
+  border-color: transparent !important;
+  font-weight: 800;
+}
+
+.auth-modal {
+  max-width: 440px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-field {
+  display: grid;
+  gap: 5px;
+}
+
+.pwd-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pwd-wrap input {
+  padding-right: 38px;
+}
+
+.pwd-eye {
+  position: absolute;
+  right: 6px;
+}
+
+.auth-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.auth-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+/* Rich Detailed MCQ Feedback Box */
+.mcq-feedback {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  display: grid;
+  gap: 5px;
+}
+
+.mcq-feedback.is-correct {
+  background: var(--green-soft);
+  border-left: 4px solid var(--green);
+}
+
+.mcq-feedback.is-wrong {
+  background: var(--danger-soft);
+  border-left: 4px solid var(--danger);
+}
+
+.mcq-feedback.is-study {
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+}
+
+.mcq-verdict-title {
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.mcq-feedback.is-correct .mcq-verdict-title { color: var(--green); }
+.mcq-feedback.is-wrong .mcq-verdict-title { color: var(--danger); }
+.mcq-feedback.is-study .mcq-verdict-title { color: var(--primary); }
+
+.mcq-right-line {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mcq-why-line {
+  color: var(--text);
+}
+
+.mcq-vault-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.wrong-prev-tag {
+  font-size: 0.8rem;
+  color: var(--danger);
+  background: var(--danger-soft);
+  padding: 5px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.wrong-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1050px) {
   .subject-module-cards,

@@ -1,6 +1,14 @@
 // Assistant Programmer (Petrobangla & KUET) Complete Study Hub — Clean Subject-Wise Architecture
 (() => {
-  const STORAGE_KEY = 'ap_cse_study_plan_v1';
+  const SESSION_KEY = 'ap_cse_session_v1';
+  const LEGACY_KEY = 'ap_cse_study_plan_v1';
+  const AUTH_ACCOUNT = {
+    username: 'sabbir',
+    email: 's.sabbirhossain18@gmail.com',
+    displayName: 'Sabbir Hossain',
+    // SHA-256 of "sabbir::<password>" (no plaintext password stored in repo)
+    passHash: '9341cc381c939a90d519e20a0530be5af5b2d4fd398abc7350c77ad7bf394653'
+  };
 
   const DEFAULT_STATE = {
     completedTopics: {},
@@ -11,6 +19,7 @@
     theme: 'light',
     collapsedSubjects: {},
     mcqAnswers: {},
+    wrongVault: {},
     masteredWritten: {},
     vivaChecks: {},
     readNotes: {},
@@ -19,16 +28,21 @@
     examHistory: []
   };
 
+  let currentUser = loadSession(); // 'sabbir' | 'guest'
   let state = loadState();
   let activePhase = 'all';
   let activePlanView = 'schedule'; // 'schedule' | 'syllabus'
   let activeNoteTopicId = null;
 
+  // Wrong Vault UI state
+  let wrongVaultSubj = 'all';
+  let vaultRetryPicks = {};
+
   // Subject Module Workspace state
   let activeModuleSubj = 'CSE';
-  let activeModuleSubtab = 'flashcards'; // 'flashcards' | 'shortcuts' | 'notes' | 'mcq' | 'written' | 'links'
+  let activeModuleSubtab = 'flashcards';
   let flippedCards = {};
-  let fcFilter = 'all'; // 'all' | 'unmemorized' | 'memorized'
+  let fcFilter = 'all';
   let fcOrder = null;
   let modMcqTopic = 'all';
   let modMcqStatus = 'all';
@@ -50,17 +64,104 @@
   let timerSecondsLeft = timerMinutes * 60;
   let timerInterval = null;
 
-  // ==================== STORAGE & HELPERS ====================
+  // Compact Pure-JS SHA-256 (works identically on HTTPS GitHub Pages & offline file://)
+  function sha256Hex(ascii) {
+    const rightRotate = (v, a) => (v >>> a) | (v << (32 - a));
+    const maxWord = Math.pow(2, 32);
+    let result = '';
+    const words = [];
+    const asciiBitLength = ascii.length * 8;
+    const hash = [];
+    const k = [];
+    let primeCounter = 0;
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    ascii += '\x80';
+    while ((ascii.length % 64) - 56) ascii += '\x00';
+    for (let i = 0; i < ascii.length; i++) {
+      const j = ascii.charCodeAt(i);
+      words[i >> 2] |= j << (((3 - i) % 4) * 8);
+    }
+    words[words.length] = (asciiBitLength / maxWord) | 0;
+    words[words.length] = asciiBitLength;
+    for (let j = 0; j < words.length;) {
+      const w = words.slice(j, (j += 16));
+      const oldHash = hash.slice(0);
+      for (let i = 0; i < 64; i++) {
+        const w15 = w[i - 15], w2 = w[i - 2];
+        const a = hash[0], e = hash[4];
+        const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+          ((e & hash[5]) ^ (~e & hash[6])) + k[i] +
+          (w[i] = i < 16 ? w[i] : (
+            w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+            w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+        const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+          ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash.unshift((temp1 + temp2) | 0);
+        hash[4] = (hash[4] + temp1) | 0;
+        hash.pop();
+      }
+      for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    for (let i = 0; i < 8; i++) {
+      for (let j = 3; j + 1; j--) {
+        const b = (hash[i] >> (j * 8)) & 255;
+        result += (b < 16 ? '0' : '') + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  // ==================== AUTH, SESSION & STORAGE ====================
+  function loadSession() {
+    try {
+      return localStorage.getItem(SESSION_KEY) === AUTH_ACCOUNT.username ? AUTH_ACCOUNT.username : 'guest';
+    } catch {
+      return 'guest';
+    }
+  }
+
+  function getActiveStorageKey() {
+    return currentUser === AUTH_ACCOUNT.username ? 'ap_cse_user_sabbir_v1' : 'ap_cse_guest_v1';
+  }
+
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const key = getActiveStorageKey();
+      let raw = localStorage.getItem(key);
+      // One-time seamless migration of pre-auth progress into Sabbir's account
+      if (!raw && currentUser === AUTH_ACCOUNT.username) {
+        const legacy = localStorage.getItem(LEGACY_KEY);
+        if (legacy) {
+          localStorage.setItem(key, legacy);
+          raw = legacy;
+        }
+      }
       if (!raw) return structuredClone(DEFAULT_STATE);
       const parsed = JSON.parse(raw);
-      return {
+      const merged = {
         ...structuredClone(DEFAULT_STATE),
         ...parsed,
-        examDates: { ...DEFAULT_STATE.examDates, ...(parsed.examDates || {}) }
+        examDates: { ...DEFAULT_STATE.examDates, ...(parsed.examDates || {}) },
+        wrongVault: { ...(parsed.wrongVault || {}) }
       };
+      // Sync any already-wrong MCQs into wrongVault
+      if (typeof MCQ_BANK !== 'undefined') {
+        MCQ_BANK.forEach(q => {
+          const picked = merged.mcqAnswers[q.id];
+          if (picked !== undefined && picked !== q.ans && !merged.wrongVault[q.id]) {
+            merged.wrongVault[q.id] = { lastWrong: picked, count: 1, updatedAt: Date.now() };
+          }
+        });
+      }
+      return merged;
     } catch {
       return structuredClone(DEFAULT_STATE);
     }
@@ -68,10 +169,107 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(getActiveStorageKey(), JSON.stringify(state));
     } catch {
       // Ignore quota errors
     }
+  }
+
+  function renderAuthUI() {
+    const isAuthed = currentUser === AUTH_ACCOUNT.username;
+    const badge = document.getElementById('authStatusBadge');
+    const actionBtn = document.getElementById('authActionBtn');
+    const guestBanner = document.getElementById('guestBanner');
+
+    if (isAuthed) {
+      badge.className = 'auth-badge authed';
+      badge.textContent = `🟢 ${AUTH_ACCOUNT.displayName}`;
+      actionBtn.className = 'btn btn-ghost btn-sm';
+      actionBtn.textContent = 'Sign Out';
+      guestBanner.hidden = true;
+    } else {
+      badge.className = 'auth-badge guest';
+      badge.textContent = '👤 Guest Mode';
+      actionBtn.className = 'btn btn-primary btn-sm';
+      actionBtn.textContent = '🔐 Sign In';
+      guestBanner.hidden = false;
+    }
+  }
+
+  function openLoginModal() {
+    document.getElementById('loginErrorMsg').hidden = true;
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('loginModal').hidden = false;
+    document.getElementById('loginUsername').focus();
+  }
+
+  function closeLoginModal() {
+    document.getElementById('loginModal').hidden = true;
+  }
+
+  function switchUserContext(userMode) {
+    currentUser = userMode;
+    try { localStorage.setItem(SESSION_KEY, userMode); } catch {}
+    state = loadState();
+    vaultRetryPicks = {};
+    flippedCards = {};
+    applyTheme();
+    renderAuthUI();
+    renderDashboard();
+    renderSubjectModuleWorkspace();
+    renderWrongVault();
+    renderPlan();
+    renderSyllabus();
+    renderExamHistory();
+    renderVivaPractical();
+  }
+
+  function recordWrongAnswer(qId, wrongOptIdx) {
+    const prev = state.wrongVault[qId];
+    state.wrongVault[qId] = {
+      lastWrong: wrongOptIdx,
+      count: prev ? prev.count + 1 : 1,
+      updatedAt: Date.now()
+    };
+  }
+
+  // ==================== DETAILED MCQ FEEDBACK RENDERER ====================
+  function renderMCQFeedback(q, picked, isStudyOnly = false, inVault = false) {
+    const letters = ['A', 'B', 'C', 'D'];
+    const correctLetter = letters[q.ans];
+    const correctText = q.options[q.ans];
+
+    if (picked === undefined && isStudyOnly) {
+      return `
+        <div class="mcq-feedback is-study">
+          <div class="mcq-verdict-title">📖 Study Mode — সঠিক উত্তর (Correct Answer)</div>
+          <div class="mcq-right-line">✅ (${correctLetter}) ${escapeHtml(correctText)}</div>
+          <div class="mcq-why-line"><strong>কেন এটি সঠিক (Details):</strong> ${escapeHtml(q.exp)}</div>
+        </div>
+      `;
+    }
+
+    if (picked === q.ans) {
+      return `
+        <div class="mcq-feedback is-correct">
+          <div class="mcq-verdict-title">✅ সঠিক উত্তর! (Correct!)</div>
+          <div class="mcq-right-line">আপনার উত্তর: (${correctLetter}) ${escapeHtml(correctText)}</div>
+          <div class="mcq-why-line"><strong>কেন এটি সঠিক (Explanation):</strong> ${escapeHtml(q.exp)}</div>
+        </div>
+      `;
+    }
+
+    const wrongLetter = letters[picked];
+    const wrongText = q.options[picked] || '';
+    return `
+      <div class="mcq-feedback is-wrong">
+        <div class="mcq-verdict-title">❌ ভুল উত্তর! (Wrong Answer)</div>
+        <div>আপনি দিয়েছেন: <strong>(${wrongLetter}) ${escapeHtml(wrongText)}</strong></div>
+        <div class="mcq-right-line">✅ সঠিক উত্তর (Right Answer): (${correctLetter}) ${escapeHtml(correctText)}</div>
+        <div class="mcq-why-line"><strong>কেন (${correctLetter}) সঠিক (Details):</strong> ${escapeHtml(q.exp)}</div>
+        ${!inVault ? '<div class="mcq-vault-note">📌 Auto-saved to <strong>❌ Wrong Vault</strong> so you can re-practice this mistake later!</div>' : ''}
+      </div>
+    `;
   }
 
   function escapeHtml(str) {
@@ -180,6 +378,9 @@
     document.getElementById('planInnerCount').textContent = `${doneDays}/60`;
     document.getElementById('syllabusInnerCount').textContent = `${doneTopics}/${totalTopics}`;
 
+    const wrongVaultCount = Object.keys(state.wrongVault || {}).length;
+    document.getElementById('wrongVaultBadge').textContent = wrongVaultCount;
+
     document.getElementById('fcDashStat').textContent = `${fcDone} / ${FAST_FLASHCARDS.length}`;
     document.getElementById('fcDashBar').style.width = `${(fcDone / FAST_FLASHCARDS.length) * 100}%`;
 
@@ -210,7 +411,7 @@
       }
     });
 
-    const wrongCount = MCQ_BANK.filter(q => state.mcqAnswers[q.id] !== undefined && state.mcqAnswers[q.id] !== q.ans).length;
+    const wrongCount = Object.keys(state.wrongVault || {}).length;
 
     const cards = [
       {
@@ -220,9 +421,9 @@
           : `Great memory streak (${fcDone}/${FAST_FLASHCARDS.length} flashcards)! Next, finish the remaining Deep Notes (${notesDone}/${DEEP_NOTES.length}) & practice Written solutions on paper.`
       },
       {
-        title: wrongCount > 0 ? `❌ Fix ${wrongCount} Wrong MCQs Today` : `🎯 Focus Subject: ${weakestSubj} (${lowestRate}%)`,
+        title: wrongCount > 0 ? `❌ Review ${wrongCount} Mistakes in Wrong Vault` : `🎯 Focus Subject: ${weakestSubj} (${lowestRate}%)`,
         body: wrongCount > 0
-          ? `You missed ${wrongCount} MCQs. Go to Subject Modules → Chapter MCQs → select "Wrong Only" to wipe out mistakes fast!`
+          ? `You have ${wrongCount} saved mistake(s) in "❌ Wrong Vault". Re-practice them or launch a Timed Re-Test until your Wrong Vault reaches 0!`
           : `Your lowest MCQ accuracy is in ${weakestSubj}. Open the ${weakestSubj} Module, read its Shortcuts + Free Online Links, then take a 15-min Timed Test!`
       },
       {
@@ -591,7 +792,7 @@
                   `;
                 }).join('')}
               </div>
-              ${revealed ? `<div class="mcq-exp">✅ <strong>Answer (${letters[q.ans]}):</strong> ${escapeHtml(q.exp)}</div>` : ''}
+              ${revealed ? renderMCQFeedback(q, picked, modStudyMode, false) : ''}
             </article>
           `;
         }).join('') : '<div class="card empty-state"><p>No MCQs match this chapter/filter! 🎉</p></div>'}
@@ -655,6 +856,85 @@
         </div>
       </div>
     `;
+  }
+
+  // ==================== WRONG ANSWERS VAULT (MISTAKE NOTEBOOK) ====================
+  function renderWrongVault() {
+    const vaultIds = Object.keys(state.wrongVault || {});
+    const allWrongQs = MCQ_BANK.filter(q => state.wrongVault[q.id]);
+    const list = wrongVaultSubj === 'all' ? allWrongQs : allWrongQs.filter(q => q.subject === wrongVaultSubj);
+
+    document.getElementById('wrongVaultBadge').textContent = allWrongQs.length;
+    document.getElementById('wrongVaultSummaryPill').textContent =
+      `${list.length} mistake${list.length === 1 ? '' : 's'} shown (${allWrongQs.length} total in vault)`;
+
+    document.querySelectorAll('#wrongSubjectPills .pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.wrSubj === wrongVaultSubj);
+    });
+
+    const el = document.getElementById('wrongVaultList');
+    if (!allWrongQs.length) {
+      el.innerHTML = `
+        <div class="card empty-state">
+          <h3>🎉 Your Wrong Vault is Clean!</h3>
+          <p class="muted" style="margin-top: 6px;">Kono vhul answer nei! Subject Modules-e MCQ practice koro ba Timed Mock Exam dao — je question-gulo vhul hobe, automatic ekhane save hoye jabe pore practice korar jonno.</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (!list.length) {
+      el.innerHTML = `<div class="card empty-state"><p>Zero mistakes in <strong>${escapeHtml(wrongVaultSubj)}</strong>! Switch to "All Mistakes" to practice other subjects.</p></div>`;
+      return;
+    }
+
+    const letters = ['A', 'B', 'C', 'D'];
+    el.innerHTML = list.map((q, idx) => {
+      const meta = state.wrongVault[q.id];
+      const retryPick = vaultRetryPicks[q.id];
+      const retried = retryPick !== undefined;
+      const gotRightNow = retryPick === q.ans;
+      const prevLetter = letters[meta.lastWrong] || '?';
+      const prevText = q.options[meta.lastWrong] || '';
+
+      return `
+        <article class="mcq-card">
+          <div class="mcq-head">
+            <div class="badges">
+              <span class="badge badge-dept">${escapeHtml(q.subject)}</span>
+              <span class="badge badge-mcq">${escapeHtml(q.topic)}</span>
+              <span class="badge badge-high">Missed ${meta.count}×</span>
+            </div>
+            <span class="muted small">Mistake #${idx + 1} / ${list.length}</span>
+          </div>
+          <div class="wrong-prev-tag">
+            Previously answered wrong: <strong>(${prevLetter}) ${escapeHtml(prevText)}</strong> — Try solving it again below!
+          </div>
+          <div class="mcq-q">${escapeHtml(q.q)}</div>
+          <div class="mcq-options">
+            ${q.options.map((opt, optIdx) => {
+              let cls = 'mcq-opt';
+              if (retried) {
+                if (optIdx === q.ans) cls += ' correct';
+                else if (retryPick === optIdx) cls += ' wrong';
+              }
+              return `
+                <button class="${cls}" data-vault-retry-id="${q.id}" data-vault-opt="${optIdx}">
+                  <strong>${letters[optIdx]}.</strong> ${escapeHtml(opt)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${retried ? renderMCQFeedback(q, retryPick, false, true) : ''}
+          <div class="wrong-card-footer">
+            <span class="muted small">${gotRightNow ? '🎉 Great! You corrected this mistake.' : 'Pick an option above to re-test yourself.'}</span>
+            <button class="btn btn-sm ${gotRightNow ? 'btn-primary' : 'btn-ghost'}" data-remove-vault="${q.id}">
+              ${gotRightNow ? '✅ Mastered — Remove from Vault' : 'Remove from Vault'}
+            </button>
+          </div>
+        </article>
+      `;
+    }).join('');
   }
 
   // ==================== 60-DAY PLAN & 67-TOPIC SYLLABUS ====================
@@ -989,6 +1269,7 @@
         wrong += 1;
         subjBreakdown[q.subject].wrong += 1;
         state.mcqAnswers[q.id] = picked;
+        recordWrongAnswer(q.id, picked);
       }
     });
 
@@ -1018,6 +1299,7 @@
 
     renderDashboard();
     renderSubjectModuleWorkspace();
+    renderWrongVault();
     renderExamHistory();
     renderExamResult();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1103,7 +1385,10 @@
               return `<div class="${cls}"><strong>${letters[optIdx]}.</strong> ${escapeHtml(opt)}</div>`;
             }).join('')}
           </div>
-          <div class="mcq-exp">💡 <strong>Explanation (${letters[q.ans]}):</strong> ${escapeHtml(q.exp)}</div>
+          ${picked === undefined
+            ? renderMCQFeedback(q, undefined, true, true)
+            : renderMCQFeedback(q, picked, false, true)
+          }
         </article>
       `;
     }).join('');
@@ -1287,6 +1572,102 @@
 
   // ==================== EVENT BINDINGS ====================
   function bindEvents() {
+    // Auth & Guest Mode controls
+    document.getElementById('authActionBtn').addEventListener('click', () => {
+      if (currentUser === AUTH_ACCOUNT.username) {
+        if (confirm('Sign out of your personal account and switch to Guest Mode? (Your progress stays safely saved!)')) {
+          switchUserContext('guest');
+        }
+      } else {
+        openLoginModal();
+      }
+    });
+    document.getElementById('bannerSignInBtn').addEventListener('click', openLoginModal);
+    document.getElementById('closeLoginModal').addEventListener('click', closeLoginModal);
+    document.getElementById('continueGuestBtn').addEventListener('click', closeLoginModal);
+    document.getElementById('loginModal').addEventListener('click', e => {
+      if (e.target.id === 'loginModal') closeLoginModal();
+    });
+    document.getElementById('togglePwdBtn').addEventListener('click', () => {
+      const inp = document.getElementById('loginPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const rawUser = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const rawPwd = document.getElementById('loginPassword').value;
+      const validUser = rawUser === AUTH_ACCOUNT.username || rawUser === AUTH_ACCOUNT.email;
+      const computedHash = sha256Hex(`${AUTH_ACCOUNT.username}::${rawPwd}`);
+      if (validUser && computedHash === AUTH_ACCOUNT.passHash) {
+        document.getElementById('loginErrorMsg').hidden = true;
+        closeLoginModal();
+        switchUserContext(AUTH_ACCOUNT.username);
+      } else {
+        document.getElementById('loginErrorMsg').hidden = false;
+      }
+    });
+
+    // Wrong Answers Vault controls
+    document.getElementById('wrongSubjectPills').addEventListener('click', e => {
+      const pill = e.target.closest('[data-wr-subj]');
+      if (!pill) return;
+      wrongVaultSubj = pill.dataset.wrSubj;
+      renderWrongVault();
+    });
+    document.getElementById('startWrongRetestBtn').addEventListener('click', () => {
+      const pool = MCQ_BANK.filter(q => state.wrongVault[q.id] && (wrongVaultSubj === 'all' || q.subject === wrongVaultSubj));
+      if (!pool.length) {
+        alert('No wrong questions in this filter yet! Practice MCQs or take a Mock Exam first.');
+        return;
+      }
+      const mins = Math.max(5, Math.ceil(pool.length * 0.75));
+      switchTab('exam');
+      startTimedExam({
+        title: `❌ Wrong Vault Timed Re-Test (${pool.length} Qs)`,
+        questions: shuffleArr(pool),
+        minutes: mins,
+        negMark: 0.25
+      });
+    });
+    document.getElementById('clearWrongVaultBtn').addEventListener('click', () => {
+      if (!Object.keys(state.wrongVault || {}).length) return;
+      if (!confirm('Clear all saved mistakes from your Wrong Vault?')) return;
+      state.wrongVault = {};
+      vaultRetryPicks = {};
+      saveState();
+      renderDashboard();
+      renderWrongVault();
+    });
+    document.getElementById('wrongVaultList').addEventListener('click', e => {
+      const retryBtn = e.target.closest('[data-vault-retry-id]');
+      if (retryBtn) {
+        const qId = retryBtn.dataset.vaultRetryId;
+        const optIdx = Number(retryBtn.dataset.vaultOpt);
+        const q = MCQ_BANK.find(item => item.id === qId);
+        vaultRetryPicks[qId] = optIdx;
+        if (q && optIdx !== q.ans) {
+          recordWrongAnswer(qId, optIdx);
+          saveState();
+        }
+        renderWrongVault();
+        return;
+      }
+      const rmBtn = e.target.closest('[data-remove-vault]');
+      if (rmBtn) {
+        const qId = rmBtn.dataset.removeVault;
+        const q = MCQ_BANK.find(item => item.id === qId);
+        if (q && vaultRetryPicks[qId] === q.ans) {
+          state.mcqAnswers[qId] = q.ans;
+        }
+        delete state.wrongVault[qId];
+        delete vaultRetryPicks[qId];
+        saveState();
+        renderDashboard();
+        renderSubjectModuleWorkspace();
+        renderWrongVault();
+      }
+    });
+
     // Top tabs & Quick tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -1394,10 +1775,17 @@
       // Module MCQs
       const optBtn = e.target.closest('[data-mcq-id]');
       if (optBtn) {
-        state.mcqAnswers[optBtn.dataset.mcqId] = Number(optBtn.dataset.optIdx);
+        const qId = optBtn.dataset.mcqId;
+        const optIdx = Number(optBtn.dataset.optIdx);
+        const q = MCQ_BANK.find(item => item.id === qId);
+        state.mcqAnswers[qId] = optIdx;
+        if (q && optIdx !== q.ans) {
+          recordWrongAnswer(qId, optIdx);
+        }
         saveState();
         renderDashboard();
         renderSubjectModuleWorkspace();
+        renderWrongVault();
         return;
       }
       if (e.target.id === 'modResetMcqBtn') {
@@ -1710,7 +2098,10 @@
       renderSyllabus();
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !document.getElementById('noteModal').hidden) closeNoteModal();
+      if (e.key === 'Escape') {
+        if (!document.getElementById('noteModal').hidden) closeNoteModal();
+        if (!document.getElementById('loginModal').hidden) closeLoginModal();
+      }
     });
 
     // Export / Import / Reset
@@ -1739,6 +2130,7 @@
           applyTheme();
           renderDashboard();
           renderSubjectModuleWorkspace();
+          renderWrongVault();
           renderSyllabus();
           renderPlan();
           renderExamHistory();
@@ -1752,12 +2144,14 @@
       e.target.value = '';
     });
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
-      if (!confirm('Reset ALL progress (flashcards, syllabus, days, MCQs, exam history, notes)?')) return;
+      if (!confirm('Reset ALL progress for the active profile (flashcards, syllabus, days, MCQs, wrong vault, exam history, notes)?')) return;
       state = structuredClone(DEFAULT_STATE);
+      vaultRetryPicks = {};
       saveState();
       applyTheme();
       renderDashboard();
       renderSubjectModuleWorkspace();
+      renderWrongVault();
       renderSyllabus();
       renderPlan();
       renderExamHistory();
@@ -1768,10 +2162,12 @@
   // ==================== INIT ====================
   function init() {
     applyTheme();
+    renderAuthUI();
     updateTimerDisplay();
     renderExamProfilesAndAnalysis();
     renderDashboard();
     renderSubjectModuleWorkspace();
+    renderWrongVault();
     renderPlanAndSyllabusView();
     renderPlan();
     renderSyllabus();
