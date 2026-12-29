@@ -513,3 +513,4 @@
   addPool('General Science & ICT', 'Both', sciBdRecent, ([q]) => `[MP3 Science / BD / World GK] ${q}:`, ([, a]) => a, ([q, a]) => `${q} → ${a}.`);
   addPool('MP3 Bangladesh Digest', 'Petrobangla', sciBdRecent, ([, a]) => `[MP3 GK Reverse] "${a}" is the correct answer for which GK fact?`, ([q]) => q, ([q, a]) => `"${a}" → ${q}.`);
 })();
+
