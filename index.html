@@ -34,14 +34,15 @@
     <!-- Navigation Tabs -->
     <nav class="tabs-bar" aria-label="Main Navigation">
       <div class="container tabs-inner">
-        <button class="tab-btn active" data-tab="dashboard">📊 Dashboard &amp; Analysis</button>
-        <button class="tab-btn" data-tab="notes">📘 Deep Study Notes <span class="tab-count" id="notesBadge">0/16</span></button>
+        <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+        <button class="tab-btn" data-tab="exam">⏱️ Timed Mock Exam</button>
+        <button class="tab-btn" data-tab="notes">📘 Deep Notes <span class="tab-count" id="notesBadge">0/20</span></button>
+        <button class="tab-btn" data-tab="qa">❓ Q&amp;A Bank <span class="tab-count" id="qaBadge">0/0</span></button>
         <button class="tab-btn" data-tab="syllabus">📚 Syllabus <span class="tab-count" id="syllabusBadge">0/0</span></button>
         <button class="tab-btn" data-tab="plan">📅 60-Day Plan <span class="tab-count" id="planBadge">0/60</span></button>
-        <button class="tab-btn" data-tab="qa">❓ Q&amp;A Bank <span class="tab-count" id="qaBadge">0/0</span></button>
-        <button class="tab-btn" data-tab="shortcuts">⚡ Shortcuts &amp; Memory</button>
+        <button class="tab-btn" data-tab="shortcuts">⚡ Shortcuts</button>
         <button class="tab-btn" data-tab="viva">🎤 Viva &amp; Practical</button>
-        <button class="tab-btn" data-tab="resources">📖 Books &amp; Backup</button>
+        <button class="tab-btn" data-tab="resources">📖 Books</button>
       </div>
     </nav>
   </header>
@@ -49,6 +50,15 @@
   <main class="container main-content">
     <!-- ==================== TAB 1: DASHBOARD & ANALYSIS ==================== -->
     <section id="tab-dashboard" class="tab-panel active">
+      <!-- Quick-Launch User-Friendly Action Bar -->
+      <div class="quick-launch-bar">
+        <button class="ql-btn primary" data-quick-tab="exam">⏱️ Start Timed Mock Exam</button>
+        <button class="ql-btn" data-quick-tab="notes">📘 Read 20 Deep Study Chapters</button>
+        <button class="ql-btn" data-quick-tab="qa">❓ Practice 334 MCQs &amp; 50 Written</button>
+        <button class="ql-btn" data-quick-tab="shortcuts">⚡ 24 Quick Shortcuts &amp; Memory</button>
+        <button class="ql-btn" data-quick-tab="viva">🎤 Practical &amp; 31 Viva Q&amp;As</button>
+      </div>
+
       <!-- Overall Progress Hero -->
       <div class="hero-grid">
         <div class="card hero-card">
@@ -197,24 +207,168 @@
       <div class="subject-progress-grid" id="subjectProgressGrid"></div>
     </section>
 
+    <!-- ==================== TAB: TIMED MOCK EXAM SIMULATOR ==================== -->
+    <section id="tab-exam" class="tab-panel">
+      <!-- Lobby View -->
+      <div id="examLobbyView">
+        <div class="card" style="margin-bottom: 16px;">
+          <span class="eyebrow">Real Exam Hall Simulator</span>
+          <h2>⏱️ Timer-Wise Live Mock Exam (Petrobangla &amp; KUET Pattern)</h2>
+          <p class="muted small">Countdown timer, negative marking, question navigator palette, subject-wise score analytics &amp; saved history!</p>
+
+          <div class="preset-exam-grid">
+            <div class="preset-card">
+              <div class="badges"><span class="badge badge-dept">Petrobangla Pattern</span><span class="badge badge-high">-0.25 Neg</span></div>
+              <h4>⛽ Petrobangla Hybrid MCQ Mock</h4>
+              <p class="muted small">50 Questions • 35 Minutes • Balanced: 20 CSE + 8 Eng + 8 Math + 7 বাংলা + 7 GK</p>
+              <button class="btn btn-primary" data-preset-exam="petrobangla">▶ Start Petrobangla Mock</button>
+            </div>
+            <div class="preset-card">
+              <div class="badges"><span class="badge badge-written">KUET Pattern</span><span class="badge badge-high">-0.25 Neg</span></div>
+              <h4>🎓 KUET Core CSE Heavy Mock</h4>
+              <p class="muted small">40 Questions • 30 Minutes • CSE-Heavy: 28 CSE + 5 Eng + 4 Math + 3 GK</p>
+              <button class="btn btn-primary" data-preset-exam="kuet">▶ Start KUET Mock</button>
+            </div>
+            <div class="preset-card">
+              <div class="badges"><span class="badge badge-nondept">Fast Drill</span><span class="badge badge-high">-0.25 Neg</span></div>
+              <h4>⚡ 15-Minute Rapid Speed Test</h4>
+              <p class="muted small">20 Questions • 15 Minutes • Randomized mix across all 5 subjects</p>
+              <button class="btn btn-primary" data-preset-exam="blitz">▶ Start 15-Min Blitz</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Chapter-Wise Timed Exam Builder -->
+        <div class="card" style="margin-bottom: 16px;">
+          <h3>🎯 Custom Subject / Chapter-Wise Timed Exam Builder</h3>
+          <p class="muted small">Je kono Subject ba specific Chapter (jemon: SQL, Subnetting, কারক, Probability) select kore nijer timer-e exam dao:</p>
+          <div class="custom-exam-form">
+            <label>
+              <span class="small muted">Subject</span>
+              <select id="examCustomSubj" class="select-input">
+                <option value="all">All Subjects (Mixed)</option>
+                <option value="CSE">💻 CSE Subjective</option>
+                <option value="Bangla">📖 বাংলা</option>
+                <option value="English">✍️ English</option>
+                <option value="Math">🧮 Math &amp; Analytical</option>
+                <option value="GK">🌍 GK &amp; Energy</option>
+              </select>
+            </label>
+            <label>
+              <span class="small muted">Chapter / Topic</span>
+              <select id="examCustomTopic" class="select-input">
+                <option value="all">All Chapters in Subject</option>
+              </select>
+            </label>
+            <label>
+              <span class="small muted">Questions</span>
+              <select id="examCustomCount" class="select-input">
+                <option value="10">10 Questions</option>
+                <option value="20" selected>20 Questions</option>
+                <option value="30">30 Questions</option>
+                <option value="50">50 Questions</option>
+                <option value="999">All Available</option>
+              </select>
+            </label>
+            <label>
+              <span class="small muted">Time Limit</span>
+              <select id="examCustomTime" class="select-input">
+                <option value="5">5 Minutes</option>
+                <option value="10">10 Minutes</option>
+                <option value="15" selected>15 Minutes</option>
+                <option value="25">25 Minutes</option>
+                <option value="35">35 Minutes</option>
+                <option value="60">60 Minutes</option>
+              </select>
+            </label>
+            <label>
+              <span class="small muted">Negative Marking</span>
+              <select id="examCustomNeg" class="select-input">
+                <option value="0">0 (No Negative)</option>
+                <option value="0.25" selected>-0.25 (Standard)</option>
+                <option value="0.5">-0.50 (Strict)</option>
+              </select>
+            </label>
+            <div class="custom-exam-btn-wrap">
+              <button class="btn btn-primary" id="startCustomExamBtn" style="width:100%; justify-content:center;">🚀 Start Custom Exam</button>
+            </div>
+          </div>
+          <p class="muted small" id="customExamPoolInfo" style="margin-top: 8px;"></p>
+        </div>
+
+        <!-- Saved Mock Exam History -->
+        <div class="card">
+          <div class="advisor-head">
+            <h3>📜 Past Mock Exam History</h3>
+            <button class="btn btn-sm btn-ghost" id="clearExamHistoryBtn">Clear History</button>
+          </div>
+          <div id="examHistoryContainer"></div>
+        </div>
+      </div>
+
+      <!-- Active Exam Runner View -->
+      <div id="examActiveView" hidden>
+        <div class="card exam-hud">
+          <div class="exam-hud-left">
+            <strong id="activeExamTitle">Mock Exam</strong>
+            <span class="muted small" id="activeExamProgress">Answered: 0 / 0</span>
+          </div>
+          <div class="exam-hud-right">
+            <div class="exam-clock" id="examClockDisplay">30:00</div>
+            <button class="btn btn-danger btn-sm" id="quitExamBtn">✕ Quit</button>
+            <button class="btn btn-primary" id="submitExamBtn">✅ Submit Exam</button>
+          </div>
+        </div>
+
+        <div class="exam-runner-grid">
+          <div class="card" id="examQuestionStage"></div>
+          <div class="card exam-palette-card">
+            <h4>Question Navigator</h4>
+            <div class="palette-legend small muted">
+              <span><i class="dot blue"></i> Answered</span>
+              <span><i class="dot amber"></i> Flagged</span>
+              <span><i class="dot gray"></i> Pending</span>
+            </div>
+            <div id="examPaletteGrid" class="exam-palette-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam Result & Review View -->
+      <div id="examResultView" hidden>
+        <div class="card" id="examResultSummaryCard" style="margin-bottom: 16px;"></div>
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="advisor-head">
+            <h3>🔍 Detailed Answer Sheet Review</h3>
+            <div class="phase-pills" id="examReviewFilterPills">
+              <button class="pill active" data-rev-filter="all">All Questions</button>
+              <button class="pill" data-rev-filter="wrong">❌ Wrong Only</button>
+              <button class="pill" data-rev-filter="skipped">⏭ Skipped Only</button>
+            </div>
+          </div>
+        </div>
+        <div id="examReviewList" class="qa-list"></div>
+      </div>
+    </section>
+
     <!-- ==================== TAB: DEEP STUDY NOTES ==================== -->
     <section id="tab-notes" class="tab-panel">
       <div class="card qa-toolbar">
         <div class="qa-toolbar-top">
           <div>
-            <h2>📘 Deep In-Depth Study Notes (16 Complete Chapters)</h2>
-            <p class="muted small">Textbook-grade structured notes covering CSE Subjective, বাংলা ব্যাকরণ ও সাহিত্য, English, Math, Analytical &amp; Petrobangla/KUET GK</p>
+            <h2>📘 Deep In-Depth Study Notes (20 Complete Chapters)</h2>
+            <p class="muted small">Textbook-grade structured notes covering ALL CSE Subjective, বাংলা ব্যাকরণ ও সাহিত্য, English, Math, Analytical &amp; Petrobangla/KUET GK</p>
           </div>
           <div class="qa-right-controls">
-            <input type="search" id="notesSearchInput" class="search-input" style="min-width: 240px;" placeholder="Search notes (e.g. VLAN, BCNF, কারক, K-Map, BAPEX)..." />
+            <input type="search" id="notesSearchInput" class="search-input" style="min-width: 240px;" placeholder="Search notes (e.g. 8086, BCNF, কারক, K-Map, BAPEX)..." />
           </div>
         </div>
         <div class="qa-controls-row">
           <div class="phase-pills" id="notesSubjectPills">
-            <button class="pill active" data-note-subj="all">All 16 Chapters</button>
-            <button class="pill" data-note-subj="CSE">💻 CSE (9)</button>
-            <button class="pill" data-note-subj="Bangla">📖 বাংলা (2)</button>
-            <button class="pill" data-note-subj="English">✍️ English (1)</button>
+            <button class="pill active" data-note-subj="all">All 20 Chapters</button>
+            <button class="pill" data-note-subj="CSE">💻 CSE (11)</button>
+            <button class="pill" data-note-subj="Bangla">📖 বাংলা (3)</button>
+            <button class="pill" data-note-subj="English">✍️ English (2)</button>
             <button class="pill" data-note-subj="Math">🧮 Math &amp; Analytical (2)</button>
             <button class="pill" data-note-subj="GK">🌍 BD, Petrobangla &amp; KUET GK (2)</button>
           </div>
@@ -316,10 +470,16 @@
             <button class="pill" data-qa-subj="GK">🌍 GK &amp; Energy</button>
           </div>
 
+          <div class="qa-right-controls">
+            <input type="search" id="qaSearchInput" class="search-input" style="width: 190px;" placeholder="Search Q&amp;A..." />
+            <select id="qaTopicFilter" class="select-input" style="width: auto; max-width: 210px;" aria-label="Filter by Chapter/Topic">
+              <option value="all">All Chapters / Topics</option>
+            </select>
+          </div>
+
           <div class="qa-right-controls" id="mcqActionBar">
-            <input type="search" id="qaSearchInput" class="search-input" style="width: 200px;" placeholder="Search Q&amp;A..." />
             <select id="mcqStatusFilter" class="select-input" style="width: auto;" aria-label="Filter MCQ Status">
-              <option value="all">All MCQs</option>
+              <option value="all">All Status</option>
               <option value="unanswered">Unanswered Only</option>
               <option value="wrong">❌ Wrong Only (Weak Drill)</option>
               <option value="correct">✅ Correct Only</option>
@@ -454,11 +614,14 @@
     </div>
   </footer>
 
+  <button class="back-to-top" id="backToTopBtn" title="Back to Top" hidden>↑ Top</button>
+
   <script src="data.js"></script>
   <script src="study_mastery_data.js"></script>
   <script src="deep_notes_data.js"></script>
   <script src="qa_data.js"></script>
   <script src="qa_extra_data.js"></script>
+  <script src="qa_mega_data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

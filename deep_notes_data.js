@@ -802,5 +802,160 @@ Phrasal Verbs:
   - Bangladesh ICT: National Emergency 999, Info/Service 333, Bangabandhu-1 Satellite (launched 11 May 2018, 119.1°E slot), Submarine Cables (SEA-ME-WE 4 at Cox's Bazar, SEA-ME-WE 5 at Kuakata).`
       }
     ]
+  },
+
+  // ==================== 17. PYTHON, JAVA & DESIGN PATTERNS ====================
+  {
+    id: 'note-py-java',
+    subject: 'CSE',
+    badge: 'Core Chapter 10',
+    readTime: '18 min',
+    title: 'Python, Java Internals & Classic Design Patterns Quick Reference',
+    summary: 'Everything asked in Assistant Programmer MCQs & Viva about Python data types, Java JVM/Collections/Exceptions & GoF Design Patterns.',
+    sections: [
+      {
+        heading: '1. Python Core Internals (Exam & Viva Favorites)',
+        content: `• Mutable Types (can change in-place): list [], dict {}, set {}, bytearray
+• Immutable Types (hashable — usable as dict keys!): int, float, str, tuple (), frozenset, bool
+• List vs Tuple: List is mutable & slightly slower; Tuple is immutable, faster, memory-efficient, and can be a dictionary key.
+• Shallow vs Deep Copy: copy.copy() copies outer container only; copy.deepcopy() recursively clones nested objects.
+• Generators (yield): Compute values lazily one at a time → O(1) memory instead of storing entire list in RAM.
+• Time Complexity of Python Ops: dict/set lookup = O(1) avg; list append = O(1) amortized; list insert(0, x) = O(n); "x in list" = O(n) vs "x in set" = O(1)!`
+      },
+      {
+        heading: '2. Java JVM, Exceptions, Collections & GoF Design Patterns',
+        content: `• JDK = JRE + Compiler (javac) & dev tools | JRE = JVM + Core Libraries | JVM executes Platform-Independent Bytecode (.class).
+• String vs StringBuilder vs StringBuffer:
+  - String: Immutable (creates new object on concat).
+  - StringBuilder: Mutable, fastest, NOT thread-safe.
+  - StringBuffer: Mutable, synchronized (thread-safe).
+• Java Exception Hierarchy: Throwable → Error (OutOfMemoryError) & Exception (Checked: IOException/SQLException vs Unchecked RuntimeException: NullPointerException, ArithmeticException).
+• final vs finally vs finalize:
+  - final: constant variable / non-overridable method / non-inheritable class.
+  - finally: cleanup block that ALWAYS executes after try/catch.
+  - finalize(): deprecated GC hook before object destruction.
+• Essential Design Patterns:
+  - Creational: Singleton (1 instance), Factory (object creation abstraction), Builder (step-by-step complex object).
+  - Structural: Adapter (incompatible interface bridge), Decorator (add behavior dynamically), Facade (simple unified API).
+  - Behavioral: Observer (pub/sub notifications), Strategy (swappable algorithms at runtime), MVC (Model-View-Controller).`
+      }
+    ]
+  },
+
+  // ==================== 18. MICROPROCESSOR 8086 & LINUX ADMIN ====================
+  {
+    id: 'note-8086-linux',
+    subject: 'CSE',
+    badge: 'KUET + Practical Chapter',
+    readTime: '18 min',
+    title: 'Microprocessor 8086, Linux Administration & Troubleshooting CLI',
+    summary: '8086 architecture & memory segmentation math + 25 essential Linux/Windows commands for KUET Written & Practical Lab exams.',
+    sections: [
+      {
+        heading: '1. Intel 8086 Microprocessor Key Facts (KUET MCQ Favorite)',
+        content: `• 16-bit Processor: 16-bit Data Bus, 20-bit Address Bus → 2²⁰ = 1 MB addressable memory.
+• Two Internal Units working in parallel (2-stage pipelining):
+  - BIU (Bus Interface Unit): Fetches instructions into 6-byte Prefetch Queue, computes 20-bit physical address.
+  - EU (Execution Unit): Decodes & executes instructions via ALU & general registers.
+• Physical Address Formula (GUARANTEED MATH!):
+  Physical Address = (Segment Register × 16 [or 10H]) + Offset
+  Example: CS = 2000H, IP = 0150H → Physical = 20000H + 0150H = 20150H!
+• Registers: General (AX, BX, CX, DX), Segment (CS, DS, SS, ES), Pointers/Index (SP, BP, SI, DI, IP), 16-bit Flag Register (9 active flags: CF, PF, AF, ZF, SF, OF, TF, IF, DF).`
+      },
+      {
+        heading: '2. Essential Linux & Networking CLI Commands (Practical Gold)',
+        content: `• Files & Permissions: ls -la | cd | pwd | mkdir -p | cp -r | mv | rm -rf | cat/less/head/tail -f | grep -rn "text" . | find / -name "*.log"
+• chmod Octal Math: r=4, w=2, x=1 → 755 (rwxr-xr-x for scripts/dirs), 644 (rw-r--r-- for files), 600 (rw------- for SSH private keys).
+• Processes & System Health: ps aux | top / htop | kill -9 <pid> | df -h (disk space) | du -sh * (folder size) | free -m (RAM) | uname -a | systemctl status nginx
+• Networking Diagnostics:
+  - ip a / ifconfig (show IP & MAC) | ip route (gateway)
+  - ping -c 4 8.8.8.8 (ICMP reachability) | traceroute / tracert host (hop-by-hop path)
+  - nslookup / dig domain (DNS test) | ss -tuln / netstat -ano (listening ports)
+  - curl -I https://site.com (inspect HTTP headers & status code) | ssh user@host | scp file user@host:/path`
+      }
+    ]
+  },
+
+  // ==================== 19. BANGLA BAKKO, BACHO & VOCAB ====================
+  {
+    id: 'note-bn-advanced',
+    subject: 'Bangla',
+    badge: 'বাংলা মাস্টার পার্ট-২',
+    readTime: '18 min',
+    title: 'বাংলা: বাক্য প্রকরণ, বাচ্য, বিরাম চিহ্ন, সমার্থক-বিপরীত ও পরিভাষা',
+    summary: 'Petrobangla Non-Dept বাংলায় পূর্ণ নম্বর পাওয়ার জন্য বাকি সব ব্যাকরণ ও শব্দভান্ডার এক জায়গায়।',
+    sections: [
+      {
+        heading: '১. বাক্যের ৩ গুণ, গঠনভেদ, বাচ্য ও বিরাম চিহ্ন',
+        content: `• সার্থক বাক্যের ৩টি গুণ: আকাঙ্ক্ষা, আসত্তি (শব্দবিন্যাস), যোগ্যতা (অর্থসংগতি)।
+• গঠন অনুসারে বাক্য ৩ প্রকার:
+  - সরল বাক্য: ১টি কর্তা + ১টি সমাপিকা ক্রিয়া ("দরিদ্র হলেও তিনি সৎ")।
+  - জটিল/মিশ্র বাক্য: সাপেক্ষ সর্বনাম/অব্যয় (যে...সে, যদি...তবে, যদিও...তবুও, যখন...তখন)।
+  - যৌগিক বাক্য: ২+ স্বাধীন বাক্য ‘এবং, ও, কিন্তু, অথবা, অথচ, কিংবা’ দ্বারা যুক্ত।
+• বাচ্য ৪ প্রকার: কর্তৃবাচ্য (আমি বই পড়ি), কর্মবাচ্য (আমার দ্বারা বই পঠিত হয়), ভাববাচ্য (আমার যাওয়া হবে না — কর্ম নেই), কর্মকর্তৃবাচ্য (বাঁশি বাজে, শাঁখ বাজে — কর্মই কর্তা)।
+• বিরাম চিহ্নের বিরতিকাল (প্রবর্তক: বিদ্যাসাগর, ১৮৪৭):
+  - ১ বলার সময়: কমা (,) ও উদ্ধরণ চিহ্ন (“ ”)
+  - ১ বলার দ্বিগুণ: সেমিকোলন (;)
+  - ১ সেকেন্ড: দাঁড়ি (।), জিজ্ঞাসা (?), বিস্ময় (!), কোলন (:), ড্যাস (—), কোলন-ড্যাস (:—)
+  - থামার প্রয়োজন নেই: হাইফেন (-), ইলেক/লোপ (’), বন্ধনী ((), {}, [])।`
+      },
+      {
+        heading: '২. শীর্ষ ২০ সমার্থক, বিপরীত ও পারিভাষিক শব্দ',
+        content: `• গুরুত্বপূর্ণ সমার্থক শব্দ:
+  - সূর্য: অর্ক, মার্তণ্ড, তপন, রবি, ভানু, দিবাকর, সবিতা, মিহির, আদিত্য
+  - চন্দ্র: শশী, বিধু, ইন্দু, সুধাকর, নিশাকর, শশাঙ্ক, হিমাংশু, মৃগাঙ্ক
+  - সমুদ্র: অর্ণব, জলধি, অম্বুধি, পারাবার, রত্নাকর, বারিধি, পাথার, উদধি
+  - নদী: তটিনী, তরঙ্গিণী, স্রোতস্বিনী, নির্ঝরিণী, শৈবালিনী, কল্লোলিনী
+  - বাতাস: পবন, অনিল, সমীরণ, মারুত, বায়ু, গন্ধবহ, প্রভঞ্জন
+  - অগ্নি: অনল, পাবক, বহ্নি, হুতাশন, বৈশ্বানর, কৃশানু, বিভাবসু
+• গুরুত্বপূর্ণ বিপরীত শব্দ: অর্বাচীন—প্রাচীন | খাতক—মহাজন | আবাহন—বিসর্জন | ঐহিক—পারত্রিক | গৃহী—সন্ন্যাসী | নন্দিত—নিন্দিত | সঞ্চয়—অপচয় | তিমির—আলোক | জ্যেষ্ঠ—কনিষ্ঠ | স্থাবর—অস্থাবর | উর্বর—ঊষর | ঊর্ধ্বতন—অধস্তন।
+• গুরুত্বপূর্ণ পরিভাষা: Act (আইন), Affidavit (হলফনামা), Agenda (আলোচ্যসূচি), Audit (নিরীক্ষা), Bail (জামিন), Deed (দলিল), Gazette (সরকারি বিজ্ঞপ্তি), Lease (ইজারা), Minutes (কার্যবিবরণী), Quota (যথাংশ), Voucher (রসিদ/প্রমাণক)।`
+      }
+    ]
+  },
+
+  // ==================== 20. ENGLISH VOICE, NARRATION, CLAUSES ====================
+  {
+    id: 'note-en-advanced',
+    subject: 'English',
+    badge: 'English Master Part-2',
+    readTime: '18 min',
+    title: 'English: Voice, Narration, Clauses, Tag Questions & Written Formulas',
+    summary: 'Complete rulebook for Voice, Direct-Indirect Speech, Noun/Adjective/Adverb Clauses, Tag Questions, One-Word Substitutions & Precis/Translation.',
+    sections: [
+      {
+        heading: '1. Voice, Narration, Clauses & Tag Questions Quick Rules',
+        content: `• Special Voice Change Patterns:
+  - Imperative: "Do the work" → "Let the work be done."
+  - Who: "Who broke the glass?" → "By whom was the glass broken?"
+  - Quasi-Passive: "Honey tastes sweet" → "Honey is sweet when it is tasted."
+  - Known/Filled/Covered/Seized: Use "known TO", "filled WITH", "covered WITH", "seized WITH" (NOT "by"!).
+• Narration Golden Shifts (when reporting verb is Past):
+  - Present Indef → Past Indef | Present Cont → Past Cont | Present Perf → Past Perf | Past Indef → Past Perf
+  - Universal Truth / Habitual Fact → Tense NEVER changes!
+  - Time words: now→then, today→that day, yesterday→the previous day, tomorrow→the next day, here→there.
+• Clause Identification 3-Second Test:
+  - Ask "WHAT?" to the verb → Noun Clause ("I know THAT HE IS HONEST").
+  - Modifies a NOUN right before it (who/which/that) → Adjective/Relative Clause ("The book WHICH I BOUGHT is great").
+  - Answers WHEN / WHERE / WHY / HOW / CONDITION → Adverb Clause ("Wait UNTIL I RETURN").
+• Tag Questions:
+  - Positive sentence → Negative tag; Negative (or hardly/scarcely/seldom/nobody/little/few) → Positive tag!
+  - "I am late, aren't I?" | "Let's go, shall we?" | "Open the door, will you?" | "Everybody knows, don't they?"`
+      },
+      {
+        heading: '2. Essential One-Word Substitutions & Translation Formula',
+        content: `• Top 15 One-Word Substitutions:
+  - Panacea (cure for all diseases) | Polyglot (speaks many languages) | Philanthropist (loves/helps mankind)
+  - Misanthrope (hates mankind) | Omnipotent (all-powerful) | Omniscient (all-knowing) | Omnipresent (present everywhere)
+  - Incorrigible (cannot be corrected) | Indelible (cannot be erased) | Inevitable (cannot be avoided)
+  - Verbose (using too many words) | Posthumous (occurring after death) | Extempore (speech without preparation)
+  - Anonymous (without a name) | Red-tapism (excessive bureaucratic delay).
+• Translation Success Formula (Bangla ↔ English):
+  1. Identify Main Subject + Main Verb + Tense FIRST (never translate word-by-word from left to right!).
+  2. Convert long Bangla sentences into 1 crisp active English sentence (or 2 clean sentences).
+  3. Use strong formal connectors: However, Moreover, Consequently, In order to, Despite.`
+      }
+    ]
   }
 ];
+

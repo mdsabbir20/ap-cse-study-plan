@@ -14,7 +14,8 @@
     masteredWritten: {},
     vivaChecks: {},
     readNotes: {},
-    collapsedNotes: {}
+    collapsedNotes: {},
+    examHistory: []
   };
 
   let state = loadState();
@@ -27,9 +28,15 @@
   // Q&A Bank state
   let qaMode = 'mcq'; // 'mcq' | 'written'
   let qaSubject = 'all';
+  let qaTopic = 'all';
   let mcqStatusFilter = 'all';
   let studyMode = false;
   let openWritten = {};
+
+  // Live Timed Mock Exam state
+  let activeExam = null; // { title, questions, answers, flagged, negMark, totalSec, secLeft, currentIdx, intervalId, startedAt }
+  let lastExamResult = null;
+  let reviewFilter = 'all';
 
   // Shortcuts & Viva filter state
   let shortcutSubject = 'all';
@@ -553,11 +560,25 @@
     }).join('');
   }
 
-  // ==================== Q&A BANK (MCQ + WRITTEN) ====================
+  // ==================== Q&A BANK (MCQ + WRITTEN + CHAPTER FILTER) ====================
+  function populateQATopicFilter() {
+    const sel = document.getElementById('qaTopicFilter');
+    const source = qaMode === 'mcq'
+      ? (qaSubject === 'all' ? MCQ_BANK : MCQ_BANK.filter(q => q.subject === qaSubject))
+      : (qaSubject === 'all' ? WRITTEN_QA_BANK : WRITTEN_QA_BANK.filter(w => w.subject === qaSubject));
+
+    const topics = [...new Set(source.map(item => qaMode === 'mcq' ? item.topic : item.badge))].sort();
+    if (qaTopic !== 'all' && !topics.includes(qaTopic)) qaTopic = 'all';
+
+    sel.innerHTML = `<option value="all">All Chapters (${topics.length})</option>` +
+      topics.map(t => `<option value="${escapeHtml(t)}" ${qaTopic === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+  }
+
   function renderQABank() {
     document.getElementById('mcqTotalLabel').textContent = MCQ_BANK.length;
     document.getElementById('writtenTotalLabel').textContent = WRITTEN_QA_BANK.length;
     document.getElementById('mcqActionBar').style.display = qaMode === 'mcq' ? 'flex' : 'none';
+    populateQATopicFilter();
 
     const container = document.getElementById('qaContainer');
     const qaQuery = (document.getElementById('qaSearchInput').value || '').trim().toLowerCase();
@@ -565,6 +586,7 @@
     if (qaMode === 'mcq') {
       const list = MCQ_BANK.filter(q => {
         if (qaSubject !== 'all' && q.subject !== qaSubject) return false;
+        if (qaTopic !== 'all' && q.topic !== qaTopic) return false;
         if (qaQuery) {
           const hay = `${q.q} ${q.topic} ${q.exp} ${q.options.join(' ')}`.toLowerCase();
           if (!hay.includes(qaQuery)) return false;
@@ -576,7 +598,7 @@
         return true;
       });
       if (!list.length) {
-        container.innerHTML = '<div class="card empty-state"><p>No MCQs match this filter! (Great job if you were filtering "Wrong Only" 🎉)</p></div>';
+        container.innerHTML = '<div class="card empty-state"><p>No MCQs match this chapter/filter! (Great job if you were drilling "Wrong Only" 🎉)</p></div>';
         return;
       }
       const letters = ['A', 'B', 'C', 'D'];
@@ -591,7 +613,7 @@
                 <span class="badge badge-mcq">${escapeHtml(q.topic)}</span>
                 <span class="badge badge-day">🎯 ${escapeHtml(q.exam === 'Both' ? 'Petrobangla & KUET' : q.exam)}</span>
               </div>
-              <span class="muted small">Q#${idx + 1}</span>
+              <span class="muted small">Q#${idx + 1} / ${list.length}</span>
             </div>
             <div class="mcq-q">${escapeHtml(q.q)}</div>
             <div class="mcq-options">
@@ -613,13 +635,21 @@
         `;
       }).join('');
     } else {
-      const list = qaSubject === 'all' ? WRITTEN_QA_BANK : WRITTEN_QA_BANK.filter(w => w.subject === qaSubject);
+      const list = WRITTEN_QA_BANK.filter(w => {
+        if (qaSubject !== 'all' && w.subject !== qaSubject) return false;
+        if (qaTopic !== 'all' && w.badge !== qaTopic) return false;
+        if (qaQuery) {
+          const hay = `${w.q} ${w.ans} ${w.badge} ${w.subject}`.toLowerCase();
+          if (!hay.includes(qaQuery)) return false;
+        }
+        return true;
+      });
       if (!list.length) {
-        container.innerHTML = '<div class="card empty-state"><p>No written model answers for this subject filter (GK is primarily MCQ + Viva — check the Viva tab for Petrobangla &amp; KUET descriptive GK!).</p></div>';
+        container.innerHTML = '<div class="card empty-state"><p>No written model answers match this filter. Try switching chapter or check the Viva tab for Petrobangla &amp; KUET descriptive GK!</p></div>';
         return;
       }
       container.innerHTML = list.map((w, idx) => {
-        const isOpen = openWritten[w.id] !== false; // default expanded for easy studying
+        const isOpen = openWritten[w.id] !== false;
         const isMastered = !!state.masteredWritten[w.id];
         return `
           <article class="written-card ${isMastered ? 'mastered' : ''}">
@@ -645,6 +675,363 @@
         `;
       }).join('');
     }
+  }
+
+  // ==================== LIVE TIMED MOCK EXAM SIMULATOR ====================
+  function shuffleArr(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function populateCustomExamTopics() {
+    const subj = document.getElementById('examCustomSubj').value;
+    const topicSel = document.getElementById('examCustomTopic');
+    const pool = subj === 'all' ? MCQ_BANK : MCQ_BANK.filter(q => q.subject === subj);
+    const topics = [...new Set(pool.map(q => q.topic))].sort();
+    topicSel.innerHTML = `<option value="all">All Chapters (${pool.length} Qs)</option>` +
+      topics.map(t => {
+        const cnt = pool.filter(q => q.topic === t).length;
+        return `<option value="${escapeHtml(t)}">${escapeHtml(t)} (${cnt})</option>`;
+      }).join('');
+    updateCustomExamPoolInfo();
+  }
+
+  function updateCustomExamPoolInfo() {
+    const subj = document.getElementById('examCustomSubj').value;
+    const topic = document.getElementById('examCustomTopic').value;
+    const count = Number(document.getElementById('examCustomCount').value);
+    const mins = Number(document.getElementById('examCustomTime').value);
+    const pool = MCQ_BANK.filter(q => (subj === 'all' || q.subject === subj) && (topic === 'all' || q.topic === topic));
+    const actual = Math.min(count, pool.length);
+    document.getElementById('customExamPoolInfo').textContent =
+      `Available pool: ${pool.length} MCQs → Will launch ${actual} randomized questions in ${mins} minute${mins === 1 ? '' : 's'}.`;
+  }
+
+  function buildPresetQuestions(type) {
+    const bySubj = s => shuffleArr(MCQ_BANK.filter(q => q.subject === s));
+    if (type === 'petrobangla') {
+      return {
+        title: '⛽ Petrobangla Hybrid Pattern Mock (50 Qs)',
+        minutes: 35,
+        negMark: 0.25,
+        questions: shuffleArr([
+          ...bySubj('CSE').slice(0, 20),
+          ...bySubj('English').slice(0, 8),
+          ...bySubj('Math').slice(0, 8),
+          ...bySubj('Bangla').slice(0, 7),
+          ...bySubj('GK').slice(0, 7)
+        ])
+      };
+    }
+    if (type === 'kuet') {
+      return {
+        title: '🎓 KUET Core CSE Heavy Mock (40 Qs)',
+        minutes: 30,
+        negMark: 0.25,
+        questions: shuffleArr([
+          ...bySubj('CSE').slice(0, 28),
+          ...bySubj('English').slice(0, 5),
+          ...bySubj('Math').slice(0, 4),
+          ...bySubj('GK').slice(0, 3)
+        ])
+      };
+    }
+    return {
+      title: '⚡ 15-Minute Rapid Speed Blitz (20 Qs)',
+      minutes: 15,
+      negMark: 0.25,
+      questions: shuffleArr(MCQ_BANK).slice(0, 20)
+    };
+  }
+
+  function startTimedExam({ title, questions, minutes, negMark }) {
+    if (!questions.length) {
+      alert('No questions available in this filter!');
+      return;
+    }
+    stopActiveExamTimer();
+    activeExam = {
+      title,
+      questions,
+      answers: {},
+      flagged: {},
+      negMark,
+      totalSec: minutes * 60,
+      secLeft: minutes * 60,
+      currentIdx: 0,
+      intervalId: null
+    };
+
+    document.getElementById('examLobbyView').hidden = true;
+    document.getElementById('examResultView').hidden = true;
+    document.getElementById('examActiveView').hidden = false;
+    document.getElementById('activeExamTitle').textContent = `${title} (Neg: -${negMark})`;
+
+    renderExamClock();
+    renderExamRunner();
+
+    activeExam.intervalId = setInterval(() => {
+      if (!activeExam) return;
+      activeExam.secLeft -= 1;
+      renderExamClock();
+      if (activeExam.secLeft <= 0) {
+        submitTimedExam(true);
+      }
+    }, 1000);
+  }
+
+  function stopActiveExamTimer() {
+    if (activeExam && activeExam.intervalId) {
+      clearInterval(activeExam.intervalId);
+      activeExam.intervalId = null;
+    }
+  }
+
+  function renderExamClock() {
+    if (!activeExam) return;
+    const el = document.getElementById('examClockDisplay');
+    const m = String(Math.floor(Math.max(0, activeExam.secLeft) / 60)).padStart(2, '0');
+    const s = String(Math.max(0, activeExam.secLeft) % 60).padStart(2, '0');
+    el.textContent = `${m}:${s}`;
+    el.classList.remove('warn', 'danger');
+    if (activeExam.secLeft <= 60) el.classList.add('danger');
+    else if (activeExam.secLeft <= 300) el.classList.add('warn');
+  }
+
+  function renderExamRunner() {
+    if (!activeExam) return;
+    const { questions, answers, flagged, currentIdx } = activeExam;
+    const q = questions[currentIdx];
+    const answeredCount = Object.keys(answers).length;
+    document.getElementById('activeExamProgress').textContent =
+      `Question ${currentIdx + 1} of ${questions.length} • Answered: ${answeredCount}/${questions.length}`;
+
+    const letters = ['A', 'B', 'C', 'D'];
+    const picked = answers[q.id];
+    const isFlagged = !!flagged[q.id];
+
+    document.getElementById('examQuestionStage').innerHTML = `
+      <div class="mcq-head">
+        <div class="badges">
+          <span class="badge badge-dept">${escapeHtml(q.subject)}</span>
+          <span class="badge badge-mcq">${escapeHtml(q.topic)}</span>
+          <span class="badge badge-day">Q${currentIdx + 1} / ${questions.length}</span>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="flagExamQBtn">${isFlagged ? '🚩 Flagged' : '🏳 Flag for Review'}</button>
+      </div>
+      <div class="mcq-q" style="font-size: 1.02rem; margin-top: 8px;">${escapeHtml(q.q)}</div>
+      <div class="mcq-options">
+        ${q.options.map((opt, idx) => `
+          <button class="mcq-opt ${picked === idx ? 'selected' : ''}" data-exam-opt="${idx}">
+            <strong>${letters[idx]}.</strong> ${escapeHtml(opt)}
+          </button>
+        `).join('')}
+      </div>
+      <div class="exam-nav-footer">
+        <button class="btn btn-ghost" id="examPrevBtn" ${currentIdx === 0 ? 'disabled' : ''}>← Previous</button>
+        <button class="btn btn-sm btn-ghost" id="examClearChoiceBtn" ${picked === undefined ? 'disabled' : ''}>Clear Choice</button>
+        <button class="btn btn-primary" id="examNextBtn">
+          ${currentIdx === questions.length - 1 ? 'Review / Submit →' : 'Next Question →'}
+        </button>
+      </div>
+    `;
+
+    document.getElementById('examPaletteGrid').innerHTML = questions.map((item, idx) => {
+      let cls = 'pal-btn';
+      if (flagged[item.id]) cls += ' flagged';
+      else if (answers[item.id] !== undefined) cls += ' answered';
+      if (idx === currentIdx) cls += ' current';
+      return `<button class="${cls}" data-exam-jump="${idx}">${idx + 1}</button>`;
+    }).join('');
+  }
+
+  function submitTimedExam(autoSubmitted = false) {
+    if (!activeExam) return;
+    const unanswered = activeExam.questions.length - Object.keys(activeExam.answers).length;
+    if (!autoSubmitted && unanswered > 0) {
+      if (!confirm(`You still have ${unanswered} unanswered question(s). Submit exam now?`)) return;
+    }
+    stopActiveExamTimer();
+
+    const { title, questions, answers, negMark, totalSec, secLeft } = activeExam;
+    let correct = 0, wrong = 0, skipped = 0;
+    const subjBreakdown = {};
+
+    questions.forEach(q => {
+      if (!subjBreakdown[q.subject]) subjBreakdown[q.subject] = { total: 0, correct: 0, wrong: 0 };
+      subjBreakdown[q.subject].total += 1;
+      const picked = answers[q.id];
+      if (picked === undefined) {
+        skipped += 1;
+      } else if (picked === q.ans) {
+        correct += 1;
+        subjBreakdown[q.subject].correct += 1;
+        state.mcqAnswers[q.id] = picked;
+      } else {
+        wrong += 1;
+        subjBreakdown[q.subject].wrong += 1;
+        state.mcqAnswers[q.id] = picked;
+      }
+    });
+
+    const deduction = Number((wrong * negMark).toFixed(2));
+    const netScore = Number((correct - deduction).toFixed(2));
+    const pct = Math.max(0, Math.round((netScore / questions.length) * 100));
+    const timeUsedSec = totalSec - Math.max(0, secLeft);
+    const timeUsedStr = `${Math.floor(timeUsedSec / 60)}m ${timeUsedSec % 60}s`;
+
+    const verdict = pct >= 75
+      ? '🏆 Outstanding! Safe above Petrobangla & KUET cut-off!'
+      : pct >= 60
+        ? '👍 Solid Performance! Fix the wrong areas to cross 75%+'
+        : '⚠️ Needs Revision — review the wrong answers & Shortcuts cards today!';
+
+    lastExamResult = { title, questions, answers, correct, wrong, skipped, negMark, deduction, netScore, pct, timeUsedStr, verdict, subjBreakdown };
+    reviewFilter = 'all';
+
+    // Save to history (keep last 20)
+    state.examHistory = [
+      { date: new Date().toLocaleDateString(), title, netScore, total: questions.length, pct, timeUsedStr },
+      ...(state.examHistory || [])
+    ].slice(0, 20);
+    saveState();
+
+    activeExam = null;
+    document.getElementById('examActiveView').hidden = true;
+    document.getElementById('examResultView').hidden = false;
+
+    renderDashboard();
+    renderQABank();
+    renderExamHistory();
+    renderExamResult();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderExamResult() {
+    if (!lastExamResult) return;
+    const r = lastExamResult;
+    const summaryCard = document.getElementById('examResultSummaryCard');
+    summaryCard.innerHTML = `
+      <div class="result-hero">
+        <div>
+          <span class="eyebrow">Mock Exam Result Report</span>
+          <h2>${escapeHtml(r.title)}</h2>
+          <p class="muted">${escapeHtml(r.verdict)}</p>
+        </div>
+        <div style="text-align:right;">
+          <div class="result-score-big">${r.netScore} / ${r.questions.length} (${r.pct}%)</div>
+          <div class="muted small">Time Taken: ${escapeHtml(r.timeUsedStr)} • Neg Deduction: -${r.deduction}</div>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom: 16px;">
+        <div class="stat-box"><div class="stat-label">✅ Correct</div><div class="stat-val" style="color:var(--green);">${r.correct}</div></div>
+        <div class="stat-box"><div class="stat-label">❌ Wrong (-${r.negMark} each)</div><div class="stat-val" style="color:var(--danger);">${r.wrong}</div></div>
+        <div class="stat-box"><div class="stat-label">⏭ Skipped</div><div class="stat-val">${r.skipped}</div></div>
+        <div class="stat-box"><div class="stat-label">🎯 Accuracy</div><div class="stat-val">${r.correct + r.wrong ? Math.round((r.correct / (r.correct + r.wrong)) * 100) : 0}%</div></div>
+      </div>
+
+      <h4 style="margin-bottom: 8px;">Subject-Wise Score Breakdown</h4>
+      <div class="subject-progress-grid" style="margin-bottom: 16px;">
+        ${Object.entries(r.subjBreakdown).map(([subj, d]) => {
+          const sp = Math.round((d.correct / d.total) * 100);
+          return `
+            <div class="stat-box">
+              <div class="subj-prog-top"><span>${escapeHtml(subj)}</span><strong>${d.correct}/${d.total} (${sp}%)</strong></div>
+              <div class="progress-bar sm"><div class="progress-fill ${sp >= 70 ? 'green' : 'blue'}" style="width:${sp}%"></div></div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="backup-actions">
+        <button class="btn btn-primary" id="backToExamLobbyBtn">← Back to Exam Lobby</button>
+      </div>
+    `;
+
+    renderExamReviewList();
+  }
+
+  function renderExamReviewList() {
+    if (!lastExamResult) return;
+    const { questions, answers } = lastExamResult;
+    const letters = ['A', 'B', 'C', 'D'];
+    const filtered = questions.filter(q => {
+      const picked = answers[q.id];
+      if (reviewFilter === 'wrong') return picked !== undefined && picked !== q.ans;
+      if (reviewFilter === 'skipped') return picked === undefined;
+      return true;
+    });
+
+    const el = document.getElementById('examReviewList');
+    if (!filtered.length) {
+      el.innerHTML = '<div class="card empty-state"><p>Zero questions in this filter! 🎉</p></div>';
+      return;
+    }
+
+    el.innerHTML = filtered.map((q, idx) => {
+      const picked = answers[q.id];
+      const statusBadge = picked === undefined
+        ? '<span class="badge badge-mcq">⏭ Skipped</span>'
+        : picked === q.ans
+          ? '<span class="badge badge-nondept">✅ Correct</span>'
+          : '<span class="badge badge-high">❌ Wrong</span>';
+      return `
+        <article class="mcq-card">
+          <div class="mcq-head">
+            <div class="badges">
+              ${statusBadge}
+              <span class="badge badge-dept">${escapeHtml(q.subject)}</span>
+              <span class="badge badge-mcq">${escapeHtml(q.topic)}</span>
+            </div>
+            <span class="muted small">#${idx + 1}</span>
+          </div>
+          <div class="mcq-q">${escapeHtml(q.q)}</div>
+          <div class="mcq-options">
+            ${q.options.map((opt, optIdx) => {
+              let cls = 'mcq-opt';
+              if (optIdx === q.ans) cls += ' correct';
+              else if (picked === optIdx) cls += ' wrong';
+              return `<div class="${cls}"><strong>${letters[optIdx]}.</strong> ${escapeHtml(opt)}</div>`;
+            }).join('')}
+          </div>
+          <div class="mcq-exp">💡 <strong>Explanation (${letters[q.ans]}):</strong> ${escapeHtml(q.exp)}</div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderExamHistory() {
+    const el = document.getElementById('examHistoryContainer');
+    const hist = state.examHistory || [];
+    if (!hist.length) {
+      el.innerHTML = '<p class="muted small">No timed exams completed yet. Pick a preset or custom chapter exam above to test yourself!</p>';
+      return;
+    }
+    el.innerHTML = `
+      <div class="table-wrap">
+        <table class="analysis-table">
+          <thead>
+            <tr><th>Date</th><th>Exam</th><th>Net Score</th><th>Percentage</th><th>Time</th></tr>
+          </thead>
+          <tbody>
+            ${hist.map(h => `
+              <tr>
+                <td>${escapeHtml(h.date)}</td>
+                <td><strong>${escapeHtml(h.title)}</strong></td>
+                <td>${h.netScore} / ${h.total}</td>
+                <td><span class="badge ${h.pct >= 70 ? 'badge-nondept' : 'badge-dept'}">${h.pct}%</span></td>
+                <td>${escapeHtml(h.timeUsedStr)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
   }
 
   // ==================== SHORTCUTS & MEMORY ====================
@@ -819,6 +1206,100 @@
     // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Quick-Launch buttons
+    document.querySelectorAll('[data-quick-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.quickTab));
+    });
+
+    // Back-to-top floating button
+    const topBtn = document.getElementById('backToTopBtn');
+    window.addEventListener('scroll', () => {
+      topBtn.hidden = window.scrollY < 450;
+    });
+    topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // Timed Mock Exam controls
+    document.querySelectorAll('[data-preset-exam]').forEach(btn => {
+      btn.addEventListener('click', () => startTimedExam(buildPresetQuestions(btn.dataset.presetExam)));
+    });
+    document.getElementById('examCustomSubj').addEventListener('change', populateCustomExamTopics);
+    ['examCustomTopic', 'examCustomCount', 'examCustomTime'].forEach(id => {
+      document.getElementById(id).addEventListener('change', updateCustomExamPoolInfo);
+    });
+    document.getElementById('startCustomExamBtn').addEventListener('click', () => {
+      const subj = document.getElementById('examCustomSubj').value;
+      const topic = document.getElementById('examCustomTopic').value;
+      const count = Number(document.getElementById('examCustomCount').value);
+      const minutes = Number(document.getElementById('examCustomTime').value);
+      const negMark = Number(document.getElementById('examCustomNeg').value);
+      const pool = shuffleArr(MCQ_BANK.filter(q => (subj === 'all' || q.subject === subj) && (topic === 'all' || q.topic === topic)));
+      const picked = pool.slice(0, count);
+      const label = topic !== 'all' ? `🎯 Chapter Exam: ${topic}` : (subj === 'all' ? '🎯 Custom Mixed Exam' : `🎯 Custom ${subj} Exam`);
+      startTimedExam({ title: `${label} (${picked.length} Qs)`, questions: picked, minutes, negMark });
+    });
+    document.getElementById('clearExamHistoryBtn').addEventListener('click', () => {
+      if (!confirm('Clear saved mock exam history?')) return;
+      state.examHistory = [];
+      saveState();
+      renderExamHistory();
+    });
+    document.getElementById('quitExamBtn').addEventListener('click', () => {
+      if (!confirm('Quit this exam without saving score?')) return;
+      stopActiveExamTimer();
+      activeExam = null;
+      document.getElementById('examActiveView').hidden = true;
+      document.getElementById('examLobbyView').hidden = false;
+    });
+    document.getElementById('submitExamBtn').addEventListener('click', () => submitTimedExam(false));
+    document.getElementById('examQuestionStage').addEventListener('click', e => {
+      if (!activeExam) return;
+      const q = activeExam.questions[activeExam.currentIdx];
+      const opt = e.target.closest('[data-exam-opt]');
+      if (opt) {
+        activeExam.answers[q.id] = Number(opt.dataset.examOpt);
+        renderExamRunner();
+        return;
+      }
+      if (e.target.id === 'flagExamQBtn') {
+        activeExam.flagged[q.id] = !activeExam.flagged[q.id];
+        renderExamRunner();
+      } else if (e.target.id === 'examClearChoiceBtn') {
+        delete activeExam.answers[q.id];
+        renderExamRunner();
+      } else if (e.target.id === 'examPrevBtn' && activeExam.currentIdx > 0) {
+        activeExam.currentIdx -= 1;
+        renderExamRunner();
+      } else if (e.target.id === 'examNextBtn') {
+        if (activeExam.currentIdx < activeExam.questions.length - 1) {
+          activeExam.currentIdx += 1;
+          renderExamRunner();
+        } else {
+          submitTimedExam(false);
+        }
+      }
+    });
+    document.getElementById('examPaletteGrid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-exam-jump]');
+      if (!btn || !activeExam) return;
+      activeExam.currentIdx = Number(btn.dataset.examJump);
+      renderExamRunner();
+    });
+    document.getElementById('examResultSummaryCard').addEventListener('click', e => {
+      if (e.target.id === 'backToExamLobbyBtn') {
+        document.getElementById('examResultView').hidden = true;
+        document.getElementById('examLobbyView').hidden = false;
+      }
+    });
+    document.getElementById('examReviewFilterPills').addEventListener('click', e => {
+      const pill = e.target.closest('[data-rev-filter]');
+      if (!pill) return;
+      reviewFilter = pill.dataset.revFilter;
+      document.querySelectorAll('#examReviewFilterPills .pill').forEach(p => {
+        p.classList.toggle('active', p === pill);
+      });
+      renderExamReviewList();
     });
 
     // Theme toggle
@@ -1015,6 +1496,10 @@
 
     // Q&A Bank controls
     document.getElementById('qaSearchInput').addEventListener('input', renderQABank);
+    document.getElementById('qaTopicFilter').addEventListener('change', e => {
+      qaTopic = e.target.value;
+      renderQABank();
+    });
     document.getElementById('mcqStatusFilter').addEventListener('change', e => {
       mcqStatusFilter = e.target.value;
       renderQABank();
@@ -1023,6 +1508,7 @@
       const pill = e.target.closest('[data-qa-mode]');
       if (!pill) return;
       qaMode = pill.dataset.qaMode;
+      qaTopic = 'all';
       document.querySelectorAll('#qaModeSwitch .pill').forEach(p => {
         p.classList.toggle('active', p === pill);
       });
@@ -1033,6 +1519,7 @@
       const pill = e.target.closest('[data-qa-subj]');
       if (!pill) return;
       qaSubject = pill.dataset.qaSubj;
+      qaTopic = 'all';
       document.querySelectorAll('#qaSubjectPills .pill').forEach(p => {
         p.classList.toggle('active', p === pill);
       });
@@ -1217,6 +1704,8 @@
     renderSyllabus();
     renderPlan();
     renderQABank();
+    populateCustomExamTopics();
+    renderExamHistory();
     renderShortcuts();
     renderVivaPractical();
     renderResources();
