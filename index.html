@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Petrobangla &amp; KUET — Assistant Programmer (CSE) Complete Prep Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20261229j" />
+  <link rel="stylesheet" href="styles.css?v=20261229k" />
 </head>
 <body>
   <!-- Top Header -->
@@ -13,12 +13,18 @@
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">AP</div>
         <div>
-          <h1>Assistant Programmer (CSE) Prep Hub</h1>
-          <p class="subtitle">Petrobangla (BUET Pattern) &amp; KUET • Rule-by-Rule Mastery + Imported 20-Yr Papers + Timed Mock</p>
+          <h1 data-i18n="brandTitle">Assistant Programmer (CSE) Prep Hub</h1>
+          <p class="subtitle" data-i18n="brandSub">Petrobangla (BUET Pattern) &amp; KUET • 5,165+ MCQs • Rule-by-Rule Mastery • 20-Yr Papers</p>
         </div>
       </div>
 
       <div class="topbar-actions">
+        <!-- Language Toggle (EN / বাং) -->
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="Language Switch">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="bn">বাং</button>
+        </div>
+
         <!-- Quick Study Timer -->
         <div class="timer-widget" aria-label="Study Timer">
           <span class="timer-display" id="timerDisplay">25:00</span>
@@ -40,23 +46,23 @@
     <!-- Subtle Guest Mode Notice Bar -->
     <div class="guest-banner" id="guestBanner">
       <div class="container guest-banner-inner">
-        <span>👤 <strong>Guest Mode Active</strong> — Explore freely! Sign in with your personal account to keep your dedicated study progress, flashcards &amp; wrong answers tracked privately.</span>
-        <button class="btn btn-sm btn-primary" id="bannerSignInBtn">🔐 Sign In</button>
+        <span id="guestBannerText">👤 <strong>Guest Mode Active</strong> — Explore freely! Sign in with your personal account to keep your dedicated study progress, flashcards &amp; wrong answers tracked privately.</span>
+        <button class="btn btn-sm btn-primary" id="bannerSignInBtn" data-i18n="signInBtn">🔐 Sign In</button>
       </div>
     </div>
 
     <!-- Navigation -->
     <nav class="tabs-bar" aria-label="Main Navigation">
       <div class="container tabs-inner">
-        <button class="tab-btn active" data-tab="dashboard">🏠 Home</button>
-        <button class="tab-btn" data-tab="modules">🎯 Subjects <span class="tab-count" id="modulesBadge">5</span></button>
-        <button class="tab-btn" data-tab="papers">📜 20-Yr Papers <span class="tab-count" id="papersBadge">0/20</span></button>
-        <button class="tab-btn" data-tab="completed">✅ Completed <span class="tab-count completed-badge" id="completedTotalBadge">0</span></button>
-        <button class="tab-btn" data-tab="wrong">❌ Wrong Vault <span class="tab-count wrong-badge" id="wrongVaultBadge">0</span></button>
-        <button class="tab-btn" data-tab="exam">⏱️ Timed Mock</button>
-        <button class="tab-btn" data-tab="plan">📅 Plan &amp; Syllabus <span class="tab-count" id="planBadge">0/60</span></button>
-        <button class="tab-btn" data-tab="viva">🎤 Viva &amp; Practical</button>
-        <button class="tab-btn" data-tab="resources">💾 Strategy &amp; Backup</button>
+        <button class="tab-btn active" data-tab="dashboard"><span data-i18n="tabHome">🏠 Home</span></button>
+        <button class="tab-btn" data-tab="modules"><span data-i18n="tabSubjects">🎯 Subjects</span> <span class="tab-count" id="modulesBadge">5</span></button>
+        <button class="tab-btn" data-tab="papers"><span data-i18n="tabPapers">📜 20-Yr Papers</span> <span class="tab-count" id="papersBadge">0/20</span></button>
+        <button class="tab-btn" data-tab="completed"><span data-i18n="tabCompleted">✅ Completed</span> <span class="tab-count completed-badge" id="completedTotalBadge">0</span></button>
+        <button class="tab-btn" data-tab="wrong"><span data-i18n="tabWrong">❌ Wrong Vault</span> <span class="tab-count wrong-badge" id="wrongVaultBadge">0</span></button>
+        <button class="tab-btn" data-tab="exam"><span data-i18n="tabExam">⏱️ Timed Mock</span></button>
+        <button class="tab-btn" data-tab="plan"><span data-i18n="tabPlan">📅 Plan &amp; Syllabus</span> <span class="tab-count" id="planBadge">0/60</span></button>
+        <button class="tab-btn" data-tab="viva"><span data-i18n="tabViva">🎤 Viva &amp; Practical</span></button>
+        <button class="tab-btn" data-tab="resources"><span data-i18n="tabResources">💾 Strategy &amp; Backup</span></button>
       </div>
     </nav>
   </header>
@@ -64,13 +70,19 @@
   <main class="container main-content">
     <!-- ==================== TAB 1: HOME & ANALYSIS ==================== -->
     <section id="tab-dashboard" class="tab-panel active">
+      <!-- Global Quick-Find Bar -->
+      <div class="quick-find-wrap">
+        <input type="search" id="homeQuickSearch" class="quick-find-input" placeholder="🔍 Quick find any topic, rule, SQL, subnetting, কারক, Petrobangla..." autocomplete="off" />
+        <div id="homeQuickResults" class="quick-find-results" hidden></div>
+      </div>
+
       <!-- Dedicated 5 Subject Module Entry Cards -->
       <div class="home-section-head">
         <div>
-          <span class="eyebrow">No Physical Books Needed — Study Subject by Subject</span>
-          <h2>🎯 Choose a Subject Module to Start Fast Learning</h2>
+          <span class="eyebrow" data-i18n="homeEyebrow">Complete All-in-One Job Preparation • 1,000+ MCQs Every Subject</span>
+          <h2 data-i18n="homeHeading">🎯 Choose a Subject Module to Start Learning</h2>
         </div>
-        <button class="btn btn-primary" data-quick-tab="exam">⏱️ Take Timed Mock Exam →</button>
+        <button class="btn btn-primary" data-quick-tab="exam" data-i18n="homeMockCta">⏱️ Take Timed Mock →</button>
       </div>
       <div class="subject-module-cards" id="homeSubjectCards"></div>
 
@@ -213,12 +225,12 @@
 
       <!-- Sub-tabs Inside Active Subject -->
       <div class="module-subtabs" id="moduleSubtabs">
-        <button class="subtab-btn active" data-subtab="rules">📖 Rules &amp; Examples <span class="tab-count" id="subRulesCount">0</span></button>
-        <button class="subtab-btn" data-subtab="mcq">❓ Chapter MCQs <span class="tab-count" id="subMcqCount">0</span></button>
-        <button class="subtab-btn" data-subtab="flashcards">⚡ Fast Flashcards <span class="tab-count" id="subFcCount">0</span></button>
-        <button class="subtab-btn" data-subtab="shortcuts">🧠 Shortcuts &amp; Tricks <span class="tab-count" id="subScCount">0</span></button>
-        <button class="subtab-btn" data-subtab="notes">📘 Deep Notes <span class="tab-count" id="subNotesCount">0</span></button>
-        <button class="subtab-btn" data-subtab="written">✍️ Written Q&amp;A <span class="tab-count" id="subWrCount">0</span></button>
+        <button class="subtab-btn active" data-subtab="rules"><span data-i18n="subtabRules">📖 Rules &amp; Examples</span> <span class="tab-count" id="subRulesCount">0</span></button>
+        <button class="subtab-btn" data-subtab="mcq"><span data-i18n="subtabMcq">❓ Chapter MCQs</span> <span class="tab-count" id="subMcqCount">0</span></button>
+        <button class="subtab-btn" data-subtab="flashcards"><span data-i18n="subtabFlashcards">⚡ Fast Flashcards</span> <span class="tab-count" id="subFcCount">0</span></button>
+        <button class="subtab-btn" data-subtab="shortcuts"><span data-i18n="subtabShortcuts">🧠 Shortcuts &amp; Tricks</span> <span class="tab-count" id="subScCount">0</span></button>
+        <button class="subtab-btn" data-subtab="notes"><span data-i18n="subtabNotes">📘 Deep Notes</span> <span class="tab-count" id="subNotesCount">0</span></button>
+        <button class="subtab-btn" data-subtab="written"><span data-i18n="subtabWritten">✍️ Written Q&amp;A</span> <span class="tab-count" id="subWrCount">0</span></button>
       </div>
 
       <!-- Module Content Stage -->
@@ -664,32 +676,33 @@
 
   <button class="back-to-top" id="backToTopBtn" title="Back to Top" hidden>↑ Top</button>
 
-  <script src="data.js?v=20261229j"></script>
-  <script src="study_mastery_data.js?v=20261229j"></script>
-  <script src="deep_notes_data.js?v=20261229j"></script>
-  <script src="fast_memory_data.js?v=20261229j"></script>
-  <script src="fast_memory_extra_data.js?v=20261229j"></script>
-  <script src="past_papers_data.js?v=20261229j"></script>
-  <script src="rules_master_nondept.js?v=20261229j"></script>
-  <script src="rules_master_cse.js?v=20261229j"></script>
-  <script src="rules_master_gk.js?v=20261229j"></script>
-  <script src="qa_data.js?v=20261229j"></script>
-  <script src="qa_extra_data.js?v=20261229j"></script>
-  <script src="qa_mega_data.js?v=20261229j"></script>
-  <script src="qa_ultra_cse_data.js?v=20261229j"></script>
-  <script src="qa_ultra_nondept_data.js?v=20261229j"></script>
-  <script src="qa_buet_petro_pack.js?v=20261229j"></script>
-  <script src="qa_kuet_deep_pack.js?v=20261229j"></script>
-  <script src="qa_bangla_nondept_deep_pack.js?v=20261229j"></script>
-  <script src="qa_gk_mp3_recent_pack.js?v=20261229j"></script>
-  <script src="qa_thin_chapters_boost.js?v=20261229j"></script>
-  <script src="qa_past_papers_cse_import.js?v=20261229j"></script>
-  <script src="qa_past_papers_nondept_import.js?v=20261229j"></script>
-  <script src="qa_mega_1000_cse.js?v=20261229j"></script>
-  <script src="qa_mega_1000_math.js?v=20261229j"></script>
-  <script src="qa_mega_1000_bangla.js?v=20261229j"></script>
-  <script src="qa_mega_1000_english.js?v=20261229j"></script>
-  <script src="qa_mega_1000_gk.js?v=20261229j"></script>
-  <script src="app.js?v=20261229j"></script>
+  <script src="data.js?v=20261229k"></script>
+  <script src="study_mastery_data.js?v=20261229k"></script>
+  <script src="deep_notes_data.js?v=20261229k"></script>
+  <script src="fast_memory_data.js?v=20261229k"></script>
+  <script src="fast_memory_extra_data.js?v=20261229k"></script>
+  <script src="past_papers_data.js?v=20261229k"></script>
+  <script src="rules_master_nondept.js?v=20261229k"></script>
+  <script src="rules_master_cse.js?v=20261229k"></script>
+  <script src="rules_master_gk.js?v=20261229k"></script>
+  <script src="qa_data.js?v=20261229k"></script>
+  <script src="qa_extra_data.js?v=20261229k"></script>
+  <script src="qa_mega_data.js?v=20261229k"></script>
+  <script src="qa_ultra_cse_data.js?v=20261229k"></script>
+  <script src="qa_ultra_nondept_data.js?v=20261229k"></script>
+  <script src="qa_buet_petro_pack.js?v=20261229k"></script>
+  <script src="qa_kuet_deep_pack.js?v=20261229k"></script>
+  <script src="qa_bangla_nondept_deep_pack.js?v=20261229k"></script>
+  <script src="qa_gk_mp3_recent_pack.js?v=20261229k"></script>
+  <script src="qa_thin_chapters_boost.js?v=20261229k"></script>
+  <script src="qa_past_papers_cse_import.js?v=20261229k"></script>
+  <script src="qa_past_papers_nondept_import.js?v=20261229k"></script>
+  <script src="qa_mega_1000_cse.js?v=20261229k"></script>
+  <script src="qa_mega_1000_math.js?v=20261229k"></script>
+  <script src="qa_mega_1000_bangla.js?v=20261229k"></script>
+  <script src="qa_mega_1000_english.js?v=20261229k"></script>
+  <script src="qa_mega_1000_gk.js?v=20261229k"></script>
+  <script src="i18n.js?v=20261229k"></script>
+  <script src="app.js?v=20261229k"></script>
 </body>
 </html>

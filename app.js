@@ -31,6 +31,7 @@
     completedViva: {},
     examDates: { petrobangla: '', kuet: '' },
     theme: 'light',
+    lang: 'en',
     collapsedSubjects: {},
     mcqAnswers: {},
     wrongVault: {},
@@ -176,10 +177,10 @@
     if (currentUser !== AUTH_ACCOUNT.username) return;
     const badge = document.getElementById('authStatusBadge');
     if (!badge) return;
-    const remMs = getSessionRemainingMs();
-    const remMin = Math.ceil(remMs / 60000);
-    badge.textContent = `🟢 ${AUTH_ACCOUNT.displayName} • ${remMin}m`;
-    badge.title = `Auto-logout after 20 min of inactivity (${remMin} min left)`;
+    badge.textContent = `🟢 ${AUTH_ACCOUNT.displayName}`;
+    badge.title = state.lang === 'bn'
+      ? 'সাইন ইন করা আছে (২০ মিনিট নিষ্ক্রিয় থাকলে স্বয়ংক্রিয় লগ আউট)'
+      : 'Signed in (auto-logout after 20 min of inactivity)';
   }
 
   function checkSessionExpiry() {
@@ -295,14 +296,14 @@
       badge.className = 'auth-badge authed';
       updateAuthBadgeCountdown();
       actionBtn.className = 'btn btn-ghost btn-sm';
-      actionBtn.textContent = 'Sign Out';
+      actionBtn.textContent = t('signOutBtn');
       guestBanner.hidden = true;
     } else {
       badge.className = 'auth-badge guest';
-      badge.textContent = '👤 Guest Mode';
+      badge.textContent = t('guestBadge');
       badge.title = 'Sign in to track personal progress (20-min inactivity auto-logout)';
       actionBtn.className = 'btn btn-primary btn-sm';
-      actionBtn.textContent = '🔐 Sign In';
+      actionBtn.textContent = t('signInBtn');
       guestBanner.hidden = false;
     }
   }
@@ -401,6 +402,56 @@
     `;
   }
 
+  function t(key) {
+    const lang = state.lang === 'bn' ? 'bn' : 'en';
+    if (typeof I18N_UI === 'undefined') return key;
+    return (I18N_UI[lang] && I18N_UI[lang][key]) || (I18N_UI.en && I18N_UI.en[key]) || key;
+  }
+
+  function subjLabel(id) {
+    const lang = state.lang === 'bn' ? 'bn' : 'en';
+    if (typeof I18N_UI !== 'undefined' && I18N_UI[lang] && I18N_UI[lang].subjNames && I18N_UI[lang].subjNames[id]) {
+      return I18N_UI[lang].subjNames[id];
+    }
+    return id === 'Bangla' ? 'বাংলা' : id;
+  }
+
+  function topicLabel(topic) {
+    if (state.lang !== 'bn' || typeof TOPIC_BN_MAP === 'undefined') return topic;
+    return TOPIC_BN_MAP[topic] || topic;
+  }
+
+  function normalizeTopics() {
+    if (typeof TOPIC_NORMALIZE_MAP === 'undefined') return;
+    if (typeof MCQ_BANK !== 'undefined') {
+      MCQ_BANK.forEach(q => {
+        if (TOPIC_NORMALIZE_MAP[q.topic]) q.topic = TOPIC_NORMALIZE_MAP[q.topic];
+      });
+    }
+    if (typeof RULES_MASTER_BANK !== 'undefined') {
+      RULES_MASTER_BANK.forEach(r => {
+        if (TOPIC_NORMALIZE_MAP[r.chapter]) r.chapter = TOPIC_NORMALIZE_MAP[r.chapter];
+      });
+    }
+  }
+
+  function applyLanguage() {
+    const lang = state.lang === 'bn' ? 'bn' : 'en';
+    document.documentElement.lang = lang;
+    document.querySelectorAll('#langSwitch .lang-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const val = t(el.dataset.i18n);
+      if (val) el.textContent = val;
+    });
+    const guestTxt = document.getElementById('guestBannerText');
+    if (guestTxt) guestTxt.innerHTML = t('guestBannerText');
+    const qSearch = document.getElementById('homeQuickSearch');
+    if (qSearch) qSearch.placeholder = t('homeQuickSearchPh');
+    renderAuthUI();
+  }
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, '&amp;')
@@ -461,6 +512,7 @@
   function renderHomeSubjectCards() {
     const container = document.getElementById('homeSubjectCards');
     const allRules = typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : [];
+    const accentMap = { CSE: '#2563eb', Bangla: '#059669', English: '#7c3aed', Math: '#d97706', GK: '#0d9488' };
     container.innerHTML = SUBJECT_MODULES.map(m => {
       const rules = allRules.filter(r => r.subject === m.id);
       const rulesDone = rules.filter(r => (state.completedRules || {})[r.id]).length;
@@ -469,14 +521,22 @@
       const mcqs = MCQ_BANK.filter(q => q.subject === m.id);
       const mcqDone = mcqs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
       const wrs = WRITTEN_QA_BANK.filter(w => w.subject === m.id);
+      const pct = mcqs.length ? Math.round((mcqDone / mcqs.length) * 100) : 0;
+      const accent = accentMap[m.id] || '#2563eb';
       return `
-        <button class="subj-mod-card" data-open-module="${m.id}">
-          <div class="subj-mod-icon">${m.icon}</div>
-          <span class="badge badge-dept" style="align-self:flex-start;">${escapeHtml(m.weightTag)}</span>
-          <h3>${escapeHtml(m.name)}</h3>
+        <button class="subj-mod-card" data-open-module="${m.id}" style="--mod-accent:${accent};">
+          <div class="subj-mod-top">
+            <div class="subj-mod-icon">${m.icon}</div>
+            <span class="badge badge-dept">${escapeHtml(m.weightTag)}</span>
+          </div>
+          <h3>${escapeHtml(subjLabel(m.id))}</h3>
           <p class="muted small">${escapeHtml(m.desc)}</p>
+          <div class="subj-mod-progress">
+            <div class="progress-bar sm"><div class="progress-fill" style="width:${pct}%; background:${accent};"></div></div>
+            <span class="small muted">${pct}%</span>
+          </div>
           <div class="subj-mod-meta">
-            📖 ${rulesDone}/${rules.length} Rules • ❓ ${mcqDone}/${mcqs.length} MCQs • ⚡ ${fcDone}/${fcs.length} Cards • ✍️ ${wrs.length} Written
+            📖 ${rulesDone}/${rules.length} • ❓ ${mcqs.length} MCQs • ⚡ ${fcs.length} • ✍️ ${wrs.length}
           </div>
         </button>
       `;
@@ -682,7 +742,7 @@
     // 1. Switcher pills
     document.getElementById('subjectSwitcherBar').innerHTML = SUBJECT_MODULES.map(m => `
       <button class="subj-switch-btn ${m.id === activeModuleSubj ? 'active' : ''}" data-switch-mod="${m.id}">
-        <span>${m.icon}</span> <span>${escapeHtml(m.id === 'Bangla' ? 'বাংলা' : m.id)}</span>
+        <span>${m.icon}</span> <span>${escapeHtml(subjLabel(m.id))}</span>
       </button>
     `).join('');
 
@@ -905,7 +965,7 @@
             <option value="all">All Chapters (${topics.length})</option>
             ${topics.map(t => {
               const cnt = mcqs.filter(q => q.topic === t).length;
-              return `<option value="${escapeHtml(t)}" ${modMcqTopic === t ? 'selected' : ''}>${escapeHtml(t)} (${cnt})</option>`;
+              return `<option value="${escapeHtml(t)}" ${modMcqTopic === t ? 'selected' : ''}>${escapeHtml(topicLabel(t))} (${cnt})</option>`;
             }).join('')}
           </select>
           <select id="modMcqExamSelect" class="select-input" style="width: auto;">
@@ -938,7 +998,7 @@
             <article class="mcq-card">
               <div class="mcq-head">
                 <div class="badges">
-                  <span class="badge badge-mcq">${escapeHtml(q.topic)}</span>
+                  <span class="badge badge-mcq">${escapeHtml(topicLabel(q.topic))}</span>
                   <span class="badge badge-day">🎯 ${escapeHtml(q.exam === 'Both' ? 'Petrobangla & KUET' : q.exam)}</span>
                 </div>
                 <span class="muted small">Q#${idx + 1} / ${filtered.length}</span>
@@ -1035,7 +1095,7 @@
           <div class="qa-right-controls">
             <select id="modRulesChapterSelect" class="select-input" style="width:auto;">
               <option value="all">All Chapters (${rules.length} Rule Sets)</option>
-              ${chapters.map(ch => `<option value="${escapeHtml(ch)}" ${modRulesChapter === ch ? 'selected' : ''}>${escapeHtml(ch)} (${rules.filter(x => x.chapter === ch).length})</option>`).join('')}
+              ${chapters.map(ch => `<option value="${escapeHtml(ch)}" ${modRulesChapter === ch ? 'selected' : ''}>${escapeHtml(topicLabel(ch))} (${rules.filter(x => x.chapter === ch).length})</option>`).join('')}
             </select>
             <select id="modRulesStatusSelect" class="select-input" style="width:auto;">
               <option value="all" ${modRulesStatus === 'all' ? 'selected' : ''}>All Rules</option>
@@ -2689,6 +2749,88 @@
     window.addEventListener('scroll', () => { topBtn.hidden = window.scrollY < 450; });
     topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
+    // Language Switcher (EN / বাং)
+    const langSwitch = document.getElementById('langSwitch');
+    if (langSwitch) {
+      langSwitch.addEventListener('click', e => {
+        const btn = e.target.closest('[data-lang]');
+        if (!btn) return;
+        state.lang = btn.dataset.lang;
+        saveState();
+        applyLanguage();
+        renderDashboard();
+        renderSubjectModuleWorkspace();
+        renderPastPapers();
+        renderCompletedArchive();
+        renderWrongVault();
+        showToast(state.lang === 'bn' ? '✅ বাংলা মোড চালু হয়েছে!' : '✅ Switched to English mode!');
+      });
+    }
+
+    // Home Global Quick-Find Search
+    const qSearchInput = document.getElementById('homeQuickSearch');
+    const qResultsBox = document.getElementById('homeQuickResults');
+    if (qSearchInput && qResultsBox) {
+      qSearchInput.addEventListener('input', () => {
+        const val = qSearchInput.value.trim().toLowerCase();
+        if (val.length < 2) { qResultsBox.hidden = true; return; }
+        const matches = [];
+        // Match chapters across all subjects
+        const seen = new Set();
+        MCQ_BANK.forEach(q => {
+          const key = `${q.subject}::${q.topic}`;
+          if (seen.has(key)) return;
+          const hay = `${q.subject} ${q.topic} ${topicLabel(q.topic)}`.toLowerCase();
+          if (hay.includes(val)) {
+            seen.add(key);
+            const cnt = MCQ_BANK.filter(m => m.subject === q.subject && m.topic === q.topic).length;
+            matches.push({ kind: 'chapter', subject: q.subject, topic: q.topic, label: `${subjLabel(q.subject)} → ${topicLabel(q.topic)}`, meta: `${cnt} MCQs` });
+          }
+        });
+        // Match rules
+        if (typeof RULES_MASTER_BANK !== 'undefined') {
+          RULES_MASTER_BANK.forEach(r => {
+            if (matches.length >= 10) return;
+            if (`${r.title} ${r.chapter} ${r.rule}`.toLowerCase().includes(val)) {
+              matches.push({ kind: 'rule', subject: r.subject, topic: r.chapter, label: `📖 ${r.title}`, meta: subjLabel(r.subject) });
+            }
+          });
+        }
+        if (!matches.length) {
+          qResultsBox.innerHTML = `<div class="qf-empty">${state.lang === 'bn' ? 'কোনো টপিক পাওয়া যায়নি' : 'No matching chapter or rule found'}</div>`;
+        } else {
+          qResultsBox.innerHTML = matches.slice(0, 8).map(m => `
+            <button class="qf-item" data-qf-kind="${m.kind}" data-qf-subj="${escapeHtml(m.subject)}" data-qf-topic="${escapeHtml(m.topic)}">
+              <span>${escapeHtml(m.label)}</span>
+              <span class="badge badge-dept">${escapeHtml(m.meta)}</span>
+            </button>
+          `).join('');
+        }
+        qResultsBox.hidden = false;
+      });
+      qResultsBox.addEventListener('click', e => {
+        const btn = e.target.closest('.qf-item');
+        if (!btn) return;
+        const subj = btn.dataset.qfSubj;
+        const topic = btn.dataset.qfTopic;
+        const kind = btn.dataset.qfKind;
+        qResultsBox.hidden = true;
+        qSearchInput.value = '';
+        if (kind === 'rule') {
+          openSubjectModule(subj, 'rules');
+          modRulesChapter = topic;
+          renderSubjectModuleWorkspace();
+        } else {
+          openSubjectModule(subj, 'mcq');
+          modMcqTopic = topic;
+          renderSubjectModuleWorkspace();
+        }
+      });
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.quick-find-wrap')) qResultsBox.hidden = true;
+      });
+    }
+
     // Theme & Pomodoro Timer
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -3016,8 +3158,9 @@
 
   // ==================== INIT ====================
   function init() {
+    normalizeTopics();
     applyTheme();
-    renderAuthUI();
+    applyLanguage();
     if (currentUser === AUTH_ACCOUNT.username) startSessionWatcher();
     if (expiredOnLoad) {
       showToast('🔒 Previous session timed out after 20 min of inactivity. Please sign in again.');
