@@ -1,4 +1,4 @@
-// Assistant Programmer (Petrobangla & KUET) Master Study Hub — App Logic
+// Assistant Programmer (Petrobangla & KUET) Complete Study Hub — Clean Subject-Wise Architecture
 (() => {
   const STORAGE_KEY = 'ap_cse_study_plan_v1';
 
@@ -15,39 +15,42 @@
     vivaChecks: {},
     readNotes: {},
     collapsedNotes: {},
+    memorizedCards: {},
     examHistory: []
   };
 
   let state = loadState();
   let activePhase = 'all';
+  let activePlanView = 'schedule'; // 'schedule' | 'syllabus'
   let activeNoteTopicId = null;
 
-  // Deep Notes filter state
-  let notesSubject = 'all';
-
-  // Q&A Bank state
-  let qaMode = 'mcq'; // 'mcq' | 'written'
-  let qaSubject = 'all';
-  let qaTopic = 'all';
-  let mcqStatusFilter = 'all';
-  let studyMode = false;
+  // Subject Module Workspace state
+  let activeModuleSubj = 'CSE';
+  let activeModuleSubtab = 'flashcards'; // 'flashcards' | 'shortcuts' | 'notes' | 'mcq' | 'written' | 'links'
+  let flippedCards = {};
+  let fcFilter = 'all'; // 'all' | 'unmemorized' | 'memorized'
+  let fcOrder = null;
+  let modMcqTopic = 'all';
+  let modMcqStatus = 'all';
+  let modMcqSearch = '';
+  let modStudyMode = false;
+  let modNotesSearch = '';
   let openWritten = {};
 
+  // Viva view
+  let vivaView = 'all';
+
   // Live Timed Mock Exam state
-  let activeExam = null; // { title, questions, answers, flagged, negMark, totalSec, secLeft, currentIdx, intervalId, startedAt }
+  let activeExam = null;
   let lastExamResult = null;
   let reviewFilter = 'all';
 
-  // Shortcuts & Viva filter state
-  let shortcutSubject = 'all';
-  let vivaView = 'all';
-
-  // Timer state
+  // Pomodoro Timer state
   let timerMinutes = 25;
   let timerSecondsLeft = timerMinutes * 60;
   let timerInterval = null;
 
-  // ==================== STORAGE ====================
+  // ==================== STORAGE & HELPERS ====================
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -67,7 +70,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // Ignore storage quota errors
+      // Ignore quota errors
     }
   }
 
@@ -86,14 +89,21 @@
     );
   }
 
-  // ==================== THEME ====================
-  function applyTheme() {
-    document.documentElement.setAttribute('data-theme', state.theme);
-    const btn = document.getElementById('themeToggleBtn');
-    btn.textContent = state.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  function shuffleArr(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
   }
 
-  // ==================== TABS ====================
+  // ==================== THEME & NAVIGATION ====================
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.getElementById('themeToggleBtn').textContent = state.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  }
+
   function switchTab(tabName) {
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tabName);
@@ -101,98 +111,102 @@
     document.querySelectorAll('.tab-panel').forEach(panel => {
       panel.classList.toggle('active', panel.id === `tab-${tabName}`);
     });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // ==================== DASHBOARD & ANALYSIS ====================
+  function openSubjectModule(subjId, subtab = 'flashcards') {
+    activeModuleSubj = subjId;
+    activeModuleSubtab = subtab;
+    modMcqTopic = 'all';
+    modMcqStatus = 'all';
+    modMcqSearch = '';
+    modNotesSearch = '';
+    fcOrder = null;
+    renderSubjectModuleWorkspace();
+    switchTab('modules');
+  }
+
+  // ==================== HOME DASHBOARD & ANALYSIS ====================
+  function renderHomeSubjectCards() {
+    const container = document.getElementById('homeSubjectCards');
+    container.innerHTML = SUBJECT_MODULES.map(m => {
+      const fcs = FAST_FLASHCARDS.filter(c => c.subject === m.id);
+      const fcDone = fcs.filter(c => state.memorizedCards[c.id]).length;
+      const mcqs = MCQ_BANK.filter(q => q.subject === m.id);
+      const mcqDone = mcqs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
+      const notes = DEEP_NOTES.filter(n => n.subject === m.id);
+      const links = FREE_ONLINE_LINKS[m.id] || [];
+      return `
+        <button class="subj-mod-card" data-open-module="${m.id}">
+          <div class="subj-mod-icon">${m.icon}</div>
+          <span class="badge badge-dept" style="align-self:flex-start;">${escapeHtml(m.weightTag)}</span>
+          <h3>${escapeHtml(m.name)}</h3>
+          <p class="muted small">${escapeHtml(m.desc)}</p>
+          <div class="subj-mod-meta">
+            ⚡ ${fcDone}/${fcs.length} Cards • 📘 ${notes.length} Notes • ❓ ${mcqDone}/${mcqs.length} MCQs • 🔗 ${links.length} Free Links
+          </div>
+        </button>
+      `;
+    }).join('');
+  }
+
   function renderDashboard() {
+    renderHomeSubjectCards();
+
     const allTopics = getAllTopics();
     const totalTopics = allTopics.length;
     const doneTopics = allTopics.filter(t => state.completedTopics[t.id]).length;
     const doneDays = SIXTY_DAY_PLAN.filter(d => state.completedDays[d.day]).length;
 
-    const pct = totalTopics ? Math.round((doneTopics / totalTopics) * 100) : 0;
-
-    document.getElementById('overallPercent').textContent = `${pct}%`;
-    document.getElementById('overallBar').style.width = `${pct}%`;
-    document.getElementById('overallSummary').textContent =
-      `${doneTopics} of ${totalTopics} syllabus topics completed • ${doneDays} of 60 study days checked`;
-
-    document.getElementById('syllabusBadge').textContent = `${doneTopics}/${totalTopics}`;
-    document.getElementById('planBadge').textContent = `${doneDays}/60`;
-
-    // Deep Notes read counter
-    const readNotesCount = DEEP_NOTES.filter(n => state.readNotes[n.id]).length;
-    document.getElementById('notesBadge').textContent = `${readNotesCount}/${DEEP_NOTES.length}`;
-
-    // MCQ Score metrics
+    const fcDone = FAST_FLASHCARDS.filter(c => state.memorizedCards[c.id]).length;
+    const notesDone = DEEP_NOTES.filter(n => state.readNotes[n.id]).length;
     const mcqCorrect = MCQ_BANK.filter(q => state.mcqAnswers[q.id] === q.ans).length;
     const mcqAttempted = MCQ_BANK.filter(q => state.mcqAnswers[q.id] !== undefined).length;
-    const writtenMastered = WRITTEN_QA_BANK.filter(w => state.masteredWritten[w.id]).length;
-    document.getElementById('qaBadge').textContent = `${mcqCorrect + writtenMastered}/${MCQ_BANK.length + WRITTEN_QA_BANK.length}`;
-
-    // Track stats
-    const dept = allTopics.filter(t => t.track === 'departmental');
-    const deptDone = dept.filter(t => state.completedTopics[t.id]).length;
-    const nonDept = allTopics.filter(t => t.track === 'non-departmental');
-    const nonDeptDone = nonDept.filter(t => state.completedTopics[t.id]).length;
     const starredCount = allTopics.filter(t => state.starredTopics[t.id]).length;
 
-    document.getElementById('deptStat').textContent = `${deptDone} / ${dept.length}`;
-    document.getElementById('deptBar').style.width = `${dept.length ? (deptDone / dept.length) * 100 : 0}%`;
+    const overallPct = Math.round(
+      ((doneTopics / Math.max(1, totalTopics)) * 30) +
+      ((fcDone / Math.max(1, FAST_FLASHCARDS.length)) * 25) +
+      ((notesDone / Math.max(1, DEEP_NOTES.length)) * 20) +
+      ((mcqCorrect / Math.max(1, MCQ_BANK.length)) * 25)
+    );
 
-    document.getElementById('nonDeptStat').textContent = `${nonDeptDone} / ${nonDept.length}`;
-    document.getElementById('nonDeptBar').style.width = `${nonDept.length ? (nonDeptDone / nonDept.length) * 100 : 0}%`;
+    document.getElementById('overallPercent').textContent = `${overallPct}%`;
+    document.getElementById('overallBar').style.width = `${overallPct}%`;
+    document.getElementById('overallSummary').textContent =
+      `${doneTopics}/${totalTopics} syllabus • ${fcDone}/${FAST_FLASHCARDS.length} flashcards • ${mcqCorrect}/${MCQ_BANK.length} MCQs • ${doneDays}/60 days`;
+
+    document.getElementById('planBadge').textContent = `${doneDays}/60`;
+    document.getElementById('planInnerCount').textContent = `${doneDays}/60`;
+    document.getElementById('syllabusInnerCount').textContent = `${doneTopics}/${totalTopics}`;
+
+    document.getElementById('fcDashStat').textContent = `${fcDone} / ${FAST_FLASHCARDS.length}`;
+    document.getElementById('fcDashBar').style.width = `${(fcDone / FAST_FLASHCARDS.length) * 100}%`;
+
+    document.getElementById('notesDashStat').textContent = `${notesDone} / ${DEEP_NOTES.length}`;
+    document.getElementById('notesDashBar').style.width = `${(notesDone / DEEP_NOTES.length) * 100}%`;
 
     document.getElementById('mcqDashStat').textContent = `${mcqCorrect} / ${MCQ_BANK.length}`;
-    document.getElementById('mcqDashBar').style.width = `${MCQ_BANK.length ? (mcqCorrect / MCQ_BANK.length) * 100 : 0}%`;
-    document.getElementById('mcqScorePill').textContent = `Score: ${mcqCorrect} / ${mcqAttempted} attempted`;
+    document.getElementById('mcqDashBar').style.width = `${(mcqCorrect / MCQ_BANK.length) * 100}%`;
 
     document.getElementById('revisionStat').textContent = `${starredCount} topic${starredCount === 1 ? '' : 's'}`;
 
-    // Subject progress grid
-    const subjGrid = document.getElementById('subjectProgressGrid');
-    subjGrid.innerHTML = SYLLABUS.map(subj => {
-      const done = subj.topics.filter(t => state.completedTopics[t.id]).length;
-      const total = subj.topics.length;
-      const subPct = total ? Math.round((done / total) * 100) : 0;
-      const barClass = subj.track === 'departmental' ? 'blue' : 'green';
-      return `
-        <div class="subj-prog-card" data-jump-subject="${subj.id}">
-          <div class="subj-prog-top">
-            <span>${subj.icon} ${escapeHtml(subj.title)}</span>
-            <span class="muted small">${done}/${total}</span>
-          </div>
-          <div class="progress-bar sm">
-            <div class="progress-fill ${barClass}" style="width: ${subPct}%"></div>
-          </div>
-        </div>
-      `;
-    }).join('');
-
     renderCountdowns();
-    renderSmartAdvisor(deptDone, dept.length, nonDeptDone, nonDept.length, readNotesCount, mcqCorrect, mcqAttempted, doneDays);
+    renderSmartAdvisor(overallPct, fcDone, notesDone, mcqCorrect, mcqAttempted, doneDays);
   }
 
-  function renderSmartAdvisor(deptDone, deptTotal, nonDeptDone, nonDeptTotal, readNotesCount, mcqCorrect, mcqAttempted, doneDays) {
-    const deptPct = deptTotal ? Math.round((deptDone / deptTotal) * 100) : 0;
-    const nonDeptPct = nonDeptTotal ? Math.round((nonDeptDone / nonDeptTotal) * 100) : 0;
-    const notesPct = DEEP_NOTES.length ? Math.round((readNotesCount / DEEP_NOTES.length) * 100) : 0;
-    const mcqPct = MCQ_BANK.length ? Math.round((mcqCorrect / MCQ_BANK.length) * 100) : 0;
-    const readiness = Math.round((deptPct * 0.35) + (nonDeptPct * 0.25) + (notesPct * 0.20) + (mcqPct * 0.20));
-
+  function renderSmartAdvisor(readiness, fcDone, notesDone, mcqCorrect, mcqAttempted, doneDays) {
     document.getElementById('advisorReadinessBadge').textContent = `Job Readiness: ${readiness}%`;
 
-    // Find weakest MCQ subject
-    const subjects = ['CSE', 'Bangla', 'English', 'Math', 'GK'];
     let weakestSubj = 'CSE';
     let lowestRate = 101;
-    subjects.forEach(s => {
-      const qs = MCQ_BANK.filter(q => q.subject === s);
+    SUBJECT_MODULES.forEach(m => {
+      const qs = MCQ_BANK.filter(q => q.subject === m.id);
       const corr = qs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
       const rate = qs.length ? Math.round((corr / qs.length) * 100) : 0;
       if (rate < lowestRate) {
         lowestRate = rate;
-        weakestSubj = s;
+        weakestSubj = m.id;
       }
     });
 
@@ -200,24 +214,22 @@
 
     const cards = [
       {
-        title: deptPct < nonDeptPct ? '💻 Boost CSE Subjective Priority' : (nonDeptPct < deptPct - 10 ? '⚖️ Balance Non-Dept for Petrobangla' : '📘 Deep Learning First Step'),
-        body: readNotesCount < 4
-          ? `Start with "Deep Study Notes" (${readNotesCount}/${DEEP_NOTES.length} chapters read). Read C Programming, DBMS/SQL & Networking first — they cover 40%+ of KUET & Petrobangla written marks!`
-          : deptPct < nonDeptPct
-            ? `Your CSE (${deptPct}%) is behind Non-Dept (${nonDeptPct}%). Prioritize handwritten C code, SQL JOINs, and VLSM Subnetting today.`
-            : `Your CSE (${deptPct}%) is ahead of Non-Dept (${nonDeptPct}%). Don't ignore Bangla, English & Math — they are 50–60% of Petrobangla's score!`
+        title: fcDone < 15 ? '⚡ Fast Memory First (10-Min Habit)' : '📘 Deepen Core Chapters',
+        body: fcDone < 15
+          ? `Open Subject Modules → Fast Memory Flashcards (${fcDone}/${FAST_FLASHCARDS.length} memorized). Flipping 10 cards daily locks all shortcuts, Subnetting, SQL, কারক & GK in your long-term memory!`
+          : `Great memory streak (${fcDone}/${FAST_FLASHCARDS.length} flashcards)! Next, finish the remaining Deep Notes (${notesDone}/${DEEP_NOTES.length}) & practice Written solutions on paper.`
       },
       {
-        title: wrongCount > 0 ? `❌ Fix ${wrongCount} Wrong MCQs Now` : `🎯 Weakest Q&A Area: ${weakestSubj} (${lowestRate}%)`,
+        title: wrongCount > 0 ? `❌ Fix ${wrongCount} Wrong MCQs Today` : `🎯 Focus Subject: ${weakestSubj} (${lowestRate}%)`,
         body: wrongCount > 0
-          ? `You currently have ${wrongCount} missed MCQs. Open Q&A Bank → Filter "Wrong Only" and re-solve them until you hit 0 mistakes!`
-          : `Practice ${weakestSubj} MCQs in the Q&A Bank (${mcqAttempted}/${MCQ_BANK.length} attempted so far) and review its Shortcuts card to lock quick marks.`
+          ? `You missed ${wrongCount} MCQs. Go to Subject Modules → Chapter MCQs → select "Wrong Only" to wipe out mistakes fast!`
+          : `Your lowest MCQ accuracy is in ${weakestSubj}. Open the ${weakestSubj} Module, read its Shortcuts + Free Online Links, then take a 15-min Timed Test!`
       },
       {
-        title: doneDays < 10 ? '📅 Build Your Daily 60-Day Streak' : '✍️ Paper Practice & Viva Edge',
-        body: doneDays < 10
-          ? `Day ${doneDays + 1} is waiting in the 60-Day Plan! Stick to 2.5h CSE + 1.5h Non-Dept + 1h Q&A Practice every single day.`
-          : `You completed ${doneDays}/60 days! Practice writing 2 SQL queries + 1 C program on blank paper daily, and review Petrobangla/KUET Viva answers.`
+        title: (state.examHistory || []).length === 0 ? '⏱️ Take Your Baseline Timed Mock' : '📅 Stay Consistent on Your 60-Day Plan',
+        body: (state.examHistory || []).length === 0
+          ? 'Take one 15-Minute Rapid Speed Test in the Timed Mock Exam tab today to discover your exact baseline score & weak subject!'
+          : `You completed ${doneDays}/60 days & ${(state.examHistory || []).length} timed mock(s). Keep aiming for 75%+ with -0.25 negative marking!`
       }
     ];
 
@@ -229,9 +241,8 @@
     `).join('');
   }
 
-  function renderExamProfiles() {
-    const grid = document.getElementById('examProfilesGrid');
-    grid.innerHTML = EXAM_PROFILES.map(ex => `
+  function renderExamProfilesAndAnalysis() {
+    document.getElementById('examProfilesGrid').innerHTML = EXAM_PROFILES.map(ex => `
       <div class="card exam-card">
         <span class="eyebrow">${escapeHtml(ex.grade)}</span>
         <h4>${escapeHtml(ex.name)}</h4>
@@ -249,24 +260,15 @@
         </ul>
       </div>
     `).join('');
-  }
 
-  function renderExamAnalysis() {
-    const grid = document.getElementById('analysisGrid');
-    grid.innerHTML = EXAM_ANALYSIS.overviewStats.map(item => `
+    document.getElementById('analysisGrid').innerHTML = EXAM_ANALYSIS.overviewStats.map(item => `
       <div class="card">
         <span class="eyebrow">${escapeHtml(item.cutOff)}</span>
         <h4>${escapeHtml(item.exam)}</h4>
         <p class="exam-meta">${escapeHtml(item.pattern)}</p>
         <div class="table-wrap">
           <table class="analysis-table">
-            <thead>
-              <tr>
-                <th>Section</th>
-                <th>Marks</th>
-                <th>ROI</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Section</th><th>Marks</th><th>ROI</th></tr></thead>
             <tbody>
               ${item.breakdown.map(b => `
                 <tr>
@@ -281,8 +283,7 @@
       </div>
     `).join('');
 
-    const tbody = document.querySelector('#guaranteedTable tbody');
-    tbody.innerHTML = EXAM_ANALYSIS.guaranteedTopics.map(row => `
+    document.querySelector('#guaranteedTable tbody').innerHTML = EXAM_ANALYSIS.guaranteedTopics.map(row => `
       <tr>
         <td><strong>#${row.rank}</strong></td>
         <td><strong>${escapeHtml(row.topic)}</strong></td>
@@ -312,69 +313,9 @@
     `).join('');
   }
 
-  // ==================== DEEP STUDY NOTES ====================
-  function renderDeepNotes() {
-    const query = (document.getElementById('notesSearchInput').value || '').trim().toLowerCase();
-    const container = document.getElementById('deepNotesContainer');
-
-    const filtered = DEEP_NOTES.filter(ch => {
-      if (notesSubject !== 'all' && ch.subject !== notesSubject) return false;
-      if (query) {
-        const hay = `${ch.title} ${ch.summary} ${ch.subject} ${ch.sections.map(s => `${s.heading} ${s.content}`).join(' ')}`.toLowerCase();
-        if (!hay.includes(query)) return false;
-      }
-      return true;
-    });
-
-    if (!filtered.length) {
-      container.innerHTML = '<div class="card empty-state"><p>No study chapters match your search. Try another keyword or switch to "All 16 Chapters".</p></div>';
-      return;
-    }
-
-    container.innerHTML = filtered.map(ch => {
-      const isRead = !!state.readNotes[ch.id];
-      const isCollapsed = !!state.collapsedNotes[ch.id] && !query;
-      return `
-        <article class="deep-chapter-card ${isRead ? 'read-done' : ''} ${isCollapsed ? 'collapsed' : ''}">
-          <div class="subject-header" data-toggle-note-ch="${ch.id}">
-            <div class="subject-title-wrap">
-              <div>
-                <div class="badges" style="margin-bottom: 4px;">
-                  <span class="badge badge-dept">${escapeHtml(ch.subject)}</span>
-                  <span class="badge badge-written">${escapeHtml(ch.badge)}</span>
-                  <span class="badge badge-mcq">⏱ ${escapeHtml(ch.readTime)}</span>
-                </div>
-                <h3>${escapeHtml(ch.title)}</h3>
-                <p class="muted small">${escapeHtml(ch.summary)}</p>
-              </div>
-            </div>
-            <div class="subject-right">
-              <label class="toggle-inline" onclick="event.stopPropagation()">
-                <input type="checkbox" data-read-note="${ch.id}" ${isRead ? 'checked' : ''} />
-                ${isRead ? 'Mastered' : 'Mark Read'}
-              </label>
-              <span class="chevron">▼</span>
-            </div>
-          </div>
-          <div class="deep-chapter-body">
-            ${ch.sections.map(sec => `
-              <div class="deep-section">
-                <h4>${escapeHtml(sec.heading)}</h4>
-                <pre>${escapeHtml(sec.content)}</pre>
-              </div>
-            `).join('')}
-          </div>
-        </article>
-      `;
-    }).join('');
-  }
-
   function renderCountdowns() {
-    const petroInput = document.getElementById('petroDateInput');
-    const kuetInput = document.getElementById('kuetDateInput');
-    petroInput.value = state.examDates.petrobangla || '';
-    kuetInput.value = state.examDates.kuet || '';
-
+    document.getElementById('petroDateInput').value = state.examDates.petrobangla || '';
+    document.getElementById('kuetDateInput').value = state.examDates.kuet || '';
     document.getElementById('petroDaysLeft').textContent = formatDaysLeft(state.examDates.petrobangla);
     document.getElementById('kuetDaysLeft').textContent = formatDaysLeft(state.examDates.kuet);
   }
@@ -391,124 +332,340 @@
     return `${Math.abs(diff)}d ago`;
   }
 
-  // ==================== FULL SYLLABUS ====================
-  function renderSyllabus() {
-    const query = document.getElementById('searchInput').value.trim().toLowerCase();
-    const track = document.getElementById('trackFilter').value;
-    const format = document.getElementById('formatFilter').value;
-    const exam = document.getElementById('examFilter').value;
-    const status = document.getElementById('statusFilter').value;
+  // ==================== SUBJECT MODULES WORKSPACE (5 SEPARATE MODULES) ====================
+  function renderSubjectModuleWorkspace() {
+    // 1. Switcher pills
+    document.getElementById('subjectSwitcherBar').innerHTML = SUBJECT_MODULES.map(m => `
+      <button class="subj-switch-btn ${m.id === activeModuleSubj ? 'active' : ''}" data-switch-mod="${m.id}">
+        <span>${m.icon}</span> <span>${escapeHtml(m.id === 'Bangla' ? 'বাংলা' : m.id)}</span>
+      </button>
+    `).join('');
 
-    const container = document.getElementById('syllabusContainer');
-    let matchedCount = 0;
-    const totalCount = getAllTopics().length;
+    const mod = SUBJECT_MODULES.find(m => m.id === activeModuleSubj) || SUBJECT_MODULES[0];
+    const fcs = FAST_FLASHCARDS.filter(c => c.subject === mod.id);
+    const fcDone = fcs.filter(c => state.memorizedCards[c.id]).length;
+    const scs = SHORTCUTS_DATA.filter(s => s.subject === mod.id);
+    const notes = DEEP_NOTES.filter(n => n.subject === mod.id);
+    const notesDone = notes.filter(n => state.readNotes[n.id]).length;
+    const mcqs = MCQ_BANK.filter(q => q.subject === mod.id);
+    const mcqCorrect = mcqs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
+    const wrs = WRITTEN_QA_BANK.filter(w => w.subject === mod.id);
+    const links = FREE_ONLINE_LINKS[mod.id] || [];
 
-    const html = SYLLABUS.map(subj => {
-      if (track !== 'all' && subj.track !== track) return '';
+    // 2. Active Module Banner
+    document.getElementById('activeModuleBanner').innerHTML = `
+      <div>
+        <span class="eyebrow">${escapeHtml(mod.weightTag)}</span>
+        <h2>${mod.icon} ${escapeHtml(mod.name)}</h2>
+        <p class="muted small">${escapeHtml(mod.desc)}</p>
+        <div class="module-banner-stats">
+          <span class="badge badge-dept">⚡ Memorized: ${fcDone}/${fcs.length}</span>
+          <span class="badge badge-nondept">📘 Notes Read: ${notesDone}/${notes.length}</span>
+          <span class="badge badge-written">❓ MCQs Correct: ${mcqCorrect}/${mcqs.length}</span>
+          <span class="badge badge-day">🔗 ${links.length} Free Online Sources</span>
+        </div>
+      </div>
+      <div>
+        <button class="btn btn-primary" data-start-subj-exam="${mod.id}">⏱️ Timed Test (${escapeHtml(mod.id)}) →</button>
+      </div>
+    `;
 
-      const filteredTopics = subj.topics.filter(t => {
-        if (query) {
-          const hay = `${t.title} ${t.subtopics} ${t.tip} ${subj.title}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        if (format !== 'all') {
-          if (format === 'Both' && t.format !== 'Both') return false;
-          if (format === 'MCQ' && t.format !== 'MCQ' && t.format !== 'Both') return false;
-          if (format === 'Written' && t.format !== 'Written' && t.format !== 'Both') return false;
-        }
-        if (exam !== 'all' && t.exam !== 'Both' && t.exam !== exam) return false;
-        if (status === 'done' && !state.completedTopics[t.id]) return false;
-        if (status === 'pending' && state.completedTopics[t.id]) return false;
-        if (status === 'revision' && !state.starredTopics[t.id]) return false;
-        if (status === 'high' && t.priority !== 'High') return false;
-        return true;
-      });
+    // 3. Sub-tab counts & active highlight
+    document.getElementById('subFcCount').textContent = `${fcDone}/${fcs.length}`;
+    document.getElementById('subScCount').textContent = scs.length;
+    document.getElementById('subNotesCount').textContent = `${notesDone}/${notes.length}`;
+    document.getElementById('subMcqCount').textContent = mcqs.length;
+    document.getElementById('subWrCount').textContent = wrs.length;
+    document.getElementById('subLinkCount').textContent = links.length;
 
-      if (!filteredTopics.length) return '';
-      matchedCount += filteredTopics.length;
+    document.querySelectorAll('#moduleSubtabs .subtab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.subtab === activeModuleSubtab);
+    });
 
-      const subjDone = subj.topics.filter(t => state.completedTopics[t.id]).length;
-      const isCollapsed = !!state.collapsedSubjects[subj.id] && !query;
-      const trackBadge = subj.track === 'departmental'
-        ? '<span class="badge badge-dept">CSE Subjective</span>'
-        : '<span class="badge badge-nondept">Non-Departmental</span>';
+    // 4. Render active sub-tab stage
+    const stage = document.getElementById('moduleStage');
+    if (activeModuleSubtab === 'flashcards') renderModuleFlashcards(stage, fcs);
+    else if (activeModuleSubtab === 'shortcuts') renderModuleShortcuts(stage, scs);
+    else if (activeModuleSubtab === 'notes') renderModuleNotes(stage, notes);
+    else if (activeModuleSubtab === 'mcq') renderModuleMCQs(stage, mcqs);
+    else if (activeModuleSubtab === 'written') renderModuleWritten(stage, wrs);
+    else if (activeModuleSubtab === 'links') renderModuleLinks(stage, links, mod);
+  }
 
-      return `
-        <article class="subject-card ${isCollapsed ? 'collapsed' : ''}" id="subj-${subj.id}">
-          <div class="subject-header" data-toggle-subject="${subj.id}">
-            <div class="subject-title-wrap">
-              <span class="subject-icon">${subj.icon}</span>
-              <div>
-                <h3>${escapeHtml(subj.title)}</h3>
-                <p class="muted small">${escapeHtml(subj.desc)}</p>
-              </div>
+  function renderModuleFlashcards(stage, fcs) {
+    let list = fcOrder ? fcOrder.map(id => fcs.find(c => c.id === id)).filter(Boolean) : fcs;
+    if (fcFilter === 'unmemorized') list = list.filter(c => !state.memorizedCards[c.id]);
+    if (fcFilter === 'memorized') list = list.filter(c => !!state.memorizedCards[c.id]);
+
+    stage.innerHTML = `
+      <div class="card flashcard-toolbar">
+        <div class="phase-pills">
+          <button class="pill ${fcFilter === 'all' ? 'active' : ''}" data-fc-filter="all">All Cards (${fcs.length})</button>
+          <button class="pill ${fcFilter === 'unmemorized' ? 'active' : ''}" data-fc-filter="unmemorized">🔁 Need Review (${fcs.filter(c => !state.memorizedCards[c.id]).length})</button>
+          <button class="pill ${fcFilter === 'memorized' ? 'active' : ''}" data-fc-filter="memorized">✅ Memorized (${fcs.filter(c => state.memorizedCards[c.id]).length})</button>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-sm btn-ghost" id="fcFlipAllBtn">👁 Reveal / Hide All</button>
+          <button class="btn btn-sm btn-ghost" id="fcShuffleBtn">🔀 Shuffle</button>
+        </div>
+      </div>
+      ${list.length ? `
+        <div class="flashcards-grid">
+          ${list.map(c => {
+            const isFlipped = !!flippedCards[c.id];
+            const isMem = !!state.memorizedCards[c.id];
+            return `
+              <article class="flashcard ${isMem ? 'memorized' : ''}" data-flip-card="${c.id}">
+                <div class="mcq-head" style="margin-bottom:0;">
+                  <span class="badge badge-mcq">${escapeHtml(c.topic)}</span>
+                  <span class="badge ${isMem ? 'badge-nondept' : 'badge-day'}">${isMem ? '✅ Memorized' : 'Tap to Flip'}</span>
+                </div>
+                <div class="fc-front">${escapeHtml(c.front)}</div>
+                ${isFlipped
+                  ? `<div class="fc-back">${escapeHtml(c.back)}</div>`
+                  : `<div class="fc-tap-hint">👆 Click card to reveal instant shortcut answer</div>`
+                }
+                <div class="fc-actions">
+                  <button class="btn btn-sm ${isMem ? 'btn-ghost' : 'btn-primary'}" data-toggle-mem="${c.id}">
+                    ${isMem ? '🔁 Mark Review Again' : '✅ Mark Memorized'}
+                  </button>
+                  <span class="muted small">${isFlipped ? 'Click to hide' : 'Quick recall'}</span>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      ` : '<div class="card empty-state"><p>All flashcards in this filter are memorized! Awesome job 🎉</p></div>'}
+    `;
+  }
+
+  function renderModuleShortcuts(stage, scs) {
+    stage.innerHTML = `
+      <div class="shortcuts-grid">
+        ${scs.map(s => `
+          <article class="shortcut-card">
+            <div class="badges">
+              <span class="badge badge-dept">${escapeHtml(s.subject)}</span>
+              <span class="badge badge-mcq">${escapeHtml(s.badge)}</span>
             </div>
-            <div class="subject-right">
-              ${trackBadge}
-              <span class="badge badge-day">${subjDone}/${subj.topics.length} done</span>
-              <span class="chevron">▼</span>
-            </div>
-          </div>
-
-          <div class="topic-list">
-            ${filteredTopics.map(t => renderTopicItem(t)).join('')}
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    document.getElementById('filterResultCount').textContent =
-      `Showing ${matchedCount} of ${totalCount} topics`;
-
-    container.innerHTML = html || `
-      <div class="card empty-state">
-        <p>No topics match your current filter. Try clearing the search or resetting filters.</p>
+            <h3>${escapeHtml(s.title)}</h3>
+            <div class="mnemonic-box">🧠 ${escapeHtml(s.mnemonic)}</div>
+            <ul class="shortcut-points">
+              ${s.points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}
+            </ul>
+            <div class="quick-rule">⚡ <strong>Quick Rule:</strong> ${escapeHtml(s.quickRule)}</div>
+          </article>
+        `).join('')}
       </div>
     `;
   }
 
-  function renderTopicItem(t) {
-    const isDone = !!state.completedTopics[t.id];
-    const isStarred = !!state.starredTopics[t.id];
-    const note = (state.notes[t.id] || '').trim();
+  function renderModuleNotes(stage, notes) {
+    const q = modNotesSearch.trim().toLowerCase();
+    const filtered = notes.filter(ch => {
+      if (!q) return true;
+      const hay = `${ch.title} ${ch.summary} ${ch.sections.map(s => `${s.heading} ${s.content}`).join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    });
 
-    const formatBadgeClass = t.format === 'Written'
-      ? 'badge-written'
-      : t.format === 'MCQ'
-        ? 'badge-mcq'
-        : 'badge-both';
-    const formatLabel = t.format === 'Both' ? 'MCQ + Written' : t.format;
+    stage.innerHTML = `
+      <div class="card flashcard-toolbar">
+        <input type="search" id="modNotesSearchInput" class="search-input" style="max-width: 360px;" value="${escapeHtml(modNotesSearch)}" placeholder="Search inside ${escapeHtml(activeModuleSubj)} notes..." />
+        <div class="filter-actions">
+          <button class="btn btn-sm btn-ghost" id="modExpandNotesBtn">Expand All</button>
+          <button class="btn btn-sm btn-ghost" id="modCollapseNotesBtn">Collapse All</button>
+        </div>
+      </div>
+      <div class="syllabus-list">
+        ${filtered.length ? filtered.map(ch => {
+          const isRead = !!state.readNotes[ch.id];
+          const isCollapsed = !!state.collapsedNotes[ch.id] && !q;
+          return `
+            <article class="deep-chapter-card ${isRead ? 'read-done' : ''} ${isCollapsed ? 'collapsed' : ''}">
+              <div class="subject-header" data-toggle-note-ch="${ch.id}">
+                <div class="subject-title-wrap">
+                  <div>
+                    <div class="badges" style="margin-bottom: 4px;">
+                      <span class="badge badge-written">${escapeHtml(ch.badge)}</span>
+                      <span class="badge badge-mcq">⏱ ${escapeHtml(ch.readTime)}</span>
+                    </div>
+                    <h3>${escapeHtml(ch.title)}</h3>
+                    <p class="muted small">${escapeHtml(ch.summary)}</p>
+                  </div>
+                </div>
+                <div class="subject-right">
+                  <label class="toggle-inline">
+                    <input type="checkbox" data-read-note="${ch.id}" ${isRead ? 'checked' : ''} />
+                    ${isRead ? 'Mastered' : 'Mark Read'}
+                  </label>
+                  <span class="chevron">▼</span>
+                </div>
+              </div>
+              <div class="deep-chapter-body">
+                ${ch.sections.map(sec => `
+                  <div class="deep-section">
+                    <h4>${escapeHtml(sec.heading)}</h4>
+                    <pre>${escapeHtml(sec.content)}</pre>
+                  </div>
+                `).join('')}
+              </div>
+            </article>
+          `;
+        }).join('') : '<div class="card empty-state"><p>No matching study notes found.</p></div>'}
+      </div>
+    `;
+  }
 
-    return `
-      <div class="topic-item ${isDone ? 'done' : ''}">
-        <input type="checkbox" class="topic-checkbox" data-topic-check="${t.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${escapeHtml(t.title)} complete" />
-        <div class="topic-body">
-          <div class="topic-head">
-            <div class="topic-title">${escapeHtml(t.title)}</div>
-            <div class="topic-actions">
-              <button class="btn-icon star-btn ${isStarred ? 'starred' : ''}" data-star-topic="${t.id}" title="Mark for Revision">
-                ${isStarred ? '★' : '☆'}
-              </button>
-              <button class="btn-icon note-btn ${note ? 'has-note' : ''}" data-note-topic="${t.id}" title="Add / Edit Study Note">
-                📝 ${note ? 'Note' : ''}
-              </button>
-            </div>
-          </div>
-          <p class="topic-subtopics">${escapeHtml(t.subtopics)}</p>
-          <div class="badges">
-            <span class="badge ${formatBadgeClass}">${formatLabel}</span>
-            <span class="badge badge-day">🎯 ${escapeHtml(t.exam === 'Both' ? 'Petrobangla & KUET' : t.exam)}</span>
-            ${t.priority === 'High' ? '<span class="badge badge-high">🔥 High Yield</span>' : ''}
-            <span class="badge badge-mcq">📅 ${escapeHtml(t.days)}</span>
-          </div>
-          <div class="topic-tip">💡 ${escapeHtml(t.tip)}</div>
-          ${note ? `<div class="topic-note-preview">📝 <strong>Your Note:</strong> ${escapeHtml(note)}</div>` : ''}
+  function renderModuleMCQs(stage, mcqs) {
+    const topics = [...new Set(mcqs.map(q => q.topic))].sort();
+    if (modMcqTopic !== 'all' && !topics.includes(modMcqTopic)) modMcqTopic = 'all';
+
+    const query = modMcqSearch.trim().toLowerCase();
+    const filtered = mcqs.filter(q => {
+      if (modMcqTopic !== 'all' && q.topic !== modMcqTopic) return false;
+      if (query) {
+        const hay = `${q.q} ${q.topic} ${q.exp} ${q.options.join(' ')}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      const picked = state.mcqAnswers[q.id];
+      if (modMcqStatus === 'unanswered' && picked !== undefined) return false;
+      if (modMcqStatus === 'wrong' && (picked === undefined || picked === q.ans)) return false;
+      if (modMcqStatus === 'correct' && picked !== q.ans) return false;
+      return true;
+    });
+
+    const correctCnt = mcqs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
+    const attemptedCnt = mcqs.filter(q => state.mcqAnswers[q.id] !== undefined).length;
+    const letters = ['A', 'B', 'C', 'D'];
+
+    stage.innerHTML = `
+      <div class="card flashcard-toolbar">
+        <div class="qa-right-controls">
+          <input type="search" id="modMcqSearchInput" class="search-input" style="width: 190px;" value="${escapeHtml(modMcqSearch)}" placeholder="Search MCQs..." />
+          <select id="modMcqTopicSelect" class="select-input" style="width: auto; max-width: 210px;">
+            <option value="all">All Chapters (${topics.length})</option>
+            ${topics.map(t => `<option value="${escapeHtml(t)}" ${modMcqTopic === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+          </select>
+          <select id="modMcqStatusSelect" class="select-input" style="width: auto;">
+            <option value="all" ${modMcqStatus === 'all' ? 'selected' : ''}>All Status</option>
+            <option value="unanswered" ${modMcqStatus === 'unanswered' ? 'selected' : ''}>Unanswered Only</option>
+            <option value="wrong" ${modMcqStatus === 'wrong' ? 'selected' : ''}>❌ Wrong Only</option>
+            <option value="correct" ${modMcqStatus === 'correct' ? 'selected' : ''}>✅ Correct Only</option>
+          </select>
+        </div>
+        <div class="qa-right-controls">
+          <span class="score-pill">Score: ${correctCnt}/${attemptedCnt}</span>
+          <label class="toggle-inline">
+            <input type="checkbox" id="modStudyModeCheck" ${modStudyMode ? 'checked' : ''} />
+            Study Mode
+          </label>
+          <button class="btn btn-sm btn-ghost" id="modResetMcqBtn">↺ Reset ${escapeHtml(activeModuleSubj)}</button>
+        </div>
+      </div>
+
+      <div class="qa-list">
+        ${filtered.length ? filtered.map((q, idx) => {
+          const picked = state.mcqAnswers[q.id];
+          const revealed = picked !== undefined || modStudyMode;
+          return `
+            <article class="mcq-card">
+              <div class="mcq-head">
+                <div class="badges">
+                  <span class="badge badge-mcq">${escapeHtml(q.topic)}</span>
+                  <span class="badge badge-day">🎯 ${escapeHtml(q.exam === 'Both' ? 'Petrobangla & KUET' : q.exam)}</span>
+                </div>
+                <span class="muted small">Q#${idx + 1} / ${filtered.length}</span>
+              </div>
+              <div class="mcq-q">${escapeHtml(q.q)}</div>
+              <div class="mcq-options">
+                ${q.options.map((opt, optIdx) => {
+                  let cls = 'mcq-opt';
+                  if (revealed) {
+                    if (optIdx === q.ans) cls += ' correct';
+                    else if (picked === optIdx) cls += ' wrong';
+                  }
+                  return `
+                    <button class="${cls}" data-mcq-id="${q.id}" data-opt-idx="${optIdx}">
+                      <strong>${letters[optIdx]}.</strong> ${escapeHtml(opt)}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${revealed ? `<div class="mcq-exp">✅ <strong>Answer (${letters[q.ans]}):</strong> ${escapeHtml(q.exp)}</div>` : ''}
+            </article>
+          `;
+        }).join('') : '<div class="card empty-state"><p>No MCQs match this chapter/filter! 🎉</p></div>'}
+      </div>
+    `;
+  }
+
+  function renderModuleWritten(stage, wrs) {
+    if (!wrs.length) {
+      stage.innerHTML = '<div class="card empty-state"><p>GK is primarily MCQ + Viva — open the <strong>Viva &amp; Practical</strong> tab for Petrobangla &amp; KUET descriptive GK Q&amp;As!</p></div>';
+      return;
+    }
+    stage.innerHTML = `
+      <div class="qa-list">
+        ${wrs.map((w, idx) => {
+          const isOpen = openWritten[w.id] !== false;
+          const isMastered = !!state.masteredWritten[w.id];
+          return `
+            <article class="written-card ${isMastered ? 'mastered' : ''}">
+              <div class="mcq-head">
+                <div class="badges">
+                  <span class="badge badge-written">${escapeHtml(w.badge)}</span>
+                  <span class="badge badge-day">🎯 ${escapeHtml(w.exam === 'Both' ? 'Petrobangla & KUET' : w.exam)}</span>
+                </div>
+                <div class="topic-actions">
+                  <label class="toggle-inline">
+                    <input type="checkbox" data-written-master="${w.id}" ${isMastered ? 'checked' : ''} />
+                    Mastered
+                  </label>
+                  <button class="btn btn-sm btn-ghost" data-toggle-written="${w.id}">
+                    ${isOpen ? 'Hide Solution' : 'Show Solution'}
+                  </button>
+                </div>
+              </div>
+              <div class="written-q">Q${idx + 1}. ${escapeHtml(w.q)}</div>
+              ${isOpen ? `<div class="written-ans-box"><pre>${escapeHtml(w.ans)}</pre></div>` : ''}
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderModuleLinks(stage, links, mod) {
+    stage.innerHTML = `
+      <div class="card">
+        <span class="eyebrow">100% Free — No Physical Book Needed</span>
+        <h3>🔗 Best Free Online Resources for ${escapeHtml(mod.name)}</h3>
+        <p class="muted small">Click any link to open directly in a new tab for extra practice &amp; reference:</p>
+        <div class="links-grid">
+          ${links.map(l => `
+            <a class="online-link-card" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+              <div class="online-link-top">
+                <span class="badge badge-dept">${escapeHtml(l.tag)}</span>
+                <span class="muted small">Open ↗</span>
+              </div>
+              <div class="online-link-title">${escapeHtml(l.title)}</div>
+              <p class="muted small">${escapeHtml(l.desc)}</p>
+            </a>
+          `).join('')}
         </div>
       </div>
     `;
   }
 
-  // ==================== 60-DAY PLAN ====================
+  // ==================== 60-DAY PLAN & 67-TOPIC SYLLABUS ====================
+  function renderPlanAndSyllabusView() {
+    document.getElementById('scheduleBlock').hidden = activePlanView !== 'schedule';
+    document.getElementById('syllabusBlock').hidden = activePlanView !== 'syllabus';
+    document.querySelectorAll('#planViewSwitch .pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.planView === activePlanView);
+    });
+  }
+
   function renderPlan() {
     const grid = document.getElementById('planGrid');
     const nextDayObj = SIXTY_DAY_PLAN.find(d => !state.completedDays[d.day]);
@@ -542,161 +699,121 @@
             </label>
           </div>
           <div class="day-rows">
-            <div class="day-slot">
-              <span class="slot-tag slot-cse">CSE (2.5h)</span>
-              <span>${escapeHtml(d.cse)}</span>
-            </div>
-            <div class="day-slot">
-              <span class="slot-tag slot-non">Non-Dept (1.5h)</span>
-              <span>${escapeHtml(d.nonDept)}</span>
-            </div>
-            <div class="day-slot">
-              <span class="slot-tag slot-prac">Practice (1h)</span>
-              <span>${escapeHtml(d.practice)}</span>
-            </div>
+            <div class="day-slot"><span class="slot-tag slot-cse">CSE (2.5h)</span><span>${escapeHtml(d.cse)}</span></div>
+            <div class="day-slot"><span class="slot-tag slot-non">Non-Dept (1.5h)</span><span>${escapeHtml(d.nonDept)}</span></div>
+            <div class="day-slot"><span class="slot-tag slot-prac">Practice (1h)</span><span>${escapeHtml(d.practice)}</span></div>
           </div>
         </article>
       `;
     }).join('');
   }
 
-  // ==================== Q&A BANK (MCQ + WRITTEN + CHAPTER FILTER) ====================
-  function populateQATopicFilter() {
-    const sel = document.getElementById('qaTopicFilter');
-    const source = qaMode === 'mcq'
-      ? (qaSubject === 'all' ? MCQ_BANK : MCQ_BANK.filter(q => q.subject === qaSubject))
-      : (qaSubject === 'all' ? WRITTEN_QA_BANK : WRITTEN_QA_BANK.filter(w => w.subject === qaSubject));
+  function renderSyllabus() {
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    const track = document.getElementById('trackFilter').value;
+    const format = document.getElementById('formatFilter').value;
+    const exam = document.getElementById('examFilter').value;
+    const status = document.getElementById('statusFilter').value;
 
-    const topics = [...new Set(source.map(item => qaMode === 'mcq' ? item.topic : item.badge))].sort();
-    if (qaTopic !== 'all' && !topics.includes(qaTopic)) qaTopic = 'all';
+    const container = document.getElementById('syllabusContainer');
+    let matchedCount = 0;
+    const totalCount = getAllTopics().length;
 
-    sel.innerHTML = `<option value="all">All Chapters (${topics.length})</option>` +
-      topics.map(t => `<option value="${escapeHtml(t)}" ${qaTopic === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
-  }
-
-  function renderQABank() {
-    document.getElementById('mcqTotalLabel').textContent = MCQ_BANK.length;
-    document.getElementById('writtenTotalLabel').textContent = WRITTEN_QA_BANK.length;
-    document.getElementById('mcqActionBar').style.display = qaMode === 'mcq' ? 'flex' : 'none';
-    populateQATopicFilter();
-
-    const container = document.getElementById('qaContainer');
-    const qaQuery = (document.getElementById('qaSearchInput').value || '').trim().toLowerCase();
-
-    if (qaMode === 'mcq') {
-      const list = MCQ_BANK.filter(q => {
-        if (qaSubject !== 'all' && q.subject !== qaSubject) return false;
-        if (qaTopic !== 'all' && q.topic !== qaTopic) return false;
-        if (qaQuery) {
-          const hay = `${q.q} ${q.topic} ${q.exp} ${q.options.join(' ')}`.toLowerCase();
-          if (!hay.includes(qaQuery)) return false;
+    const html = SYLLABUS.map(subj => {
+      if (track !== 'all' && subj.track !== track) return '';
+      const filteredTopics = subj.topics.filter(t => {
+        if (query) {
+          const hay = `${t.title} ${t.subtopics} ${t.tip} ${subj.title}`.toLowerCase();
+          if (!hay.includes(query)) return false;
         }
-        const picked = state.mcqAnswers[q.id];
-        if (mcqStatusFilter === 'unanswered' && picked !== undefined) return false;
-        if (mcqStatusFilter === 'wrong' && (picked === undefined || picked === q.ans)) return false;
-        if (mcqStatusFilter === 'correct' && picked !== q.ans) return false;
+        if (format !== 'all') {
+          if (format === 'Both' && t.format !== 'Both') return false;
+          if (format === 'MCQ' && t.format !== 'MCQ' && t.format !== 'Both') return false;
+          if (format === 'Written' && t.format !== 'Written' && t.format !== 'Both') return false;
+        }
+        if (exam !== 'all' && t.exam !== 'Both' && t.exam !== exam) return false;
+        if (status === 'done' && !state.completedTopics[t.id]) return false;
+        if (status === 'pending' && state.completedTopics[t.id]) return false;
+        if (status === 'revision' && !state.starredTopics[t.id]) return false;
+        if (status === 'high' && t.priority !== 'High') return false;
         return true;
       });
-      if (!list.length) {
-        container.innerHTML = '<div class="card empty-state"><p>No MCQs match this chapter/filter! (Great job if you were drilling "Wrong Only" 🎉)</p></div>';
-        return;
-      }
-      const letters = ['A', 'B', 'C', 'D'];
-      container.innerHTML = list.map((q, idx) => {
-        const picked = state.mcqAnswers[q.id];
-        const revealed = picked !== undefined || studyMode;
-        return `
-          <article class="mcq-card">
-            <div class="mcq-head">
-              <div class="badges">
-                <span class="badge badge-dept">${escapeHtml(q.subject)}</span>
-                <span class="badge badge-mcq">${escapeHtml(q.topic)}</span>
-                <span class="badge badge-day">🎯 ${escapeHtml(q.exam === 'Both' ? 'Petrobangla & KUET' : q.exam)}</span>
-              </div>
-              <span class="muted small">Q#${idx + 1} / ${list.length}</span>
-            </div>
-            <div class="mcq-q">${escapeHtml(q.q)}</div>
-            <div class="mcq-options">
-              ${q.options.map((opt, optIdx) => {
-                let cls = 'mcq-opt';
-                if (revealed) {
-                  if (optIdx === q.ans) cls += ' correct';
-                  else if (picked === optIdx) cls += ' wrong';
-                }
-                return `
-                  <button class="${cls}" data-mcq-id="${q.id}" data-opt-idx="${optIdx}">
-                    <strong>${letters[optIdx]}.</strong> ${escapeHtml(opt)}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-            ${revealed ? `<div class="mcq-exp">✅ <strong>Answer (${letters[q.ans]}):</strong> ${escapeHtml(q.exp)}</div>` : ''}
-          </article>
-        `;
-      }).join('');
-    } else {
-      const list = WRITTEN_QA_BANK.filter(w => {
-        if (qaSubject !== 'all' && w.subject !== qaSubject) return false;
-        if (qaTopic !== 'all' && w.badge !== qaTopic) return false;
-        if (qaQuery) {
-          const hay = `${w.q} ${w.ans} ${w.badge} ${w.subject}`.toLowerCase();
-          if (!hay.includes(qaQuery)) return false;
-        }
-        return true;
-      });
-      if (!list.length) {
-        container.innerHTML = '<div class="card empty-state"><p>No written model answers match this filter. Try switching chapter or check the Viva tab for Petrobangla &amp; KUET descriptive GK!</p></div>';
-        return;
-      }
-      container.innerHTML = list.map((w, idx) => {
-        const isOpen = openWritten[w.id] !== false;
-        const isMastered = !!state.masteredWritten[w.id];
-        return `
-          <article class="written-card ${isMastered ? 'mastered' : ''}">
-            <div class="mcq-head">
-              <div class="badges">
-                <span class="badge badge-written">${escapeHtml(w.badge)}</span>
-                <span class="badge badge-dept">${escapeHtml(w.subject)}</span>
-                <span class="badge badge-day">🎯 ${escapeHtml(w.exam === 'Both' ? 'Petrobangla & KUET' : w.exam)}</span>
-              </div>
-              <div class="topic-actions">
-                <label class="toggle-inline">
-                  <input type="checkbox" data-written-master="${w.id}" ${isMastered ? 'checked' : ''} />
-                  Mastered
-                </label>
-                <button class="btn btn-sm btn-ghost" data-toggle-written="${w.id}">
-                  ${isOpen ? 'Hide Solution' : 'Show Solution'}
-                </button>
+      if (!filteredTopics.length) return '';
+      matchedCount += filteredTopics.length;
+
+      const subjDone = subj.topics.filter(t => state.completedTopics[t.id]).length;
+      const isCollapsed = !!state.collapsedSubjects[subj.id] && !query;
+      const trackBadge = subj.track === 'departmental'
+        ? '<span class="badge badge-dept">CSE Subjective</span>'
+        : '<span class="badge badge-nondept">Non-Departmental</span>';
+
+      return `
+        <article class="subject-card ${isCollapsed ? 'collapsed' : ''}" id="subj-${subj.id}">
+          <div class="subject-header" data-toggle-subject="${subj.id}">
+            <div class="subject-title-wrap">
+              <span class="subject-icon">${subj.icon}</span>
+              <div>
+                <h3>${escapeHtml(subj.title)}</h3>
+                <p class="muted small">${escapeHtml(subj.desc)}</p>
               </div>
             </div>
-            <div class="written-q">Q${idx + 1}. ${escapeHtml(w.q)}</div>
-            ${isOpen ? `<div class="written-ans-box"><pre>${escapeHtml(w.ans)}</pre></div>` : ''}
-          </article>
-        `;
-      }).join('');
-    }
+            <div class="subject-right">
+              ${trackBadge}
+              <span class="badge badge-day">${subjDone}/${subj.topics.length} done</span>
+              <span class="chevron">▼</span>
+            </div>
+          </div>
+          <div class="topic-list">
+            ${filteredTopics.map(t => renderTopicItem(t)).join('')}
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    document.getElementById('filterResultCount').textContent = `Showing ${matchedCount} of ${totalCount} topics`;
+    container.innerHTML = html || '<div class="card empty-state"><p>No topics match your filter.</p></div>';
   }
 
-  // ==================== LIVE TIMED MOCK EXAM SIMULATOR ====================
-  function shuffleArr(arr) {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
+  function renderTopicItem(t) {
+    const isDone = !!state.completedTopics[t.id];
+    const isStarred = !!state.starredTopics[t.id];
+    const note = (state.notes[t.id] || '').trim();
+    const formatBadgeClass = t.format === 'Written' ? 'badge-written' : t.format === 'MCQ' ? 'badge-mcq' : 'badge-both';
+    const formatLabel = t.format === 'Both' ? 'MCQ + Written' : t.format;
+
+    return `
+      <div class="topic-item ${isDone ? 'done' : ''}">
+        <input type="checkbox" class="topic-checkbox" data-topic-check="${t.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${escapeHtml(t.title)} complete" />
+        <div class="topic-body">
+          <div class="topic-head">
+            <div class="topic-title">${escapeHtml(t.title)}</div>
+            <div class="topic-actions">
+              <button class="btn-icon star-btn ${isStarred ? 'starred' : ''}" data-star-topic="${t.id}" title="Mark for Revision">${isStarred ? '★' : '☆'}</button>
+              <button class="btn-icon note-btn ${note ? 'has-note' : ''}" data-note-topic="${t.id}" title="Study Note">📝 ${note ? 'Note' : ''}</button>
+            </div>
+          </div>
+          <p class="topic-subtopics">${escapeHtml(t.subtopics)}</p>
+          <div class="badges">
+            <span class="badge ${formatBadgeClass}">${formatLabel}</span>
+            <span class="badge badge-day">🎯 ${escapeHtml(t.exam === 'Both' ? 'Petrobangla & KUET' : t.exam)}</span>
+            ${t.priority === 'High' ? '<span class="badge badge-high">🔥 High Yield</span>' : ''}
+            <span class="badge badge-mcq">📅 ${escapeHtml(t.days)}</span>
+          </div>
+          <div class="topic-tip">💡 ${escapeHtml(t.tip)}</div>
+          ${note ? `<div class="topic-note-preview">📝 <strong>Your Note:</strong> ${escapeHtml(note)}</div>` : ''}
+        </div>
+      </div>
+    `;
   }
 
+  // ==================== TIMED MOCK EXAM SIMULATOR ====================
   function populateCustomExamTopics() {
     const subj = document.getElementById('examCustomSubj').value;
     const topicSel = document.getElementById('examCustomTopic');
     const pool = subj === 'all' ? MCQ_BANK : MCQ_BANK.filter(q => q.subject === subj);
     const topics = [...new Set(pool.map(q => q.topic))].sort();
     topicSel.innerHTML = `<option value="all">All Chapters (${pool.length} Qs)</option>` +
-      topics.map(t => {
-        const cnt = pool.filter(q => q.topic === t).length;
-        return `<option value="${escapeHtml(t)}">${escapeHtml(t)} (${cnt})</option>`;
-      }).join('');
+      topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)} (${pool.filter(q => q.topic === t).length})</option>`).join('');
     updateCustomExamPoolInfo();
   }
 
@@ -778,9 +895,7 @@
       if (!activeExam) return;
       activeExam.secLeft -= 1;
       renderExamClock();
-      if (activeExam.secLeft <= 0) {
-        submitTimedExam(true);
-      }
+      if (activeExam.secLeft <= 0) submitTimedExam(true);
     }, 1000);
   }
 
@@ -865,9 +980,8 @@
       if (!subjBreakdown[q.subject]) subjBreakdown[q.subject] = { total: 0, correct: 0, wrong: 0 };
       subjBreakdown[q.subject].total += 1;
       const picked = answers[q.id];
-      if (picked === undefined) {
-        skipped += 1;
-      } else if (picked === q.ans) {
+      if (picked === undefined) skipped += 1;
+      else if (picked === q.ans) {
         correct += 1;
         subjBreakdown[q.subject].correct += 1;
         state.mcqAnswers[q.id] = picked;
@@ -883,17 +997,15 @@
     const pct = Math.max(0, Math.round((netScore / questions.length) * 100));
     const timeUsedSec = totalSec - Math.max(0, secLeft);
     const timeUsedStr = `${Math.floor(timeUsedSec / 60)}m ${timeUsedSec % 60}s`;
-
     const verdict = pct >= 75
       ? '🏆 Outstanding! Safe above Petrobangla & KUET cut-off!'
       : pct >= 60
         ? '👍 Solid Performance! Fix the wrong areas to cross 75%+'
-        : '⚠️ Needs Revision — review the wrong answers & Shortcuts cards today!';
+        : '⚠️ Needs Revision — flip the Flashcards & review wrong explanations!';
 
     lastExamResult = { title, questions, answers, correct, wrong, skipped, negMark, deduction, netScore, pct, timeUsedStr, verdict, subjBreakdown };
     reviewFilter = 'all';
 
-    // Save to history (keep last 20)
     state.examHistory = [
       { date: new Date().toLocaleDateString(), title, netScore, total: questions.length, pct, timeUsedStr },
       ...(state.examHistory || [])
@@ -905,7 +1017,7 @@
     document.getElementById('examResultView').hidden = false;
 
     renderDashboard();
-    renderQABank();
+    renderSubjectModuleWorkspace();
     renderExamHistory();
     renderExamResult();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -914,8 +1026,7 @@
   function renderExamResult() {
     if (!lastExamResult) return;
     const r = lastExamResult;
-    const summaryCard = document.getElementById('examResultSummaryCard');
-    summaryCard.innerHTML = `
+    document.getElementById('examResultSummaryCard').innerHTML = `
       <div class="result-hero">
         <div>
           <span class="eyebrow">Mock Exam Result Report</span>
@@ -924,13 +1035,13 @@
         </div>
         <div style="text-align:right;">
           <div class="result-score-big">${r.netScore} / ${r.questions.length} (${r.pct}%)</div>
-          <div class="muted small">Time Taken: ${escapeHtml(r.timeUsedStr)} • Neg Deduction: -${r.deduction}</div>
+          <div class="muted small">Time: ${escapeHtml(r.timeUsedStr)} • Neg Deduction: -${r.deduction}</div>
         </div>
       </div>
 
       <div class="stats-grid" style="margin-bottom: 16px;">
         <div class="stat-box"><div class="stat-label">✅ Correct</div><div class="stat-val" style="color:var(--green);">${r.correct}</div></div>
-        <div class="stat-box"><div class="stat-label">❌ Wrong (-${r.negMark} each)</div><div class="stat-val" style="color:var(--danger);">${r.wrong}</div></div>
+        <div class="stat-box"><div class="stat-label">❌ Wrong (-${r.negMark})</div><div class="stat-val" style="color:var(--danger);">${r.wrong}</div></div>
         <div class="stat-box"><div class="stat-label">⏭ Skipped</div><div class="stat-val">${r.skipped}</div></div>
         <div class="stat-box"><div class="stat-label">🎯 Accuracy</div><div class="stat-val">${r.correct + r.wrong ? Math.round((r.correct / (r.correct + r.wrong)) * 100) : 0}%</div></div>
       </div>
@@ -952,7 +1063,6 @@
         <button class="btn btn-primary" id="backToExamLobbyBtn">← Back to Exam Lobby</button>
       </div>
     `;
-
     renderExamReviewList();
   }
 
@@ -966,13 +1076,11 @@
       if (reviewFilter === 'skipped') return picked === undefined;
       return true;
     });
-
     const el = document.getElementById('examReviewList');
     if (!filtered.length) {
       el.innerHTML = '<div class="card empty-state"><p>Zero questions in this filter! 🎉</p></div>';
       return;
     }
-
     el.innerHTML = filtered.map((q, idx) => {
       const picked = answers[q.id];
       const statusBadge = picked === undefined
@@ -983,11 +1091,7 @@
       return `
         <article class="mcq-card">
           <div class="mcq-head">
-            <div class="badges">
-              ${statusBadge}
-              <span class="badge badge-dept">${escapeHtml(q.subject)}</span>
-              <span class="badge badge-mcq">${escapeHtml(q.topic)}</span>
-            </div>
+            <div class="badges">${statusBadge}<span class="badge badge-dept">${escapeHtml(q.subject)}</span><span class="badge badge-mcq">${escapeHtml(q.topic)}</span></div>
             <span class="muted small">#${idx + 1}</span>
           </div>
           <div class="mcq-q">${escapeHtml(q.q)}</div>
@@ -1009,15 +1113,13 @@
     const el = document.getElementById('examHistoryContainer');
     const hist = state.examHistory || [];
     if (!hist.length) {
-      el.innerHTML = '<p class="muted small">No timed exams completed yet. Pick a preset or custom chapter exam above to test yourself!</p>';
+      el.innerHTML = '<p class="muted small">No timed exams completed yet. Pick a preset or custom chapter exam above!</p>';
       return;
     }
     el.innerHTML = `
       <div class="table-wrap">
         <table class="analysis-table">
-          <thead>
-            <tr><th>Date</th><th>Exam</th><th>Net Score</th><th>Percentage</th><th>Time</th></tr>
-          </thead>
+          <thead><tr><th>Date</th><th>Exam</th><th>Net Score</th><th>Percentage</th><th>Time</th></tr></thead>
           <tbody>
             ${hist.map(h => `
               <tr>
@@ -1034,54 +1136,27 @@
     `;
   }
 
-  // ==================== SHORTCUTS & MEMORY ====================
-  function renderShortcuts() {
-    const grid = document.getElementById('shortcutsGrid');
-    const items = shortcutSubject === 'all'
-      ? SHORTCUTS_DATA
-      : SHORTCUTS_DATA.filter(s => s.subject === shortcutSubject);
-
-    grid.innerHTML = items.map(s => `
-      <article class="shortcut-card">
-        <div class="badges">
-          <span class="badge badge-dept">${escapeHtml(s.subject)}</span>
-          <span class="badge badge-mcq">${escapeHtml(s.badge)}</span>
-        </div>
-        <h3>${escapeHtml(s.title)}</h3>
-        <div class="mnemonic-box">🧠 ${escapeHtml(s.mnemonic)}</div>
-        <ul class="shortcut-points">
-          ${s.points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}
-        </ul>
-        <div class="quick-rule">⚡ <strong>Quick Rule:</strong> ${escapeHtml(s.quickRule)}</div>
-      </article>
-    `).join('');
-  }
-
   // ==================== VIVA & PRACTICAL ====================
   function renderVivaPractical() {
     document.getElementById('practicalBlock').style.display = vivaView === 'viva' ? 'none' : 'block';
     document.getElementById('vivaBlock').style.display = vivaView === 'practical' ? 'none' : 'block';
 
-    // Practical cards
     document.getElementById('practicalGrid').innerHTML = VIVA_PRACTICAL_DATA.practicalSections.map(sec => `
       <div class="card">
         <span class="eyebrow">${escapeHtml(sec.freq)}</span>
         <h4>${escapeHtml(sec.title)}</h4>
-        <ul class="practical-tasks">
-          ${sec.tasks.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
-        </ul>
+        <ul class="practical-tasks">${sec.tasks.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
         <div class="topic-tip">💡 ${escapeHtml(sec.tip)}</div>
       </div>
     `).join('');
 
-    // Viva Q&A categories
     document.getElementById('vivaCategoriesContainer').innerHTML = VIVA_PRACTICAL_DATA.vivaCategories.map(cat => `
       <article class="subject-card">
         <div class="subject-header" style="cursor: default;">
           <div class="subject-title-wrap">
             <div>
               <h3>${escapeHtml(cat.title)}</h3>
-              <p class="muted small">${cat.questions.length} high-probability board questions — click any question to toggle model answer</p>
+              <p class="muted small">${cat.questions.length} board questions — click any question to toggle answer</p>
             </div>
           </div>
         </div>
@@ -1089,19 +1164,15 @@
           ${cat.questions.map((item, i) => `
             <div class="viva-item">
               <button class="viva-q-btn" data-toggle-viva="viva-${cat.id}-${i}">
-                <span>Q${i + 1}. ${escapeHtml(item.q)}</span>
-                <span class="chevron">▼</span>
+                <span>Q${i + 1}. ${escapeHtml(item.q)}</span><span class="chevron">▼</span>
               </button>
-              <div class="viva-a" id="viva-${cat.id}-${i}">
-                <strong>Model Answer:</strong> ${escapeHtml(item.a)}
-              </div>
+              <div class="viva-a" id="viva-${cat.id}-${i}"><strong>Model Answer:</strong> ${escapeHtml(item.a)}</div>
             </div>
           `).join('')}
         </div>
       </article>
     `).join('');
 
-    // Viva checklist
     document.getElementById('vivaChecklistContainer').innerHTML = VIVA_PRACTICAL_DATA.checklist.map((item, idx) => {
       const checked = !!state.vivaChecks[idx];
       return `
@@ -1113,20 +1184,34 @@
     }).join('');
   }
 
-  // ==================== RESOURCES ====================
+  // ==================== FREE ONLINE LINKS & RESOURCES ====================
   function renderResources() {
+    document.getElementById('allOnlineLinksGrid').innerHTML = SUBJECT_MODULES.map(m => {
+      const links = FREE_ONLINE_LINKS[m.id] || [];
+      return `
+        <div>
+          <h4>${m.icon} ${escapeHtml(m.name)} (${links.length} Free Links)</h4>
+          <div class="links-grid">
+            ${links.map(l => `
+              <a class="online-link-card" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+                <div class="online-link-top">
+                  <span class="badge badge-dept">${escapeHtml(l.tag)}</span>
+                  <span class="muted small">Open ↗</span>
+                </div>
+                <div class="online-link-title">${escapeHtml(l.title)}</div>
+                <p class="muted small">${escapeHtml(l.desc)}</p>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
     document.getElementById('booksList').innerHTML = RESOURCES.books.map(b => `
       <div class="resource-item">
         <span class="eyebrow">${escapeHtml(b.category)}</span>
         <strong>${escapeHtml(b.name)}</strong>
         <p class="muted small">${escapeHtml(b.desc)}</p>
-      </div>
-    `).join('');
-
-    document.getElementById('websitesList').innerHTML = RESOURCES.websites.map(w => `
-      <div class="resource-item">
-        <strong>${escapeHtml(w.name)}</strong>
-        <p class="muted small">${escapeHtml(w.use)}</p>
       </div>
     `).join('');
 
@@ -1138,7 +1223,7 @@
     `).join('');
   }
 
-  // ==================== NOTES MODAL ====================
+  // ==================== NOTES MODAL & POMODORO TIMER ====================
   function openNoteModal(topicId) {
     const topic = getAllTopics().find(t => t.id === topicId);
     if (!topic) return;
@@ -1154,7 +1239,6 @@
     document.getElementById('noteModal').hidden = true;
   }
 
-  // ==================== POMODORO TIMER ====================
   function updateTimerDisplay() {
     const m = String(Math.floor(timerSecondsLeft / 60)).padStart(2, '0');
     const s = String(timerSecondsLeft % 60).padStart(2, '0');
@@ -1201,26 +1285,308 @@
     resetTimer();
   }
 
-  // ==================== EVENTS ====================
+  // ==================== EVENT BINDINGS ====================
   function bindEvents() {
-    // Tabs
+    // Top tabs & Quick tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
-
-    // Quick-Launch buttons
     document.querySelectorAll('[data-quick-tab]').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.quickTab));
     });
 
-    // Back-to-top floating button
-    const topBtn = document.getElementById('backToTopBtn');
-    window.addEventListener('scroll', () => {
-      topBtn.hidden = window.scrollY < 450;
+    // Home Subject Cards -> Open Dedicated Subject Module
+    document.getElementById('homeSubjectCards').addEventListener('click', e => {
+      const card = e.target.closest('[data-open-module]');
+      if (card) openSubjectModule(card.dataset.openModule, 'flashcards');
     });
+
+    // Subject Module Switcher & Banner Exam Launch & Subtabs
+    document.getElementById('subjectSwitcherBar').addEventListener('click', e => {
+      const btn = e.target.closest('[data-switch-mod]');
+      if (!btn) return;
+      activeModuleSubj = btn.dataset.switchMod;
+      modMcqTopic = 'all';
+      modMcqSearch = '';
+      modNotesSearch = '';
+      fcOrder = null;
+      renderSubjectModuleWorkspace();
+    });
+
+    document.getElementById('activeModuleBanner').addEventListener('click', e => {
+      const btn = e.target.closest('[data-start-subj-exam]');
+      if (!btn) return;
+      const subj = btn.dataset.startSubjExam;
+      const qs = shuffleArr(MCQ_BANK.filter(q => q.subject === subj)).slice(0, 20);
+      switchTab('exam');
+      startTimedExam({ title: `🎯 ${subj} Timed Subject Test (${qs.length} Qs)`, questions: qs, minutes: 15, negMark: 0.25 });
+    });
+
+    document.getElementById('moduleSubtabs').addEventListener('click', e => {
+      const btn = e.target.closest('[data-subtab]');
+      if (!btn) return;
+      activeModuleSubtab = btn.dataset.subtab;
+      renderSubjectModuleWorkspace();
+    });
+
+    // Delegated events inside Subject Module Stage
+    const stage = document.getElementById('moduleStage');
+    stage.addEventListener('click', e => {
+      // Flashcards
+      const fcFilterBtn = e.target.closest('[data-fc-filter]');
+      if (fcFilterBtn) {
+        fcFilter = fcFilterBtn.dataset.fcFilter;
+        renderSubjectModuleWorkspace();
+        return;
+      }
+      if (e.target.id === 'fcFlipAllBtn') {
+        const subCards = FAST_FLASHCARDS.filter(c => c.subject === activeModuleSubj);
+        const anyHidden = subCards.some(c => !flippedCards[c.id]);
+        subCards.forEach(c => { flippedCards[c.id] = anyHidden; });
+        renderSubjectModuleWorkspace();
+        return;
+      }
+      if (e.target.id === 'fcShuffleBtn') {
+        const subCards = FAST_FLASHCARDS.filter(c => c.subject === activeModuleSubj);
+        fcOrder = shuffleArr(subCards.map(c => c.id));
+        renderSubjectModuleWorkspace();
+        return;
+      }
+      const memBtn = e.target.closest('[data-toggle-mem]');
+      if (memBtn) {
+        const id = memBtn.dataset.toggleMem;
+        state.memorizedCards[id] = !state.memorizedCards[id];
+        saveState();
+        renderDashboard();
+        renderSubjectModuleWorkspace();
+        return;
+      }
+      const cardEl = e.target.closest('[data-flip-card]');
+      if (cardEl && !e.target.closest('button')) {
+        const id = cardEl.dataset.flipCard;
+        flippedCards[id] = !flippedCards[id];
+        renderSubjectModuleWorkspace();
+        return;
+      }
+
+      // Module Deep Notes
+      if (e.target.id === 'modExpandNotesBtn') {
+        DEEP_NOTES.filter(n => n.subject === activeModuleSubj).forEach(n => { state.collapsedNotes[n.id] = false; });
+        saveState();
+        renderSubjectModuleWorkspace();
+        return;
+      }
+      if (e.target.id === 'modCollapseNotesBtn') {
+        DEEP_NOTES.filter(n => n.subject === activeModuleSubj).forEach(n => { state.collapsedNotes[n.id] = true; });
+        saveState();
+        renderSubjectModuleWorkspace();
+        return;
+      }
+      const noteHead = e.target.closest('[data-toggle-note-ch]');
+      if (noteHead && !e.target.closest('input') && !e.target.closest('label')) {
+        const id = noteHead.dataset.toggleNoteCh;
+        state.collapsedNotes[id] = !state.collapsedNotes[id];
+        saveState();
+        noteHead.parentElement.classList.toggle('collapsed', state.collapsedNotes[id]);
+        return;
+      }
+
+      // Module MCQs
+      const optBtn = e.target.closest('[data-mcq-id]');
+      if (optBtn) {
+        state.mcqAnswers[optBtn.dataset.mcqId] = Number(optBtn.dataset.optIdx);
+        saveState();
+        renderDashboard();
+        renderSubjectModuleWorkspace();
+        return;
+      }
+      if (e.target.id === 'modResetMcqBtn') {
+        if (!confirm(`Reset all ${activeModuleSubj} MCQ answers?`)) return;
+        MCQ_BANK.filter(q => q.subject === activeModuleSubj).forEach(q => { delete state.mcqAnswers[q.id]; });
+        saveState();
+        renderDashboard();
+        renderSubjectModuleWorkspace();
+        return;
+      }
+
+      // Module Written
+      const toggleWr = e.target.closest('[data-toggle-written]');
+      if (toggleWr) {
+        const id = toggleWr.dataset.toggleWritten;
+        openWritten[id] = openWritten[id] === false ? true : false;
+        renderSubjectModuleWorkspace();
+      }
+    });
+
+    stage.addEventListener('change', e => {
+      if (e.target.matches('[data-read-note]')) {
+        state.readNotes[e.target.dataset.readNote] = e.target.checked;
+        saveState();
+        renderDashboard();
+        renderSubjectModuleWorkspace();
+      } else if (e.target.id === 'modMcqTopicSelect') {
+        modMcqTopic = e.target.value;
+        renderSubjectModuleWorkspace();
+      } else if (e.target.id === 'modMcqStatusSelect') {
+        modMcqStatus = e.target.value;
+        renderSubjectModuleWorkspace();
+      } else if (e.target.id === 'modStudyModeCheck') {
+        modStudyMode = e.target.checked;
+        renderSubjectModuleWorkspace();
+      } else if (e.target.matches('[data-written-master]')) {
+        state.masteredWritten[e.target.dataset.writtenMaster] = e.target.checked;
+        saveState();
+        renderSubjectModuleWorkspace();
+      }
+    });
+
+    stage.addEventListener('input', e => {
+      if (e.target.id === 'modMcqSearchInput') {
+        modMcqSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderSubjectModuleWorkspace();
+        const inp = document.getElementById('modMcqSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      } else if (e.target.id === 'modNotesSearchInput') {
+        modNotesSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderSubjectModuleWorkspace();
+        const inp = document.getElementById('modNotesSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      }
+    });
+
+    // Back-to-top
+    const topBtn = document.getElementById('backToTopBtn');
+    window.addEventListener('scroll', () => { topBtn.hidden = window.scrollY < 450; });
     topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-    // Timed Mock Exam controls
+    // Theme & Pomodoro Timer
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    });
+    document.getElementById('timerToggleBtn').addEventListener('click', toggleTimer);
+    document.getElementById('timerModeBtn').addEventListener('click', switchTimerMode);
+    document.getElementById('timerResetBtn').addEventListener('click', resetTimer);
+
+    // Home shortcuts
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+      activePlanView = 'schedule';
+      activePhase = 'all';
+      renderPlanAndSyllabusView();
+      renderPlan();
+      switchTab('plan');
+      const next = SIXTY_DAY_PLAN.find(d => !state.completedDays[d.day]);
+      if (next) {
+        const el = document.getElementById(`day-card-${next.day}`);
+        if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+      }
+    });
+
+    document.getElementById('viewRevisionBtn').addEventListener('click', () => {
+      activePlanView = 'syllabus';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('trackFilter').value = 'all';
+      document.getElementById('formatFilter').value = 'all';
+      document.getElementById('examFilter').value = 'all';
+      document.getElementById('statusFilter').value = 'revision';
+      renderPlanAndSyllabusView();
+      renderSyllabus();
+      switchTab('plan');
+    });
+
+    document.getElementById('petroDateInput').addEventListener('change', e => {
+      state.examDates.petrobangla = e.target.value;
+      saveState();
+      renderCountdowns();
+    });
+    document.getElementById('kuetDateInput').addEventListener('change', e => {
+      state.examDates.kuet = e.target.value;
+      saveState();
+      renderCountdowns();
+    });
+
+    // Plan & Syllabus Switch + Filters
+    document.getElementById('planViewSwitch').addEventListener('click', e => {
+      const pill = e.target.closest('[data-plan-view]');
+      if (!pill) return;
+      activePlanView = pill.dataset.planView;
+      renderPlanAndSyllabusView();
+    });
+
+    document.getElementById('phaseFilterPills').addEventListener('click', e => {
+      const pill = e.target.closest('.pill');
+      if (!pill) return;
+      activePhase = pill.dataset.phase;
+      document.querySelectorAll('#phaseFilterPills .pill').forEach(p => p.classList.toggle('active', p === pill));
+      renderPlan();
+    });
+
+    document.getElementById('planGrid').addEventListener('change', e => {
+      const cb = e.target.closest('[data-day-check]');
+      if (!cb) return;
+      state.completedDays[Number(cb.dataset.dayCheck)] = cb.checked;
+      saveState();
+      renderDashboard();
+      renderPlan();
+    });
+
+    ['searchInput', 'trackFilter', 'formatFilter', 'examFilter', 'statusFilter'].forEach(id => {
+      document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', renderSyllabus);
+    });
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('trackFilter').value = 'all';
+      document.getElementById('formatFilter').value = 'all';
+      document.getElementById('examFilter').value = 'all';
+      document.getElementById('statusFilter').value = 'all';
+      renderSyllabus();
+    });
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      state.collapsedSubjects = {};
+      saveState();
+      renderSyllabus();
+    });
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      SYLLABUS.forEach(s => { state.collapsedSubjects[s.id] = true; });
+      saveState();
+      renderSyllabus();
+    });
+
+    document.getElementById('syllabusContainer').addEventListener('click', e => {
+      const header = e.target.closest('[data-toggle-subject]');
+      if (header) {
+        const id = header.dataset.toggleSubject;
+        state.collapsedSubjects[id] = !state.collapsedSubjects[id];
+        saveState();
+        header.parentElement.classList.toggle('collapsed', state.collapsedSubjects[id]);
+        return;
+      }
+      const starBtn = e.target.closest('[data-star-topic]');
+      if (starBtn) {
+        const id = starBtn.dataset.starTopic;
+        state.starredTopics[id] = !state.starredTopics[id];
+        saveState();
+        renderDashboard();
+        renderSyllabus();
+        return;
+      }
+      const noteBtn = e.target.closest('[data-note-topic]');
+      if (noteBtn) openNoteModal(noteBtn.dataset.noteTopic);
+    });
+
+    document.getElementById('syllabusContainer').addEventListener('change', e => {
+      const cb = e.target.closest('[data-topic-check]');
+      if (!cb) return;
+      state.completedTopics[cb.dataset.topicCheck] = cb.checked;
+      saveState();
+      renderDashboard();
+      renderSyllabus();
+    });
+
+    // Timed Mock Exam Events
     document.querySelectorAll('[data-preset-exam]').forEach(btn => {
       btn.addEventListener('click', () => startTimedExam(buildPresetQuestions(btn.dataset.presetExam)));
     });
@@ -1296,309 +1662,24 @@
       const pill = e.target.closest('[data-rev-filter]');
       if (!pill) return;
       reviewFilter = pill.dataset.revFilter;
-      document.querySelectorAll('#examReviewFilterPills .pill').forEach(p => {
-        p.classList.toggle('active', p === pill);
-      });
+      document.querySelectorAll('#examReviewFilterPills .pill').forEach(p => p.classList.toggle('active', p === pill));
       renderExamReviewList();
     });
 
-    // Theme toggle
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      saveState();
-      applyTheme();
-    });
-
-    // Timer
-    document.getElementById('timerToggleBtn').addEventListener('click', toggleTimer);
-    document.getElementById('timerModeBtn').addEventListener('click', switchTimerMode);
-    document.getElementById('timerResetBtn').addEventListener('click', resetTimer);
-
-    // Jump to next study day
-    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
-      activePhase = 'all';
-      document.querySelectorAll('#phaseFilterPills .pill').forEach(p => {
-        p.classList.toggle('active', p.dataset.phase === 'all');
-      });
-      renderPlan();
-      switchTab('plan');
-      const next = SIXTY_DAY_PLAN.find(d => !state.completedDays[d.day]);
-      if (next) {
-        const el = document.getElementById(`day-card-${next.day}`);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    });
-
-    // View starred topics shortcut
-    document.getElementById('viewRevisionBtn').addEventListener('click', () => {
-      document.getElementById('searchInput').value = '';
-      document.getElementById('trackFilter').value = 'all';
-      document.getElementById('formatFilter').value = 'all';
-      document.getElementById('examFilter').value = 'all';
-      document.getElementById('statusFilter').value = 'revision';
-      renderSyllabus();
-      switchTab('syllabus');
-    });
-
-    // Exam date inputs
-    document.getElementById('petroDateInput').addEventListener('change', e => {
-      state.examDates.petrobangla = e.target.value;
-      saveState();
-      renderCountdowns();
-    });
-    document.getElementById('kuetDateInput').addEventListener('change', e => {
-      state.examDates.kuet = e.target.value;
-      saveState();
-      renderCountdowns();
-    });
-
-    // Subject progress click -> jump to subject in syllabus
-    document.getElementById('subjectProgressGrid').addEventListener('click', e => {
-      const card = e.target.closest('[data-jump-subject]');
-      if (!card) return;
-      const subjId = card.dataset.jumpSubject;
-      state.collapsedSubjects[subjId] = false;
-      saveState();
-      document.getElementById('searchInput').value = '';
-      document.getElementById('trackFilter').value = 'all';
-      document.getElementById('formatFilter').value = 'all';
-      document.getElementById('examFilter').value = 'all';
-      document.getElementById('statusFilter').value = 'all';
-      renderSyllabus();
-      switchTab('syllabus');
-      const target = document.getElementById(`subj-${subjId}`);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    // Syllabus filters
-    ['searchInput', 'trackFilter', 'formatFilter', 'examFilter', 'statusFilter'].forEach(id => {
-      const el = document.getElementById(id);
-      el.addEventListener(id === 'searchInput' ? 'input' : 'change', renderSyllabus);
-    });
-
-    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
-      document.getElementById('searchInput').value = '';
-      document.getElementById('trackFilter').value = 'all';
-      document.getElementById('formatFilter').value = 'all';
-      document.getElementById('examFilter').value = 'all';
-      document.getElementById('statusFilter').value = 'all';
-      renderSyllabus();
-    });
-
-    document.getElementById('expandAllBtn').addEventListener('click', () => {
-      state.collapsedSubjects = {};
-      saveState();
-      renderSyllabus();
-    });
-
-    document.getElementById('collapseAllBtn').addEventListener('click', () => {
-      SYLLABUS.forEach(s => { state.collapsedSubjects[s.id] = true; });
-      saveState();
-      renderSyllabus();
-    });
-
-    // Syllabus delegated clicks
-    document.getElementById('syllabusContainer').addEventListener('click', e => {
-      const header = e.target.closest('[data-toggle-subject]');
-      if (header) {
-        const id = header.dataset.toggleSubject;
-        state.collapsedSubjects[id] = !state.collapsedSubjects[id];
-        saveState();
-        header.parentElement.classList.toggle('collapsed', state.collapsedSubjects[id]);
-        return;
-      }
-
-      const starBtn = e.target.closest('[data-star-topic]');
-      if (starBtn) {
-        const id = starBtn.dataset.starTopic;
-        state.starredTopics[id] = !state.starredTopics[id];
-        saveState();
-        renderDashboard();
-        renderSyllabus();
-        return;
-      }
-
-      const noteBtn = e.target.closest('[data-note-topic]');
-      if (noteBtn) {
-        openNoteModal(noteBtn.dataset.noteTopic);
-      }
-    });
-
-    document.getElementById('syllabusContainer').addEventListener('change', e => {
-      const cb = e.target.closest('[data-topic-check]');
-      if (!cb) return;
-      const id = cb.dataset.topicCheck;
-      state.completedTopics[id] = cb.checked;
-      saveState();
-      renderDashboard();
-      renderSyllabus();
-    });
-
-    // 60-Day Plan phase filter
-    document.getElementById('phaseFilterPills').addEventListener('click', e => {
-      const pill = e.target.closest('.pill');
-      if (!pill) return;
-      activePhase = pill.dataset.phase;
-      document.querySelectorAll('#phaseFilterPills .pill').forEach(p => {
-        p.classList.toggle('active', p === pill);
-      });
-      renderPlan();
-    });
-
-    // 60-Day Plan checkboxes
-    document.getElementById('planGrid').addEventListener('change', e => {
-      const cb = e.target.closest('[data-day-check]');
-      if (!cb) return;
-      const day = Number(cb.dataset.dayCheck);
-      state.completedDays[day] = cb.checked;
-      saveState();
-      renderDashboard();
-      renderPlan();
-    });
-
-    // Deep Study Notes controls
-    document.getElementById('notesSearchInput').addEventListener('input', renderDeepNotes);
-    document.getElementById('notesSubjectPills').addEventListener('click', e => {
-      const pill = e.target.closest('[data-note-subj]');
-      if (!pill) return;
-      notesSubject = pill.dataset.noteSubj;
-      document.querySelectorAll('#notesSubjectPills .pill').forEach(p => {
-        p.classList.toggle('active', p === pill);
-      });
-      renderDeepNotes();
-    });
-    document.getElementById('expandNotesBtn').addEventListener('click', () => {
-      state.collapsedNotes = {};
-      saveState();
-      renderDeepNotes();
-    });
-    document.getElementById('collapseNotesBtn').addEventListener('click', () => {
-      DEEP_NOTES.forEach(n => { state.collapsedNotes[n.id] = true; });
-      saveState();
-      renderDeepNotes();
-    });
-    document.getElementById('deepNotesContainer').addEventListener('click', e => {
-      const head = e.target.closest('[data-toggle-note-ch]');
-      if (!head || e.target.closest('input') || e.target.closest('label')) return;
-      const id = head.dataset.toggleNoteCh;
-      state.collapsedNotes[id] = !state.collapsedNotes[id];
-      saveState();
-      head.parentElement.classList.toggle('collapsed', state.collapsedNotes[id]);
-    });
-    document.getElementById('deepNotesContainer').addEventListener('change', e => {
-      const cb = e.target.closest('[data-read-note]');
-      if (!cb) return;
-      state.readNotes[cb.dataset.readNote] = cb.checked;
-      saveState();
-      renderDashboard();
-      renderDeepNotes();
-    });
-
-    // Q&A Bank controls
-    document.getElementById('qaSearchInput').addEventListener('input', renderQABank);
-    document.getElementById('qaTopicFilter').addEventListener('change', e => {
-      qaTopic = e.target.value;
-      renderQABank();
-    });
-    document.getElementById('mcqStatusFilter').addEventListener('change', e => {
-      mcqStatusFilter = e.target.value;
-      renderQABank();
-    });
-    document.getElementById('qaModeSwitch').addEventListener('click', e => {
-      const pill = e.target.closest('[data-qa-mode]');
-      if (!pill) return;
-      qaMode = pill.dataset.qaMode;
-      qaTopic = 'all';
-      document.querySelectorAll('#qaModeSwitch .pill').forEach(p => {
-        p.classList.toggle('active', p === pill);
-      });
-      renderQABank();
-    });
-
-    document.getElementById('qaSubjectPills').addEventListener('click', e => {
-      const pill = e.target.closest('[data-qa-subj]');
-      if (!pill) return;
-      qaSubject = pill.dataset.qaSubj;
-      qaTopic = 'all';
-      document.querySelectorAll('#qaSubjectPills .pill').forEach(p => {
-        p.classList.toggle('active', p === pill);
-      });
-      renderQABank();
-    });
-
-    document.getElementById('studyModeToggle').addEventListener('change', e => {
-      studyMode = e.target.checked;
-      renderQABank();
-    });
-
-    document.getElementById('resetMcqBtn').addEventListener('click', () => {
-      if (!confirm('Reset all your MCQ quiz answers and start fresh?')) return;
-      state.mcqAnswers = {};
-      saveState();
-      renderDashboard();
-      renderQABank();
-    });
-
-    document.getElementById('qaContainer').addEventListener('click', e => {
-      const optBtn = e.target.closest('[data-mcq-id]');
-      if (optBtn) {
-        const qId = optBtn.dataset.mcqId;
-        const idx = Number(optBtn.dataset.optIdx);
-        state.mcqAnswers[qId] = idx;
-        saveState();
-        renderDashboard();
-        renderQABank();
-        return;
-      }
-
-      const toggleWr = e.target.closest('[data-toggle-written]');
-      if (toggleWr) {
-        const id = toggleWr.dataset.toggleWritten;
-        openWritten[id] = openWritten[id] === false ? true : false;
-        renderQABank();
-      }
-    });
-
-    document.getElementById('qaContainer').addEventListener('change', e => {
-      const cb = e.target.closest('[data-written-master]');
-      if (!cb) return;
-      state.masteredWritten[cb.dataset.writtenMaster] = cb.checked;
-      saveState();
-      renderDashboard();
-      renderQABank();
-    });
-
-    // Shortcuts filter
-    document.getElementById('shortcutSubjectPills').addEventListener('click', e => {
-      const pill = e.target.closest('[data-sc-subj]');
-      if (!pill) return;
-      shortcutSubject = pill.dataset.scSubj;
-      document.querySelectorAll('#shortcutSubjectPills .pill').forEach(p => {
-        p.classList.toggle('active', p === pill);
-      });
-      renderShortcuts();
-    });
-
-    // Viva & Practical filter & interactions
+    // Viva & Practical Events
     document.getElementById('vivaSectionPills').addEventListener('click', e => {
       const pill = e.target.closest('[data-viva-view]');
       if (!pill) return;
       vivaView = pill.dataset.vivaView;
-      document.querySelectorAll('#vivaSectionPills .pill').forEach(p => {
-        p.classList.toggle('active', p === pill);
-      });
+      document.querySelectorAll('#vivaSectionPills .pill').forEach(p => p.classList.toggle('active', p === pill));
       renderVivaPractical();
     });
-
     document.getElementById('vivaCategoriesContainer').addEventListener('click', e => {
       const btn = e.target.closest('[data-toggle-viva]');
       if (!btn) return;
       const target = document.getElementById(btn.dataset.toggleViva);
-      if (target) {
-        target.hidden = !target.hidden;
-      }
+      if (target) target.hidden = !target.hidden;
     });
-
     document.getElementById('vivaChecklistContainer').addEventListener('change', e => {
       const cb = e.target.closest('[data-viva-check]');
       if (!cb) return;
@@ -1607,7 +1688,7 @@
       renderVivaPractical();
     });
 
-    // Notes modal controls
+    // Notes Modal Events
     document.getElementById('closeNoteModal').addEventListener('click', closeNoteModal);
     document.getElementById('noteModal').addEventListener('click', e => {
       if (e.target.id === 'noteModal') closeNoteModal();
@@ -1615,11 +1696,8 @@
     document.getElementById('saveNoteBtn').addEventListener('click', () => {
       if (!activeNoteTopicId) return;
       const val = document.getElementById('noteTextarea').value.trim();
-      if (val) {
-        state.notes[activeNoteTopicId] = val;
-      } else {
-        delete state.notes[activeNoteTopicId];
-      }
+      if (val) state.notes[activeNoteTopicId] = val;
+      else delete state.notes[activeNoteTopicId];
       saveState();
       closeNoteModal();
       renderSyllabus();
@@ -1631,12 +1709,8 @@
       closeNoteModal();
       renderSyllabus();
     });
-
-    // Escape closes modal
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !document.getElementById('noteModal').hidden) {
-        closeNoteModal();
-      }
+      if (e.key === 'Escape' && !document.getElementById('noteModal').hidden) closeNoteModal();
     });
 
     // Export / Import / Reset
@@ -1649,7 +1723,6 @@
       a.click();
       URL.revokeObjectURL(url);
     });
-
     document.getElementById('importInput').addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1665,10 +1738,10 @@
           saveState();
           applyTheme();
           renderDashboard();
-          renderDeepNotes();
+          renderSubjectModuleWorkspace();
           renderSyllabus();
           renderPlan();
-          renderQABank();
+          renderExamHistory();
           renderVivaPractical();
           alert('✅ Progress backup imported successfully!');
         } catch {
@@ -1678,17 +1751,16 @@
       reader.readAsText(file);
       e.target.value = '';
     });
-
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
-      if (!confirm('Are you sure you want to reset ALL completed topics, days, MCQ answers, and notes?')) return;
+      if (!confirm('Reset ALL progress (flashcards, syllabus, days, MCQs, exam history, notes)?')) return;
       state = structuredClone(DEFAULT_STATE);
       saveState();
       applyTheme();
       renderDashboard();
-      renderDeepNotes();
+      renderSubjectModuleWorkspace();
       renderSyllabus();
       renderPlan();
-      renderQABank();
+      renderExamHistory();
       renderVivaPractical();
     });
   }
@@ -1697,16 +1769,14 @@
   function init() {
     applyTheme();
     updateTimerDisplay();
-    renderExamProfiles();
-    renderExamAnalysis();
+    renderExamProfilesAndAnalysis();
     renderDashboard();
-    renderDeepNotes();
-    renderSyllabus();
+    renderSubjectModuleWorkspace();
+    renderPlanAndSyllabusView();
     renderPlan();
-    renderQABank();
+    renderSyllabus();
     populateCustomExamTopics();
     renderExamHistory();
-    renderShortcuts();
     renderVivaPractical();
     renderResources();
     bindEvents();
