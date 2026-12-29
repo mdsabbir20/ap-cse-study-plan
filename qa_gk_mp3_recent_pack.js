@@ -891,3 +891,4 @@ FAST_FLASHCARDS.push(
   { id: 'fc-gk-34', subject: 'GK', topic: 'International', front: 'Top 5 International Border Lines (38th, Radcliffe, Durand, McMahon, 49th)?', back: '38th Parallel = N/S Korea | Radcliffe = India–BD/Pak | Durand = Pak–Afghanistan | McMahon = India–China | 49th Parallel = USA–Canada.' },
   { id: 'fc-gk-35', subject: 'GK', topic: 'General Science', front: 'Universal Blood Donor/Recipient, Blood pH, Powerhouse & Speed of Light?', back: 'Donor = O− | Recipient = AB+ | Blood pH = 7.35–7.45 | Powerhouse = Mitochondria | Light speed = 3×10⁸ m/s (8m 20s from Sun).' }
 );
+

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Petrobangla &amp; KUET — Assistant Programmer (CSE) Complete Prep Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20261229g" />
+  <link rel="stylesheet" href="styles.css?v=20261229i" />
 </head>
 <body>
   <!-- Top Header -->
@@ -14,7 +14,7 @@
         <div class="brand-logo" aria-hidden="true">AP</div>
         <div>
           <h1>Assistant Programmer (CSE) Prep Hub</h1>
-          <p class="subtitle">Petrobangla &amp; KUET • Subject Modules + Fast Memory + Timed Mock + Free Online Study</p>
+          <p class="subtitle">Petrobangla (BUET Pattern) &amp; KUET • Rule-by-Rule Mastery + Imported 20-Yr Papers + Timed Mock</p>
         </div>
       </div>
 
@@ -56,7 +56,7 @@
         <button class="tab-btn" data-tab="exam">⏱️ Timed Mock</button>
         <button class="tab-btn" data-tab="plan">📅 Plan &amp; Syllabus <span class="tab-count" id="planBadge">0/60</span></button>
         <button class="tab-btn" data-tab="viva">🎤 Viva &amp; Practical</button>
-        <button class="tab-btn" data-tab="resources">🔗 Links &amp; Backup</button>
+        <button class="tab-btn" data-tab="resources">💾 Strategy &amp; Backup</button>
       </div>
     </nav>
   </header>
@@ -103,8 +103,8 @@
               <div class="progress-bar sm"><div class="progress-fill green" id="notesDashBar"></div></div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">❓ MCQ Score (1,110 Qs)</div>
-              <div class="stat-val" id="mcqDashStat">0 / 1110</div>
+              <div class="stat-label">❓ MCQ Score (1,450 Qs)</div>
+              <div class="stat-val" id="mcqDashStat">0 / 1450</div>
               <div class="progress-bar sm"><div class="progress-fill purple" id="mcqDashBar"></div></div>
             </div>
             <div class="stat-box">
@@ -213,12 +213,12 @@
 
       <!-- Sub-tabs Inside Active Subject -->
       <div class="module-subtabs" id="moduleSubtabs">
-        <button class="subtab-btn active" data-subtab="flashcards">⚡ Fast Memory Flashcards <span class="tab-count" id="subFcCount">0</span></button>
+        <button class="subtab-btn active" data-subtab="rules">📖 Rules &amp; Examples <span class="tab-count" id="subRulesCount">0</span></button>
+        <button class="subtab-btn" data-subtab="mcq">❓ Chapter MCQs <span class="tab-count" id="subMcqCount">0</span></button>
+        <button class="subtab-btn" data-subtab="flashcards">⚡ Fast Flashcards <span class="tab-count" id="subFcCount">0</span></button>
         <button class="subtab-btn" data-subtab="shortcuts">🧠 Shortcuts &amp; Tricks <span class="tab-count" id="subScCount">0</span></button>
         <button class="subtab-btn" data-subtab="notes">📘 Deep Notes <span class="tab-count" id="subNotesCount">0</span></button>
-        <button class="subtab-btn" data-subtab="mcq">❓ Chapter MCQs <span class="tab-count" id="subMcqCount">0</span></button>
         <button class="subtab-btn" data-subtab="written">✍️ Written Q&amp;A <span class="tab-count" id="subWrCount">0</span></button>
-        <button class="subtab-btn" data-subtab="links">🔗 Free Online Study <span class="tab-count" id="subLinkCount">0</span></button>
       </div>
 
       <!-- Module Content Stage -->
@@ -227,48 +227,41 @@
 
     <!-- ==================== TAB: 20-YEAR PAST EXAM PAPERS (2006–2025) ==================== -->
     <section id="tab-papers" class="tab-panel">
-      <div class="card qa-toolbar" style="border-left: 4px solid var(--purple);">
-        <div class="qa-toolbar-top">
+      <!-- Hero -->
+      <div class="card pp-hero">
+        <div class="pp-hero-top">
           <div>
-            <span class="eyebrow" style="color: var(--purple);">20-Year Exam Archive (2006–2025) • Aim for 1st Rank!</span>
-            <h2>📜 20-Year Bangladesh Assistant Programmer Past Papers &amp; Solutions</h2>
-            <p class="muted small">Petrobangla, Titas, BAPEX, GTCL, KUET, BUET, PGCB, BPDB, DESCO, BCC, BPSC &amp; Bangladesh Bank (2006–2025) — sob solved paper + direct 1-click online archives!</p>
+            <span class="eyebrow" style="color: var(--purple);">20-Year Question Bank (2006–2025) • 100% In-App, No Links</span>
+            <h2>📜 Past Papers — Question Bank &amp; Solutions</h2>
+            <p class="muted small">Petrobangla, Titas, BAPEX, GTCL, KUET, RUET, CUET, BUET Pattern, PGCB, BPDB, DESCO, BCC, BPSC, BCS &amp; Bangladesh Bank — সব প্রশ্ন সরাসরি এখানেই। নিচে ৩টা section থেকে যেকোনো একটা বেছে নাও।</p>
           </div>
-          <div class="qa-right-controls">
-            <input type="search" id="papersSearchInput" class="search-input" style="width: 210px;" placeholder="Search year, SQL, Titas, KUET..." />
-            <select id="papersEraFilter" class="select-input" style="width: auto;">
-              <option value="all">All 20 Years (2006–2025)</option>
-              <option value="2021-2025">2021–2025 (Latest 5 Yrs)</option>
-              <option value="2016-2020">2016–2020</option>
-              <option value="2006-2015">2006–2015 (Classic 10 Yrs)</option>
-            </select>
-            <select id="papersStatusFilter" class="select-input" style="width: auto;">
-              <option value="all">All Papers</option>
-              <option value="pending">Pending Only</option>
-              <option value="done">✅ Completed Only</option>
-            </select>
-          </div>
+          <button class="btn btn-primary" id="startPastPaperMockBtn">⏱️ Past Paper Mock (40 Qs • 30 min)</button>
         </div>
-        <div class="qa-controls-row">
-          <div class="phase-pills" id="papersCatPills">
-            <button class="pill active" data-pp-cat="all">All 20 Papers</button>
-            <button class="pill" data-pp-cat="Petrobangla/Gas">⛽ Petrobangla &amp; Gas</button>
-            <button class="pill" data-pp-cat="KUET/University">🎓 KUET &amp; Universities</button>
-            <button class="pill" data-pp-cat="Power/BUET">⚡ Power / BUET Pattern</button>
-            <button class="pill" data-pp-cat="Bank/BPSC">🏛️ BPSC &amp; Bank AP</button>
-          </div>
-          <span class="score-pill" id="papersProgressPill">0 / 20 Papers Completed</span>
-        </div>
+        <div id="ppStatsRow" class="pp-stats-row"></div>
       </div>
 
-      <!-- Direct 1-Click Past Paper Online Archives -->
-      <div class="card" style="margin-bottom: 16px;">
-        <h3>🔗 Direct 1-Click 20-Year Past Paper Portals (No Searching Needed!)</h3>
-        <p class="muted small">Extra PDF / Video / Archive dekhte chaile direct click koro — shob curated links ekhane ready:</p>
-        <div id="pastPaperLinksGrid" class="links-grid"></div>
+      <!-- Step 1: choose section -->
+      <div class="pp-view-switch" id="ppViewSwitch">
+        <button class="pp-view-btn active" data-pp-view="mcq">
+          <span class="pp-view-icon">❓</span>
+          <span><strong>Past MCQ Practice</strong><small id="ppViewMcqCount">0 questions</small></span>
+        </button>
+        <button class="pp-view-btn" data-pp-view="papers">
+          <span class="pp-view-icon">📜</span>
+          <span><strong>Year-wise Question Papers</strong><small id="ppViewPaperCount">0 papers</small></span>
+        </button>
+        <button class="pp-view-btn" data-pp-view="written">
+          <span class="pp-view-icon">✍️</span>
+          <span><strong>Written Solutions</strong><small id="ppViewWrCount">0 solutions</small></span>
+        </button>
       </div>
 
-      <div id="pastPapersList" class="syllabus-list"></div>
+      <!-- Step 2: filters (rendered per section) -->
+      <div class="card pp-filter-card" id="ppFilterBar"></div>
+
+      <!-- Step 3: questions -->
+      <div id="pastPapersList"></div>
+      <span id="papersProgressPill" hidden></span>
     </section>
 
     <!-- ==================== TAB: DEDICATED COMPLETED ARCHIVE ==================== -->
@@ -285,6 +278,7 @@
         <div class="qa-controls-row">
           <div class="phase-pills" id="completedFilterPills">
             <button class="pill active" data-comp-cat="all">All Completed</button>
+            <button class="pill" data-comp-cat="rules">📖 Rules Mastered</button>
             <button class="pill" data-comp-cat="papers">📜 Past Papers</button>
             <button class="pill" data-comp-cat="notes">📘 Deep Chapters</button>
             <button class="pill" data-comp-cat="flashcards">⚡ Flashcards</button>
@@ -574,15 +568,8 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 6: FREE ONLINE LINKS & BACKUP ==================== -->
+    <!-- ==================== TAB 6: STRATEGY & BACKUP ==================== -->
     <section id="tab-resources" class="tab-panel">
-      <div class="card" style="margin-bottom: 18px;">
-        <span class="eyebrow">No Physical Books Needed</span>
-        <h2>🔗 Verified Free Online Study Library (All 5 Subjects)</h2>
-        <p class="muted small">Tomar kache kono boi na thakleo somossa nei — ei verified free official links + ei app-er 21 chapters &amp; 165 flashcards thekei 100% complete preparation korte parba!</p>
-        <div id="allOnlineLinksGrid" class="online-links-sections"></div>
-      </div>
-
       <div class="resources-grid">
         <div class="card">
           <h3>📚 Optional Reference Booklist (If Needed Later)</h3>
@@ -669,7 +656,7 @@
 
   <footer class="footer">
     <div class="container">
-      <p>Built for <strong>Petrobangla (BUET Pattern) &amp; KUET Assistant Programmer (CSE)</strong> • 1,110 MCQs • 75 Written • 165 Flashcards • 21 Deep Chapters • 20-Yr Papers • 46 Viva Q&amp;As</p>
+      <p>Built for <strong>Petrobangla (BUET Pattern) &amp; KUET Assistant Programmer (CSE)</strong> • 1,450 MCQs • 78 Rule Guides • 100 Written • 165 Flashcards • 21 Deep Chapters • 20-Yr Papers • 46 Viva Q&amp;As</p>
     </div>
   </footer>
 
@@ -677,22 +664,27 @@
 
   <button class="back-to-top" id="backToTopBtn" title="Back to Top" hidden>↑ Top</button>
 
-  <script src="data.js?v=20261229g"></script>
-  <script src="study_mastery_data.js?v=20261229g"></script>
-  <script src="deep_notes_data.js?v=20261229g"></script>
-  <script src="fast_memory_data.js?v=20261229g"></script>
-  <script src="fast_memory_extra_data.js?v=20261229g"></script>
-  <script src="past_papers_data.js?v=20261229g"></script>
-  <script src="qa_data.js?v=20261229g"></script>
-  <script src="qa_extra_data.js?v=20261229g"></script>
-  <script src="qa_mega_data.js?v=20261229g"></script>
-  <script src="qa_ultra_cse_data.js?v=20261229g"></script>
-  <script src="qa_ultra_nondept_data.js?v=20261229g"></script>
-  <script src="qa_buet_petro_pack.js?v=20261229g"></script>
-  <script src="qa_kuet_deep_pack.js?v=20261229g"></script>
-  <script src="qa_bangla_nondept_deep_pack.js?v=20261229g"></script>
-  <script src="qa_gk_mp3_recent_pack.js?v=20261229g"></script>
-  <script src="qa_thin_chapters_boost.js?v=20261229g"></script>
-  <script src="app.js?v=20261229g"></script>
+  <script src="data.js?v=20261229i"></script>
+  <script src="study_mastery_data.js?v=20261229i"></script>
+  <script src="deep_notes_data.js?v=20261229i"></script>
+  <script src="fast_memory_data.js?v=20261229i"></script>
+  <script src="fast_memory_extra_data.js?v=20261229i"></script>
+  <script src="past_papers_data.js?v=20261229i"></script>
+  <script src="rules_master_nondept.js?v=20261229i"></script>
+  <script src="rules_master_cse.js?v=20261229i"></script>
+  <script src="rules_master_gk.js?v=20261229i"></script>
+  <script src="qa_data.js?v=20261229i"></script>
+  <script src="qa_extra_data.js?v=20261229i"></script>
+  <script src="qa_mega_data.js?v=20261229i"></script>
+  <script src="qa_ultra_cse_data.js?v=20261229i"></script>
+  <script src="qa_ultra_nondept_data.js?v=20261229i"></script>
+  <script src="qa_buet_petro_pack.js?v=20261229i"></script>
+  <script src="qa_kuet_deep_pack.js?v=20261229i"></script>
+  <script src="qa_bangla_nondept_deep_pack.js?v=20261229i"></script>
+  <script src="qa_gk_mp3_recent_pack.js?v=20261229i"></script>
+  <script src="qa_thin_chapters_boost.js?v=20261229i"></script>
+  <script src="qa_past_papers_cse_import.js?v=20261229i"></script>
+  <script src="qa_past_papers_nondept_import.js?v=20261229i"></script>
+  <script src="app.js?v=20261229i"></script>
 </body>
 </html>

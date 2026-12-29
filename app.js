@@ -26,6 +26,7 @@
     completedDays: {},
     completedPapers: {},
     collapsedPapers: {},
+    completedRules: {},
     completedShortcuts: {},
     completedViva: {},
     examDates: { petrobangla: '', kuet: '' },
@@ -58,7 +59,10 @@
 
   // Subject Module Workspace state
   let activeModuleSubj = 'CSE';
-  let activeModuleSubtab = 'flashcards';
+  let activeModuleSubtab = 'rules';
+  let modRulesChapter = 'all';
+  let modRulesStatus = 'all';
+  let modRulesSearch = '';
   let flippedCards = {};
   let fcFilter = 'all';
   let fcOrder = null;
@@ -436,9 +440,12 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function openSubjectModule(subjId, subtab = 'flashcards') {
+  function openSubjectModule(subjId, subtab = 'rules') {
     activeModuleSubj = subjId;
     activeModuleSubtab = subtab;
+    modRulesChapter = 'all';
+    modRulesStatus = 'all';
+    modRulesSearch = '';
     modMcqTopic = 'all';
     modMcqStatus = 'all';
     modMcqSearch = '';
@@ -451,13 +458,15 @@
   // ==================== HOME DASHBOARD & ANALYSIS ====================
   function renderHomeSubjectCards() {
     const container = document.getElementById('homeSubjectCards');
+    const allRules = typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : [];
     container.innerHTML = SUBJECT_MODULES.map(m => {
+      const rules = allRules.filter(r => r.subject === m.id);
+      const rulesDone = rules.filter(r => (state.completedRules || {})[r.id]).length;
       const fcs = FAST_FLASHCARDS.filter(c => c.subject === m.id);
       const fcDone = fcs.filter(c => state.memorizedCards[c.id]).length;
       const mcqs = MCQ_BANK.filter(q => q.subject === m.id);
       const mcqDone = mcqs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
-      const notes = DEEP_NOTES.filter(n => n.subject === m.id);
-      const links = FREE_ONLINE_LINKS[m.id] || [];
+      const wrs = WRITTEN_QA_BANK.filter(w => w.subject === m.id);
       return `
         <button class="subj-mod-card" data-open-module="${m.id}">
           <div class="subj-mod-icon">${m.icon}</div>
@@ -465,7 +474,7 @@
           <h3>${escapeHtml(m.name)}</h3>
           <p class="muted small">${escapeHtml(m.desc)}</p>
           <div class="subj-mod-meta">
-            ⚡ ${fcDone}/${fcs.length} Cards • 📘 ${notes.length} Notes • ❓ ${mcqDone}/${mcqs.length} MCQs • 🔗 ${links.length} Free Links
+            📖 ${rulesDone}/${rules.length} Rules • ❓ ${mcqDone}/${mcqs.length} MCQs • ⚡ ${fcDone}/${fcs.length} Cards • ✍️ ${wrs.length} Written
           </div>
         </button>
       `;
@@ -557,7 +566,7 @@
         title: wrongCount > 0 ? `❌ Review ${wrongCount} Mistakes in Wrong Vault` : `🎯 Focus Subject: ${weakestSubj} (${lowestRate}%)`,
         body: wrongCount > 0
           ? `You have ${wrongCount} saved mistake(s) in "❌ Wrong Vault". Re-practice them or launch a Timed Re-Test until your Wrong Vault reaches 0!`
-          : `Your lowest MCQ accuracy is in ${weakestSubj}. Open the ${weakestSubj} Module, read its Shortcuts + Free Online Links, then take a 15-min Timed Test!`
+          : `Your lowest MCQ accuracy is in ${weakestSubj}. Open the ${weakestSubj} Module, study its Rules & Examples + Shortcuts, then take a 15-min Timed Test!`
       },
       {
         title: (state.examHistory || []).length === 0 ? '⏱️ Take Your Baseline Timed Mock' : '📅 Stay Consistent on Your 60-Day Plan',
@@ -676,6 +685,9 @@
     `).join('');
 
     const mod = SUBJECT_MODULES.find(m => m.id === activeModuleSubj) || SUBJECT_MODULES[0];
+    const allRules = typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : [];
+    const rules = allRules.filter(r => r.subject === mod.id);
+    const rulesDone = rules.filter(r => (state.completedRules || {})[r.id]).length;
     const fcs = FAST_FLASHCARDS.filter(c => c.subject === mod.id);
     const fcDone = fcs.filter(c => state.memorizedCards[c.id]).length;
     const scs = SHORTCUTS_DATA.filter(s => s.subject === mod.id);
@@ -684,7 +696,6 @@
     const mcqs = MCQ_BANK.filter(q => q.subject === mod.id);
     const mcqCorrect = mcqs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
     const wrs = WRITTEN_QA_BANK.filter(w => w.subject === mod.id);
-    const links = FREE_ONLINE_LINKS[mod.id] || [];
 
     // 2. Active Module Banner
     document.getElementById('activeModuleBanner').innerHTML = `
@@ -693,10 +704,10 @@
         <h2>${mod.icon} ${escapeHtml(mod.name)}</h2>
         <p class="muted small">${escapeHtml(mod.desc)}</p>
         <div class="module-banner-stats">
-          <span class="badge badge-dept">⚡ Memorized: ${fcDone}/${fcs.length}</span>
-          <span class="badge badge-nondept">📘 Notes Read: ${notesDone}/${notes.length}</span>
+          <span class="badge badge-day">📖 Rules Mastered: ${rulesDone}/${rules.length}</span>
           <span class="badge badge-written">❓ MCQs Correct: ${mcqCorrect}/${mcqs.length}</span>
-          <span class="badge badge-day">🔗 ${links.length} Free Online Sources</span>
+          <span class="badge badge-dept">⚡ Flashcards: ${fcDone}/${fcs.length}</span>
+          <span class="badge badge-nondept">📘 Notes: ${notesDone}/${notes.length} • ✍️ Written: ${wrs.length}</span>
         </div>
       </div>
       <div>
@@ -705,12 +716,12 @@
     `;
 
     // 3. Sub-tab counts & active highlight
+    document.getElementById('subRulesCount').textContent = `${rulesDone}/${rules.length}`;
     document.getElementById('subFcCount').textContent = `${fcDone}/${fcs.length}`;
     document.getElementById('subScCount').textContent = scs.length;
     document.getElementById('subNotesCount').textContent = `${notesDone}/${notes.length}`;
     document.getElementById('subMcqCount').textContent = mcqs.length;
     document.getElementById('subWrCount').textContent = wrs.length;
-    document.getElementById('subLinkCount').textContent = links.length;
 
     document.querySelectorAll('#moduleSubtabs .subtab-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.subtab === activeModuleSubtab);
@@ -718,12 +729,12 @@
 
     // 4. Render active sub-tab stage
     const stage = document.getElementById('moduleStage');
-    if (activeModuleSubtab === 'flashcards') renderModuleFlashcards(stage, fcs);
+    if (activeModuleSubtab === 'rules') renderModuleRules(stage, rules, mcqs, mod);
+    else if (activeModuleSubtab === 'flashcards') renderModuleFlashcards(stage, fcs);
     else if (activeModuleSubtab === 'shortcuts') renderModuleShortcuts(stage, scs);
     else if (activeModuleSubtab === 'notes') renderModuleNotes(stage, notes);
     else if (activeModuleSubtab === 'mcq') renderModuleMCQs(stage, mcqs);
     else if (activeModuleSubtab === 'written') renderModuleWritten(stage, wrs);
-    else if (activeModuleSubtab === 'links') renderModuleLinks(stage, links, mod);
   }
 
   function renderModuleFlashcards(stage, fcs) {
@@ -989,113 +1000,382 @@
     `;
   }
 
-  function renderModuleLinks(stage, links, mod) {
-    stage.innerHTML = `
-      <div class="card">
-        <span class="eyebrow">100% Free — No Physical Book Needed</span>
-        <h3>🔗 Best Free Online Resources for ${escapeHtml(mod.name)}</h3>
-        <p class="muted small">Click any link to open directly in a new tab for extra practice &amp; reference:</p>
-        <div class="links-grid">
-          ${links.map(l => `
-            <a class="online-link-card" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
-              <div class="online-link-top">
-                <span class="badge badge-dept">${escapeHtml(l.tag)}</span>
-                <span class="muted small">Open ↗</span>
-              </div>
-              <div class="online-link-title">${escapeHtml(l.title)}</div>
-              <p class="muted small">${escapeHtml(l.desc)}</p>
-            </a>
-          `).join('')}
-        </div>
-      </div>
-    `;
-  }
+  function renderModuleRules(stage, rules, mcqs, mod) {
+    const chapters = [...new Set(rules.map(r => r.chapter))];
+    if (modRulesChapter !== 'all' && !chapters.includes(modRulesChapter)) modRulesChapter = 'all';
 
-  // ==================== 20-YEAR PAST PAPERS (2006–2025) ====================
-  function renderPastPapers() {
-    // Render 1-click online portals once
-    const linksGrid = document.getElementById('pastPaperLinksGrid');
-    if (linksGrid && !linksGrid.dataset.ready) {
-      linksGrid.dataset.ready = '1';
-      linksGrid.innerHTML = PAST_PAPER_ONLINE_LINKS.map(l => `
-        <a class="online-link-card" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
-          <div class="online-link-top">
-            <span class="badge badge-written">${escapeHtml(l.tag)}</span>
-            <span class="muted small">Open ↗</span>
-          </div>
-          <div class="online-link-title">${escapeHtml(l.title)}</div>
-          <p class="muted small">${escapeHtml(l.desc)}</p>
-        </a>
-      `).join('');
-    }
-
-    const q = (document.getElementById('papersSearchInput').value || '').trim().toLowerCase();
-    const era = document.getElementById('papersEraFilter').value;
-    const status = document.getElementById('papersStatusFilter').value;
-
-    const doneCount = PAST_PAPERS_ARCHIVE.filter(p => state.completedPapers[p.id]).length;
-    document.getElementById('papersProgressPill').textContent = `${doneCount} / ${PAST_PAPERS_ARCHIVE.length} Papers Completed`;
-    document.querySelectorAll('#papersCatPills .pill').forEach(p => p.classList.toggle('active', p.dataset.ppCat === papersCat));
-
-    const filtered = PAST_PAPERS_ARCHIVE.filter(p => {
-      if (papersCat !== 'all' && p.category !== papersCat) return false;
-      if (era === '2021-2025' && p.year < 2021) return false;
-      if (era === '2016-2020' && (p.year < 2016 || p.year > 2020)) return false;
-      if (era === '2006-2015' && p.year > 2015) return false;
-      if (status === 'done' && !state.completedPapers[p.id]) return false;
-      if (status === 'pending' && state.completedPapers[p.id]) return false;
+    const q = modRulesSearch.trim().toLowerCase();
+    const filtered = rules.filter(r => {
+      const done = !!(state.completedRules || {})[r.id];
+      if (modRulesChapter !== 'all' && r.chapter !== modRulesChapter) return false;
+      if (modRulesStatus === 'done' && !done) return false;
+      if (modRulesStatus === 'pending' && done) return false;
       if (q) {
-        const hay = `${p.year} ${p.org} ${p.authority} ${p.category} ${p.questions.map(x => `${x.q} ${x.a}`).join(' ')}`.toLowerCase();
+        const hay = `${r.chapter} ${r.title} ${r.rule} ${(r.examples || []).join(' ')} ${r.trap || ''} ${r.shortcut || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
+    const masteredCount = rules.filter(r => (state.completedRules || {})[r.id]).length;
+
+    stage.innerHTML = `
+      <div class="card qa-toolbar">
+        <div class="qa-toolbar-top">
+          <div>
+            <span class="eyebrow">100% In-App Complete Rulebook — No External Links</span>
+            <h3>📖 ${escapeHtml(mod.name)} — Rule-by-Rule Guide &amp; Worked Examples</h3>
+          </div>
+          <span class="score-pill">${masteredCount} / ${rules.length} Rules Mastered</span>
+        </div>
+        <div class="qa-controls-row">
+          <div class="qa-right-controls">
+            <select id="modRulesChapterSelect" class="select-input" style="width:auto;">
+              <option value="all">All Chapters (${rules.length} Rule Sets)</option>
+              ${chapters.map(ch => `<option value="${escapeHtml(ch)}" ${modRulesChapter === ch ? 'selected' : ''}>${escapeHtml(ch)} (${rules.filter(x => x.chapter === ch).length})</option>`).join('')}
+            </select>
+            <select id="modRulesStatusSelect" class="select-input" style="width:auto;">
+              <option value="all" ${modRulesStatus === 'all' ? 'selected' : ''}>All Rules</option>
+              <option value="pending" ${modRulesStatus === 'pending' ? 'selected' : ''}>Pending Only</option>
+              <option value="done" ${modRulesStatus === 'done' ? 'selected' : ''}>✅ Mastered Only</option>
+            </select>
+          </div>
+          <input type="search" id="modRulesSearchInput" class="search-input" style="width:240px;" value="${escapeHtml(modRulesSearch)}" placeholder="Search rule, formula, example..." />
+        </div>
+      </div>
+
+      <div class="rules-list">
+        ${filtered.length === 0 ? '<div class="card empty-state"><p>No rules match this filter. Try selecting "All Chapters".</p></div>' : filtered.map((r, idx) => {
+          const isDone = !!(state.completedRules || {})[r.id];
+          const chMcqCount = mcqs.filter(m => m.topic === r.chapter).length;
+          return `
+            <article class="rule-card ${isDone ? 'rule-mastered' : ''}">
+              <div class="rule-card-head">
+                <div>
+                  <div class="badges">
+                    <span class="badge badge-dept">Rule #${idx + 1}</span>
+                    <span class="badge badge-written">${escapeHtml(r.chapter)}</span>
+                    ${r.examTag ? `<span class="badge badge-day">${escapeHtml(r.examTag)}</span>` : ''}
+                  </div>
+                  <h3>${escapeHtml(r.title)}</h3>
+                </div>
+                <label class="toggle-inline">
+                  <input type="checkbox" data-rule-done="${r.id}" ${isDone ? 'checked' : ''} />
+                  ${isDone ? '✅ Mastered' : 'Mark Mastered'}
+                </label>
+              </div>
+
+              <div class="rule-body-box">${escapeHtml(r.rule)}</div>
+
+              ${(r.examples && r.examples.length) ? `
+                <div class="rule-examples-wrap">
+                  <h4>💡 Worked Examples (${r.examples.length})</h4>
+                  <ul class="rule-examples-list">
+                    ${r.examples.map((ex, i) => `<li><strong>Ex ${i + 1}:</strong> ${escapeHtml(ex)}</li>`).join('')}
+                  </ul>
+                </div>
+              ` : ''}
+
+              <div class="rule-callouts">
+                ${r.trap ? `<div class="rule-trap-box"><strong>⚠️ Exam Trap:</strong> ${escapeHtml(r.trap)}</div>` : ''}
+                ${r.shortcut ? `<div class="rule-shortcut-box"><strong>⚡ Fast Shortcut:</strong> ${escapeHtml(r.shortcut)}</div>` : ''}
+              </div>
+
+              <div class="rule-footer-actions">
+                <span class="muted small">${chMcqCount > 0 ? `${chMcqCount} interactive MCQs available for "${r.chapter}"` : `Practice ${mod.id} MCQs to test this rule`}</span>
+                <button class="btn btn-sm btn-primary" data-jump-rule-mcq="${escapeHtml(chMcqCount > 0 ? r.chapter : 'all')}">❓ Practice ${escapeHtml(chMcqCount > 0 ? r.chapter : mod.id)} MCQs →</button>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  // ==================== 20-YEAR PAST PAPERS (2006–2025) — IN-APP QUESTION BANK ====================
+  const PP_SOURCES = [
+    { id: 'all', label: 'All Sources', re: null },
+    { id: 'petro', label: '⛽ Petrobangla / Titas / BAPEX / GTCL', re: /petrobangla|titas|bapex|gtcl|bgfcl|sgfl|gas/i },
+    { id: 'kuet', label: '🎓 KUET / RUET / CUET', re: /kuet|ruet|cuet/i },
+    { id: 'buet', label: '⚡ BUET Pattern / PGCB / BPDB / DESCO', re: /buet|pgcb|bpdb|desco/i },
+    { id: 'bcs', label: '🏛️ BCS / BPSC / Bank / BCC', re: /bcs|bpsc|bank|bcc/i }
+  ];
+  const PP_SUBJ_LABEL = { CSE: '💻 CSE', Bangla: '📖 বাংলা', English: '✍️ English', Math: '🧮 Math', GK: '🌍 GK' };
+  let ppView = 'mcq';
+  let ppSubj = 'all';
+  let ppSource = 'all';
+  let ppTopic = 'all';
+  let ppStatus = 'all';
+  let ppSearch = '';
+  let ppLimit = 20;
+  let ppStudyMode = false;
+  let ppEra = 'all';
+  let ppPaperStatus = 'all';
+  let ppOpenPaper = {};
+  let ppShownAns = {};
+
+  function isPastPaperMcq(q) {
+    return /^mcq-(ppcse|ppnd|bp|kuet)-/.test(q.id);
+  }
+  function getPastMcqs() {
+    return MCQ_BANK.filter(isPastPaperMcq);
+  }
+  function getPastWritten() {
+    return WRITTEN_QA_BANK.filter(w => /^wr-pp(cse|nd)-/.test(w.id));
+  }
+  function mcqSourceTag(q) {
+    const m = q.q.match(/^\[([^\]]+)\]/);
+    return m ? m[1] : (q.exam === 'KUET' ? 'KUET Pattern' : q.exam === 'Petrobangla' ? 'Petrobangla / BUET Pattern' : 'Petrobangla & KUET');
+  }
+  function mcqTextWithoutTag(q) {
+    return q.q.replace(/^\[[^\]]+\]\s*/, '');
+  }
+  function ppPill(attr, val, cur, label) {
+    return `<button class="pill ${cur === val ? 'active' : ''}" data-${attr}="${escapeHtml(val)}">${label}</button>`;
+  }
+
+  function renderPastPapers() {
+    const pastMcqs = getPastMcqs();
+    const pastWr = getPastWritten();
+    const papersDone = PAST_PAPERS_ARCHIVE.filter(p => state.completedPapers[p.id]).length;
+    const mcqCorrect = pastMcqs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
+    const mcqTried = pastMcqs.filter(q => state.mcqAnswers[q.id] !== undefined).length;
+    const paperQs = PAST_PAPERS_ARCHIVE.reduce((a, p) => a + p.questions.length, 0);
+
+    document.getElementById('papersProgressPill').textContent = `${papersDone} / ${PAST_PAPERS_ARCHIVE.length} Papers Completed`;
+    document.getElementById('ppStatsRow').innerHTML = [
+      ['❓', pastMcqs.length, 'Past MCQs'],
+      ['✅', `${mcqCorrect}/${mcqTried}`, 'Your Score'],
+      ['📜', `${papersDone}/${PAST_PAPERS_ARCHIVE.length}`, 'Papers Done'],
+      ['📝', paperQs, 'Paper Solved Qs'],
+      ['✍️', pastWr.length, 'Written Solutions']
+    ].map(([i, v, l]) => `<div class="pp-stat"><span>${i}</span><strong>${v}</strong><small>${l}</small></div>`).join('');
+
+    document.getElementById('ppViewMcqCount').textContent = `${pastMcqs.length} questions • click to answer`;
+    document.getElementById('ppViewPaperCount').textContent = `${PAST_PAPERS_ARCHIVE.length} papers • ${paperQs} solved Qs`;
+    document.getElementById('ppViewWrCount').textContent = `${pastWr.length} full model answers`;
+    document.querySelectorAll('#ppViewSwitch .pp-view-btn').forEach(b => b.classList.toggle('active', b.dataset.ppView === ppView));
+
+    if (ppView === 'papers') renderPpPapers();
+    else if (ppView === 'written') renderPpWritten(pastWr);
+    else renderPpMcqs(pastMcqs);
+  }
+
+  function renderPpMcqs(pastMcqs) {
+    const bySubj = pastMcqs.filter(q => ppSubj === 'all' || q.subject === ppSubj);
+    const topics = [...new Set(bySubj.map(q => q.topic))].sort();
+    if (ppTopic !== 'all' && !topics.includes(ppTopic)) ppTopic = 'all';
+    const src = PP_SOURCES.find(s => s.id === ppSource) || PP_SOURCES[0];
+    const query = ppSearch.trim().toLowerCase();
+
+    const filtered = bySubj.filter(q => {
+      if (ppTopic !== 'all' && q.topic !== ppTopic) return false;
+      if (src.re && !src.re.test(mcqSourceTag(q))) return false;
+      const picked = state.mcqAnswers[q.id];
+      if (ppStatus === 'unanswered' && picked !== undefined) return false;
+      if (ppStatus === 'wrong' && (picked === undefined || picked === q.ans)) return false;
+      if (ppStatus === 'correct' && picked !== q.ans) return false;
+      if (query && !`${q.q} ${q.topic} ${q.options.join(' ')} ${q.exp}`.toLowerCase().includes(query)) return false;
+      return true;
+    });
+
+    document.getElementById('ppFilterBar').innerHTML = `
+      <div class="pp-filter-row">
+        <span class="pp-filter-label">Subject</span>
+        <div class="phase-pills">
+          ${ppPill('pp-subj', 'all', ppSubj, `All (${pastMcqs.length})`)}
+          ${Object.keys(PP_SUBJ_LABEL).map(s => ppPill('pp-subj', s, ppSubj, `${PP_SUBJ_LABEL[s]} (${pastMcqs.filter(q => q.subject === s).length})`)).join('')}
+        </div>
+      </div>
+      <div class="pp-filter-row">
+        <span class="pp-filter-label">Exam</span>
+        <div class="phase-pills">
+          ${PP_SOURCES.map(s => ppPill('pp-source', s.id, ppSource, s.label)).join('')}
+        </div>
+      </div>
+      <div class="pp-filter-row pp-filter-controls">
+        <select id="ppTopicSelect" class="select-input">
+          <option value="all">All Chapters (${topics.length})</option>
+          ${topics.map(t => `<option value="${escapeHtml(t)}" ${ppTopic === t ? 'selected' : ''}>${escapeHtml(t)} (${bySubj.filter(q => q.topic === t).length})</option>`).join('')}
+        </select>
+        <select id="ppStatusSelect" class="select-input">
+          <option value="all" ${ppStatus === 'all' ? 'selected' : ''}>All Status</option>
+          <option value="unanswered" ${ppStatus === 'unanswered' ? 'selected' : ''}>Not Answered</option>
+          <option value="wrong" ${ppStatus === 'wrong' ? 'selected' : ''}>❌ Wrong Only</option>
+          <option value="correct" ${ppStatus === 'correct' ? 'selected' : ''}>✅ Correct Only</option>
+        </select>
+        <input type="search" id="ppSearchInput" class="search-input" value="${escapeHtml(ppSearch)}" placeholder="🔍 Search question..." />
+        <label class="toggle-inline"><input type="checkbox" id="ppStudyModeCheck" ${ppStudyMode ? 'checked' : ''} /> 📖 Show all answers</label>
+      </div>
+      <div class="pp-result-line">Showing <strong>${Math.min(ppLimit, filtered.length)}</strong> of <strong>${filtered.length}</strong> questions</div>
+    `;
+
+    const letters = ['A', 'B', 'C', 'D'];
+    const list = filtered.slice(0, ppLimit);
+    document.getElementById('pastPapersList').innerHTML = !filtered.length
+      ? '<div class="card empty-state"><p>এই filter-এ কোনো প্রশ্ন নেই — Subject/Exam "All" করে দেখো।</p></div>'
+      : `<div class="qa-list">
+          ${list.map((q, idx) => {
+            const picked = state.mcqAnswers[q.id];
+            const revealed = picked !== undefined || ppStudyMode;
+            return `
+              <article class="mcq-card pp-mcq-card">
+                <div class="mcq-head">
+                  <div class="badges">
+                    <span class="badge badge-written">📜 ${escapeHtml(mcqSourceTag(q))}</span>
+                    <span class="badge badge-mcq">${escapeHtml(PP_SUBJ_LABEL[q.subject] || q.subject)} • ${escapeHtml(q.topic)}</span>
+                  </div>
+                  <span class="pp-qno">Q${idx + 1}</span>
+                </div>
+                <div class="mcq-q">${escapeHtml(mcqTextWithoutTag(q))}</div>
+                <div class="mcq-options">
+                  ${q.options.map((opt, oi) => {
+                    let cls = 'mcq-opt';
+                    if (revealed) {
+                      if (oi === q.ans) cls += ' correct';
+                      else if (picked === oi) cls += ' wrong';
+                    }
+                    return `<button class="${cls}" data-pp-mcq-id="${q.id}" data-opt-idx="${oi}"><strong>${letters[oi]}.</strong> ${escapeHtml(opt)}</button>`;
+                  }).join('')}
+                </div>
+                ${revealed ? renderMCQFeedback(q, picked, ppStudyMode && picked === undefined, false) : ''}
+              </article>
+            `;
+          }).join('')}
+        </div>
+        ${filtered.length > ppLimit ? `<div class="pp-load-more"><button class="btn btn-primary" id="ppLoadMoreBtn">⬇ Load 20 More (${filtered.length - ppLimit} remaining)</button></div>` : ''}`;
+  }
+
+  function renderPpPapers() {
+    const query = ppSearch.trim().toLowerCase();
+    const cats = [
+      ['all', 'All Papers'], ['Petrobangla/Gas', '⛽ Petrobangla & Gas'], ['KUET/University', '🎓 KUET & Universities'],
+      ['Power/BUET', '⚡ Power / BUET'], ['Bank/BPSC', '🏛️ BPSC & Bank']
+    ];
+    const filtered = PAST_PAPERS_ARCHIVE.filter(p => {
+      if (papersCat !== 'all' && p.category !== papersCat) return false;
+      if (ppEra === '2021-2025' && p.year < 2021) return false;
+      if (ppEra === '2016-2020' && (p.year < 2016 || p.year > 2020)) return false;
+      if (ppEra === '2006-2015' && p.year > 2015) return false;
+      if (ppPaperStatus === 'done' && !state.completedPapers[p.id]) return false;
+      if (ppPaperStatus === 'pending' && state.completedPapers[p.id]) return false;
+      if (query && !`${p.year} ${p.org} ${p.authority} ${p.questions.map(x => `${x.q} ${x.a}`).join(' ')}`.toLowerCase().includes(query)) return false;
+      return true;
+    }).sort((a, b) => b.year - a.year);
+
+    document.getElementById('ppFilterBar').innerHTML = `
+      <div class="pp-filter-row">
+        <span class="pp-filter-label">Organization</span>
+        <div class="phase-pills">${cats.map(([v, l]) => ppPill('pp-cat', v, papersCat, `${l} (${v === 'all' ? PAST_PAPERS_ARCHIVE.length : PAST_PAPERS_ARCHIVE.filter(p => p.category === v).length})`)).join('')}</div>
+      </div>
+      <div class="pp-filter-row pp-filter-controls">
+        <select id="ppEraSelect" class="select-input">
+          <option value="all" ${ppEra === 'all' ? 'selected' : ''}>All Years (2006–2025)</option>
+          <option value="2021-2025" ${ppEra === '2021-2025' ? 'selected' : ''}>2021–2025</option>
+          <option value="2016-2020" ${ppEra === '2016-2020' ? 'selected' : ''}>2016–2020</option>
+          <option value="2006-2015" ${ppEra === '2006-2015' ? 'selected' : ''}>2006–2015</option>
+        </select>
+        <select id="ppPaperStatusSelect" class="select-input">
+          <option value="all" ${ppPaperStatus === 'all' ? 'selected' : ''}>All Papers</option>
+          <option value="pending" ${ppPaperStatus === 'pending' ? 'selected' : ''}>Pending</option>
+          <option value="done" ${ppPaperStatus === 'done' ? 'selected' : ''}>✅ Completed</option>
+        </select>
+        <input type="search" id="ppSearchInput" class="search-input" value="${escapeHtml(ppSearch)}" placeholder="🔍 Search year, SQL, Titas..." />
+      </div>
+      <div class="pp-result-line">প্রতিটা paper-এ click করে খোলো → প্রশ্ন পড়ে নিজে উত্তর ভাবো → "👁 Show Answer" চাপো।</div>
+    `;
+
     const el = document.getElementById('pastPapersList');
     if (!filtered.length) {
-      el.innerHTML = '<div class="card empty-state"><p>No past papers match this filter. Try switching to "All 20 Years".</p></div>';
+      el.innerHTML = '<div class="card empty-state"><p>এই filter-এ কোনো paper নেই।</p></div>';
       return;
     }
-
     el.innerHTML = filtered.map(p => {
       const isDone = !!state.completedPapers[p.id];
-      const isCollapsed = !!state.collapsedPapers[p.id] && !q;
+      const isOpen = !!ppOpenPaper[p.id] || !!query;
+      const allShown = p.questions.every((_, i) => ppShownAns[`${p.id}-${i}`]);
       return `
-        <article class="deep-chapter-card ${isDone ? 'read-done' : ''} ${isCollapsed ? 'collapsed' : ''}">
-          <div class="subject-header" data-toggle-paper="${p.id}">
-            <div class="subject-title-wrap">
-              <div>
-                <div class="badges" style="margin-bottom: 4px;">
-                  <span class="badge badge-written">${p.year}</span>
-                  <span class="badge badge-dept">${escapeHtml(p.category)}</span>
-                  <span class="badge badge-mcq">${p.questions.length} Solved Qs</span>
-                </div>
-                <h3>${escapeHtml(p.org)}</h3>
-                <p class="muted small">${escapeHtml(p.authority)}</p>
+        <article class="pp-paper-card ${isDone ? 'done' : ''} ${isOpen ? 'open' : ''}">
+          <div class="pp-paper-head" data-pp-open="${p.id}">
+            <div class="pp-year-badge">${p.year}</div>
+            <div class="pp-paper-title">
+              <h3>${escapeHtml(p.org)}</h3>
+              <p class="muted small">${escapeHtml(p.authority)} • ${p.questions.length} Questions</p>
+            </div>
+            <div class="pp-paper-right">
+              ${isDone ? '<span class="badge badge-nondept">✅ Completed</span>' : ''}
+              <span class="pp-chevron">${isOpen ? '▲' : '▼'}</span>
+            </div>
+          </div>
+          ${isOpen ? `
+            <div class="pp-paper-body">
+              <div class="pp-paper-actions">
+                <button class="btn btn-sm btn-ghost" data-pp-showall="${p.id}">${allShown ? '🙈 Hide All Answers' : '👁 Show All Answers'}</button>
+                <label class="toggle-inline"><input type="checkbox" data-paper-done="${p.id}" ${isDone ? 'checked' : ''} /> ${isDone ? '✅ Completed' : 'Mark as Completed'}</label>
               </div>
+              <ol class="pp-q-list">
+                ${p.questions.map((item, i) => {
+                  const key = `${p.id}-${i}`;
+                  const shown = !!ppShownAns[key];
+                  return `
+                    <li class="pp-q-item">
+                      <div class="pp-q-top"><span class="badge badge-day">${escapeHtml(item.type)}</span></div>
+                      <div class="pp-q-text">${escapeHtml(item.q)}</div>
+                      ${shown
+                        ? `<div class="pp-ans-box"><strong>✅ Answer:</strong> ${escapeHtml(item.a)}</div>`
+                        : ''}
+                      <button class="btn btn-sm ${shown ? 'btn-ghost' : 'btn-primary'}" data-pp-ans="${key}">${shown ? '🙈 Hide Answer' : '👁 Show Answer'}</button>
+                    </li>
+                  `;
+                }).join('')}
+              </ol>
             </div>
-            <div class="subject-right">
-              <label class="toggle-inline">
-                <input type="checkbox" data-paper-done="${p.id}" ${isDone ? 'checked' : ''} />
-                ${isDone ? '✅ Completed' : 'Mark Completed'}
-              </label>
-              <span class="chevron">▼</span>
-            </div>
-          </div>
-          <div class="deep-chapter-body">
-            <div class="paper-q-list">
-              ${p.questions.map((item, idx) => `
-                <div class="paper-q-item">
-                  <span class="badge badge-day">${escapeHtml(item.type)} • Q${idx + 1}</span>
-                  <div class="paper-q-text">${escapeHtml(item.q)}</div>
-                  <div class="paper-a-box"><strong>Solution:</strong> ${escapeHtml(item.a)}</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
+          ` : ''}
         </article>
       `;
     }).join('');
+  }
+
+  function renderPpWritten(pastWr) {
+    const all = ppSubj === 'all' ? pastWr : pastWr.filter(w => w.subject === ppSubj);
+    const query = ppSearch.trim().toLowerCase();
+    const list = query ? all.filter(w => `${w.q} ${w.ans} ${w.badge}`.toLowerCase().includes(query)) : all;
+
+    document.getElementById('ppFilterBar').innerHTML = `
+      <div class="pp-filter-row">
+        <span class="pp-filter-label">Subject</span>
+        <div class="phase-pills">
+          ${ppPill('pp-subj', 'all', ppSubj, `All (${pastWr.length})`)}
+          ${Object.keys(PP_SUBJ_LABEL).map(s => ppPill('pp-subj', s, ppSubj, `${PP_SUBJ_LABEL[s]} (${pastWr.filter(w => w.subject === s).length})`)).join('')}
+        </div>
+      </div>
+      <div class="pp-filter-row pp-filter-controls">
+        <input type="search" id="ppSearchInput" class="search-input" value="${escapeHtml(ppSearch)}" placeholder="🔍 Search written question..." />
+      </div>
+      <div class="pp-result-line">প্রথমে নিজে খাতায় লিখো, তারপর "👁 Show Solution" চেপে মিলিয়ে নাও।</div>
+    `;
+
+    document.getElementById('pastPapersList').innerHTML = !list.length
+      ? '<div class="card empty-state"><p>এই filter-এ কোনো written প্রশ্ন নেই।</p></div>'
+      : `<div class="qa-list">${list.map((w, idx) => {
+          const key = `wr-${w.id}`;
+          const shown = !!ppShownAns[key];
+          const mastered = !!state.masteredWritten[w.id];
+          return `
+            <article class="written-card ${mastered ? 'mastered' : ''}">
+              <div class="mcq-head">
+                <div class="badges">
+                  <span class="badge badge-written">${escapeHtml(PP_SUBJ_LABEL[w.subject] || w.subject)}</span>
+                  <span class="badge badge-day">${escapeHtml(w.badge || '')}</span>
+                </div>
+                <label class="toggle-inline"><input type="checkbox" data-written-master="${w.id}" ${mastered ? 'checked' : ''} /> Mastered</label>
+              </div>
+              <div class="written-q">Q${idx + 1}. ${escapeHtml(w.q)}</div>
+              ${shown ? `<div class="written-ans-box"><pre>${escapeHtml(w.ans)}</pre></div>` : ''}
+              <button class="btn btn-sm ${shown ? 'btn-ghost' : 'btn-primary'}" data-pp-ans="${key}">${shown ? '🙈 Hide Solution' : '👁 Show Solution'}</button>
+            </article>
+          `;
+        }).join('')}</div>`;
   }
 
   // ==================== DEDICATED COMPLETED ARCHIVE ====================
@@ -1105,6 +1385,13 @@
     });
 
     const groups = [];
+
+    const allRules = typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : [];
+    const doneRules = allRules.filter(r => (state.completedRules || {})[r.id]);
+    groups.push({
+      key: 'rules', title: `📖 Mastered Rule-by-Rule Guides (${doneRules.length}/${allRules.length})`,
+      items: doneRules.map(r => ({ label: r.title, sub: `${r.subject} • ${r.chapter}`, unmarkType: 'rule', unmarkId: r.id }))
+    });
 
     const donePapers = PAST_PAPERS_ARCHIVE.filter(p => state.completedPapers[p.id]);
     groups.push({
@@ -1822,29 +2109,8 @@
     }).join('');
   }
 
-  // ==================== FREE ONLINE LINKS & RESOURCES ====================
+  // ==================== STRATEGY & RESOURCES ====================
   function renderResources() {
-    document.getElementById('allOnlineLinksGrid').innerHTML = SUBJECT_MODULES.map(m => {
-      const links = FREE_ONLINE_LINKS[m.id] || [];
-      return `
-        <div>
-          <h4>${m.icon} ${escapeHtml(m.name)} (${links.length} Free Links)</h4>
-          <div class="links-grid">
-            ${links.map(l => `
-              <a class="online-link-card" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
-                <div class="online-link-top">
-                  <span class="badge badge-dept">${escapeHtml(l.tag)}</span>
-                  <span class="muted small">Open ↗</span>
-                </div>
-                <div class="online-link-title">${escapeHtml(l.title)}</div>
-                <p class="muted small">${escapeHtml(l.desc)}</p>
-              </a>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }).join('');
-
     document.getElementById('booksList').innerHTML = RESOURCES.books.map(b => `
       <div class="resource-item">
         <span class="eyebrow">${escapeHtml(b.category)}</span>
@@ -1981,28 +2247,96 @@
       }
     });
 
-    // 20-Year Past Papers controls
-    document.getElementById('papersSearchInput').addEventListener('input', renderPastPapers);
-    document.getElementById('papersEraFilter').addEventListener('change', renderPastPapers);
-    document.getElementById('papersStatusFilter').addEventListener('change', renderPastPapers);
-    document.getElementById('papersCatPills').addEventListener('click', e => {
-      const pill = e.target.closest('[data-pp-cat]');
-      if (!pill) return;
-      papersCat = pill.dataset.ppCat;
+    // 20-Year Past Papers controls (In-App Question Bank)
+    document.getElementById('ppViewSwitch').addEventListener('click', e => {
+      const btn = e.target.closest('[data-pp-view]');
+      if (!btn) return;
+      ppView = btn.dataset.ppView;
+      ppSearch = '';
+      ppLimit = 20;
       renderPastPapers();
     });
+    const ppFilterBar = document.getElementById('ppFilterBar');
+    ppFilterBar.addEventListener('click', e => {
+      const s = e.target.closest('[data-pp-subj]');
+      const src = e.target.closest('[data-pp-source]');
+      const cat = e.target.closest('[data-pp-cat]');
+      if (s) { ppSubj = s.dataset.ppSubj; ppTopic = 'all'; }
+      else if (src) ppSource = src.dataset.ppSource;
+      else if (cat) papersCat = cat.dataset.ppCat;
+      else return;
+      ppLimit = 20;
+      renderPastPapers();
+    });
+    ppFilterBar.addEventListener('change', e => {
+      const id = e.target.id;
+      if (id === 'ppTopicSelect') ppTopic = e.target.value;
+      else if (id === 'ppStatusSelect') ppStatus = e.target.value;
+      else if (id === 'ppStudyModeCheck') ppStudyMode = e.target.checked;
+      else if (id === 'ppEraSelect') ppEra = e.target.value;
+      else if (id === 'ppPaperStatusSelect') ppPaperStatus = e.target.value;
+      else return;
+      ppLimit = 20;
+      renderPastPapers();
+    });
+    ppFilterBar.addEventListener('input', e => {
+      if (e.target.id !== 'ppSearchInput') return;
+      ppSearch = e.target.value;
+      ppLimit = 20;
+      const pos = e.target.selectionStart;
+      renderPastPapers();
+      const inp = document.getElementById('ppSearchInput');
+      if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+    });
     document.getElementById('pastPapersList').addEventListener('click', e => {
-      const head = e.target.closest('[data-toggle-paper]');
-      if (!head || e.target.closest('input') || e.target.closest('label')) return;
-      const id = head.dataset.togglePaper;
-      state.collapsedPapers[id] = !state.collapsedPapers[id];
-      saveState();
-      head.parentElement.classList.toggle('collapsed', state.collapsedPapers[id]);
+      const opt = e.target.closest('[data-pp-mcq-id]');
+      if (opt) {
+        const qId = opt.dataset.ppMcqId;
+        const optIdx = Number(opt.dataset.optIdx);
+        const q = MCQ_BANK.find(item => item.id === qId);
+        state.mcqAnswers[qId] = optIdx;
+        if (q && optIdx !== q.ans) recordWrongAnswer(qId, optIdx);
+        saveState();
+        renderPastPapers();
+        renderDashboard();
+        renderWrongVault();
+        renderCompletedArchive();
+        return;
+      }
+      if (e.target.id === 'ppLoadMoreBtn') {
+        ppLimit += 20;
+        renderPastPapers();
+        return;
+      }
+      const ansBtn = e.target.closest('[data-pp-ans]');
+      if (ansBtn) {
+        const k = ansBtn.dataset.ppAns;
+        ppShownAns[k] = !ppShownAns[k];
+        renderPastPapers();
+        return;
+      }
+      const showAll = e.target.closest('[data-pp-showall]');
+      if (showAll) {
+        const p = PAST_PAPERS_ARCHIVE.find(x => x.id === showAll.dataset.ppShowall);
+        if (!p) return;
+        const allShown = p.questions.every((_, i) => ppShownAns[`${p.id}-${i}`]);
+        p.questions.forEach((_, i) => { ppShownAns[`${p.id}-${i}`] = !allShown; });
+        renderPastPapers();
+        return;
+      }
+      const head = e.target.closest('[data-pp-open]');
+      if (head) {
+        const id = head.dataset.ppOpen;
+        ppOpenPaper[id] = !ppOpenPaper[id];
+        renderPastPapers();
+      }
     });
     document.getElementById('pastPapersList').addEventListener('change', e => {
       const cb = e.target.closest('[data-paper-done]');
-      if (!cb) return;
-      state.completedPapers[cb.dataset.paperDone] = cb.checked;
+      const wr = e.target.closest('[data-written-master]');
+      if (cb) state.completedPapers[cb.dataset.paperDone] = cb.checked;
+      else if (wr) state.masteredWritten[wr.dataset.writtenMaster] = wr.checked;
+      else return;
       saveState();
       renderDashboard();
       renderPastPapers();
@@ -2027,6 +2361,7 @@
       else if (type === 'shortcut') delete state.completedShortcuts[id];
       else if (type === 'topic') delete state.completedTopics[id];
       else if (type === 'day') delete state.completedDays[Number(id)];
+      else if (type === 'rule') delete (state.completedRules || {})[id];
       else if (type === 'written') delete state.masteredWritten[id];
       else if (type === 'viva') delete state.completedViva[id];
       else if (type === 'mcq') delete state.mcqAnswers[id];
@@ -2112,14 +2447,30 @@
     // Home Subject Cards -> Open Dedicated Subject Module
     document.getElementById('homeSubjectCards').addEventListener('click', e => {
       const card = e.target.closest('[data-open-module]');
-      if (card) openSubjectModule(card.dataset.openModule, 'flashcards');
+      if (card) openSubjectModule(card.dataset.openModule, 'rules');
     });
+
+    // Past Papers In-App Practice Hub Controls
+    const startPpMockBtn = document.getElementById('startPastPaperMockBtn');
+    if (startPpMockBtn) {
+      startPpMockBtn.addEventListener('click', () => {
+        const pool = shuffleArr(MCQ_BANK.filter(q =>
+          q.id.startsWith('mcq-ppcse-') || q.id.startsWith('mcq-ppnd-') ||
+          q.id.startsWith('mcq-bp-') || q.id.startsWith('mcq-kuet-')
+        ));
+        const picked = (pool.length >= 40 ? pool : shuffleArr(MCQ_BANK)).slice(0, 40);
+        switchTab('exam');
+        startTimedExam({ title: `📜 20-Yr Past Papers Timed Mock (${picked.length} Qs)`, questions: picked, minutes: 30, negMark: 0.25 });
+      });
+    }
 
     // Subject Module Switcher & Banner Exam Launch & Subtabs
     document.getElementById('subjectSwitcherBar').addEventListener('click', e => {
       const btn = e.target.closest('[data-switch-mod]');
       if (!btn) return;
       activeModuleSubj = btn.dataset.switchMod;
+      modRulesChapter = 'all';
+      modRulesSearch = '';
       modMcqTopic = 'all';
       modMcqSearch = '';
       modNotesSearch = '';
@@ -2146,6 +2497,16 @@
     // Delegated events inside Subject Module Stage
     const stage = document.getElementById('moduleStage');
     stage.addEventListener('click', e => {
+      // Jump from Rule card -> Practice Chapter MCQs
+      const jumpRuleBtn = e.target.closest('[data-jump-rule-mcq]');
+      if (jumpRuleBtn) {
+        modMcqTopic = jumpRuleBtn.dataset.jumpRuleMcq;
+        activeModuleSubtab = 'mcq';
+        renderSubjectModuleWorkspace();
+        window.scrollTo({ top: 180, behavior: 'smooth' });
+        return;
+      }
+
       // Flashcards
       const fcFilterBtn = e.target.closest('[data-fc-filter]');
       if (fcFilterBtn) {
@@ -2242,7 +2603,20 @@
     });
 
     stage.addEventListener('change', e => {
-      if (e.target.matches('[data-sc-done]')) {
+      if (e.target.matches('[data-rule-done]')) {
+        state.completedRules = state.completedRules || {};
+        state.completedRules[e.target.dataset.ruleDone] = e.target.checked;
+        saveState();
+        renderDashboard();
+        renderSubjectModuleWorkspace();
+        renderCompletedArchive();
+      } else if (e.target.id === 'modRulesChapterSelect') {
+        modRulesChapter = e.target.value;
+        renderSubjectModuleWorkspace();
+      } else if (e.target.id === 'modRulesStatusSelect') {
+        modRulesStatus = e.target.value;
+        renderSubjectModuleWorkspace();
+      } else if (e.target.matches('[data-sc-done]')) {
         state.completedShortcuts[e.target.dataset.scDone] = e.target.checked;
         saveState();
         renderDashboard();
@@ -2276,7 +2650,13 @@
     });
 
     stage.addEventListener('input', e => {
-      if (e.target.id === 'modMcqSearchInput') {
+      if (e.target.id === 'modRulesSearchInput') {
+        modRulesSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderSubjectModuleWorkspace();
+        const inp = document.getElementById('modRulesSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      } else if (e.target.id === 'modMcqSearchInput') {
         modMcqSearch = e.target.value;
         const pos = e.target.selectionStart;
         renderSubjectModuleWorkspace();
