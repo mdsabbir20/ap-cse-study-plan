@@ -70,6 +70,7 @@
   let modMcqExam = 'all'; // 'all' | 'Petrobangla' | 'KUET'
   let modMcqStatus = 'all';
   let modMcqSearch = '';
+  let modMcqLimit = 30;
   let modStudyMode = false;
   let modNotesSearch = '';
   let openWritten = {};
@@ -449,6 +450,7 @@
     modMcqTopic = 'all';
     modMcqStatus = 'all';
     modMcqSearch = '';
+    modMcqLimit = 30;
     modNotesSearch = '';
     fcOrder = null;
     renderSubjectModuleWorkspace();
@@ -929,7 +931,7 @@
       </div>
 
       <div class="qa-list">
-        ${filtered.length ? filtered.map((q, idx) => {
+        ${filtered.length ? filtered.slice(0, modMcqLimit).map((q, idx) => {
           const picked = state.mcqAnswers[q.id];
           const revealed = picked !== undefined || modStudyMode;
           return `
@@ -961,6 +963,7 @@
           `;
         }).join('') : '<div class="card empty-state"><p>No MCQs match this chapter/filter! 🎉</p></div>'}
       </div>
+      ${filtered.length > modMcqLimit ? `<div class="pp-load-more"><button class="btn btn-primary" id="modMcqLoadMoreBtn">⬇ Load 30 More MCQs (${filtered.length - modMcqLimit} remaining)</button></div>` : ''}
     `;
   }
 
@@ -2473,6 +2476,7 @@
       modRulesSearch = '';
       modMcqTopic = 'all';
       modMcqSearch = '';
+      modMcqLimit = 30;
       modNotesSearch = '';
       fcOrder = null;
       renderSubjectModuleWorkspace();
@@ -2501,9 +2505,15 @@
       const jumpRuleBtn = e.target.closest('[data-jump-rule-mcq]');
       if (jumpRuleBtn) {
         modMcqTopic = jumpRuleBtn.dataset.jumpRuleMcq;
+        modMcqLimit = 30;
         activeModuleSubtab = 'mcq';
         renderSubjectModuleWorkspace();
         window.scrollTo({ top: 180, behavior: 'smooth' });
+        return;
+      }
+      if (e.target.id === 'modMcqLoadMoreBtn') {
+        modMcqLimit += 30;
+        renderSubjectModuleWorkspace();
         return;
       }
 
@@ -2630,12 +2640,15 @@
         renderCompletedArchive();
       } else if (e.target.id === 'modMcqTopicSelect') {
         modMcqTopic = e.target.value;
+        modMcqLimit = 30;
         renderSubjectModuleWorkspace();
       } else if (e.target.id === 'modMcqExamSelect') {
         modMcqExam = e.target.value;
+        modMcqLimit = 30;
         renderSubjectModuleWorkspace();
       } else if (e.target.id === 'modMcqStatusSelect') {
         modMcqStatus = e.target.value;
+        modMcqLimit = 30;
         renderSubjectModuleWorkspace();
       } else if (e.target.id === 'modStudyModeCheck') {
         modStudyMode = e.target.checked;
