@@ -135,7 +135,7 @@ const TOPIC_BN_MAP = {
 const I18N_UI = {
   en: {
     brandTitle: 'Assistant Programmer (CSE) Prep Hub',
-    brandSub: 'Petrobangla (BUET Pattern) & KUET • 5,165+ MCQs • Rule-by-Rule Mastery • 20-Yr Papers',
+    brandSub: 'Petrobangla (BUET Pattern) & KUET • 15,225+ MCQs • Rule-by-Rule Mastery • 20-Yr Papers',
     tabHome: '🏠 Home',
     tabSubjects: '🎯 Subjects',
     tabPapers: '📜 20-Yr Papers',
@@ -149,7 +149,7 @@ const I18N_UI = {
     signInBtn: '🔐 Sign In',
     signOutBtn: '🚪 Sign Out',
     guestBannerText: '👤 <strong>Guest Mode Active</strong> — Explore freely! Sign in with your personal account to save your progress privately.',
-    homeEyebrow: 'Complete All-in-One Job Preparation • 1,000+ MCQs Every Subject',
+    homeEyebrow: 'Complete All-in-One Job Preparation • 3,000+ MCQs Every Subject',
     homeHeading: '🎯 Choose a Subject Module to Start Learning',
     homeMockCta: '⏱️ Take Timed Mock →',
     homeQuickSearchPh: '🔍 Quick find any topic, rule, SQL, subnetting, কারক, Petrobangla...',
@@ -157,7 +157,7 @@ const I18N_UI = {
     heroNextDay: 'Go to Next Study Day →',
     statFlashcards: '⚡ Flashcards Memorized',
     statChapters: '📘 Deep Chapters Read',
-    statMcq: '❓ MCQ Score (5,165 Qs)',
+    statMcq: '❓ MCQ Score (15,225 Qs)',
     statRevision: '★ Starred for Revision',
     reviewStarred: 'Review starred →',
     countdownTitle: '⏳ Exam Countdowns',
@@ -193,7 +193,7 @@ const I18N_UI = {
   },
   bn: {
     brandTitle: 'অ্যাসিস্ট্যান্ট প্রোগ্রামার (CSE) প্রস্তুতি হাব',
-    brandSub: 'পেট্রোবাংলা (বুয়েট প্যাটার্ন) ও কুয়েট • ৫,১৬৫+ MCQ • নিয়মভিত্তিক গাইড • ২০ বছরের প্রশ্ন',
+    brandSub: 'পেট্রোবাংলা (বুয়েট প্যাটার্ন) ও কুয়েট • ১৫,২২৫+ MCQ • নিয়মভিত্তিক গাইড • ২০ বছরের প্রশ্ন',
     tabHome: '🏠 হোম',
     tabSubjects: '🎯 বিষয়সমূহ',
     tabPapers: '📜 ২০ বছরের প্রশ্ন',
@@ -207,7 +207,7 @@ const I18N_UI = {
     signInBtn: '🔐 সাইন ইন',
     signOutBtn: '🚪 লগ আউট',
     guestBannerText: '👤 <strong>গেস্ট মোড চালু আছে</strong> — আপনার অগ্রগতি আলাদাভাবে সেভ রাখতে ব্যক্তিগত অ্যাকাউন্টে সাইন ইন করুন।',
-    homeEyebrow: 'সম্পূর্ণ চাকরির প্রস্তুতি • প্রতিটি বিষয়ে ১,০০০+ প্রশ্ন',
+    homeEyebrow: 'সম্পূর্ণ চাকরির প্রস্তুতি • প্রতিটি বিষয়ে ৩,০০০+ প্রশ্ন',
     homeHeading: '🎯 পড়া শুরু করতে একটি বিষয় বেছে নিন',
     homeMockCta: '⏱️ লাইভ মক টেস্ট দিন →',
     homeQuickSearchPh: '🔍 যেকোনো অধ্যায়, নিয়ম, SQL, কারক, সন্ধি, পেট্রোবাংলা খুঁজুন...',
@@ -215,7 +215,7 @@ const I18N_UI = {
     heroNextDay: 'পরবর্তী দিনের পড়া →',
     statFlashcards: '⚡ ফ্ল্যাশকার্ড মুখস্থ',
     statChapters: '📘 বিস্তারিত অধ্যায় পড়া',
-    statMcq: '❓ MCQ স্কোর (৫,১৬৫ প্রশ্ন)',
+    statMcq: '❓ MCQ স্কোর (১৫,২২৫ প্রশ্ন)',
     statRevision: '★ রিভিশনের জন্য স্টার্ড',
     reviewStarred: 'স্টার্ড টপিক দেখুন →',
     countdownTitle: '⏳ পরীক্ষার কাউন্টডাউন',
@@ -250,3 +250,4 @@ const I18N_UI = {
     }
   }
 };
+
