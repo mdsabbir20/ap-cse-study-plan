@@ -63,6 +63,7 @@
   let fcFilter = 'all';
   let fcOrder = null;
   let modMcqTopic = 'all';
+  let modMcqExam = 'all'; // 'all' | 'Petrobangla' | 'KUET'
   let modMcqStatus = 'all';
   let modMcqSearch = '';
   let modStudyMode = false;
@@ -339,6 +340,9 @@
     renderSyllabus();
     renderExamHistory();
     renderVivaPractical();
+    showToast(customToastMsg || (userMode === AUTH_ACCOUNT.username
+      ? `✅ Welcome back, ${AUTH_ACCOUNT.displayName}! Auto-logout active (20 min idle).`
+      : '👤 Signed out to Guest Mode.'));
     showToast(customToastMsg || (userMode === AUTH_ACCOUNT.username
       ? `✅ Welcome back, ${AUTH_ACCOUNT.displayName}! Auto-logout active (20 min idle).`
       : '👤 Signed out to Guest Mode.'));
@@ -864,6 +868,7 @@
     const query = modMcqSearch.trim().toLowerCase();
     const filtered = mcqs.filter(q => {
       if (modMcqTopic !== 'all' && q.topic !== modMcqTopic) return false;
+      if (modMcqExam !== 'all' && q.exam !== modMcqExam && q.exam !== 'Both') return false;
       if (query) {
         const hay = `${q.q} ${q.topic} ${q.exp} ${q.options.join(' ')}`.toLowerCase();
         if (!hay.includes(query)) return false;
@@ -885,7 +890,15 @@
           <input type="search" id="modMcqSearchInput" class="search-input" style="width: 190px;" value="${escapeHtml(modMcqSearch)}" placeholder="Search MCQs..." />
           <select id="modMcqTopicSelect" class="select-input" style="width: auto; max-width: 210px;">
             <option value="all">All Chapters (${topics.length})</option>
-            ${topics.map(t => `<option value="${escapeHtml(t)}" ${modMcqTopic === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+            ${topics.map(t => {
+              const cnt = mcqs.filter(q => q.topic === t).length;
+              return `<option value="${escapeHtml(t)}" ${modMcqTopic === t ? 'selected' : ''}>${escapeHtml(t)} (${cnt})</option>`;
+            }).join('')}
+          </select>
+          <select id="modMcqExamSelect" class="select-input" style="width: auto;">
+            <option value="all" ${modMcqExam === 'all' ? 'selected' : ''}>All Exam Patterns</option>
+            <option value="Petrobangla" ${modMcqExam === 'Petrobangla' ? 'selected' : ''}>⛽ Petrobangla (BUET)</option>
+            <option value="KUET" ${modMcqExam === 'KUET' ? 'selected' : ''}>🎓 KUET Pattern</option>
           </select>
           <select id="modMcqStatusSelect" class="select-input" style="width: auto;">
             <option value="all" ${modMcqStatus === 'all' ? 'selected' : ''}>All Status</option>
@@ -2243,6 +2256,9 @@
         renderCompletedArchive();
       } else if (e.target.id === 'modMcqTopicSelect') {
         modMcqTopic = e.target.value;
+        renderSubjectModuleWorkspace();
+      } else if (e.target.id === 'modMcqExamSelect') {
+        modMcqExam = e.target.value;
         renderSubjectModuleWorkspace();
       } else if (e.target.id === 'modMcqStatusSelect') {
         modMcqStatus = e.target.value;
