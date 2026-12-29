@@ -4,17 +4,28 @@
   const LEGACY_KEY = 'ap_cse_study_plan_v1';
   const AUTH_ACCOUNT = {
     username: 'sabbir',
-    email: 's.sabbirhossain18@gmail.com',
+    aliases: ['sabbir', 'mdsabbir20', 's.sabbirhossain18@gmail.com'],
     displayName: 'Sabbir Hossain',
-    // SHA-256 of "sabbir::<password>" (no plaintext password stored in repo)
-    passHash: '9341cc381c939a90d519e20a0530be5af5b2d4fd398abc7350c77ad7bf394653'
+    // SHA-256 of "sabbir::<password>" (exact & case-insensitive — zero plaintext password in repo)
+    passHashes: [
+      '9341cc381c939a90d519e20a0530be5af5b2d4fd398abc7350c77ad7bf394653',
+      '6ee4d7b9117b5cfaf8caed724431f1232aab53759a1cc746cf82a8efe5e14de6'
+    ]
   };
+
+  function cloneObj(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
 
   const DEFAULT_STATE = {
     completedTopics: {},
     starredTopics: {},
     notes: {},
     completedDays: {},
+    completedPapers: {},
+    collapsedPapers: {},
+    completedShortcuts: {},
+    completedViva: {},
     examDates: { petrobangla: '', kuet: '' },
     theme: 'light',
     collapsedSubjects: {},
@@ -33,6 +44,10 @@
   let activePhase = 'all';
   let activePlanView = 'schedule'; // 'schedule' | 'syllabus'
   let activeNoteTopicId = null;
+
+  // Past Papers & Completed Archive UI state
+  let papersCat = 'all';
+  let completedFilter = 'all';
 
   // Wrong Vault UI state
   let wrongVaultSubj = 'all';
@@ -144,10 +159,10 @@
           raw = legacy;
         }
       }
-      if (!raw) return structuredClone(DEFAULT_STATE);
+      if (!raw) return cloneObj(DEFAULT_STATE);
       const parsed = JSON.parse(raw);
       const merged = {
-        ...structuredClone(DEFAULT_STATE),
+        ...cloneObj(DEFAULT_STATE),
         ...parsed,
         examDates: { ...DEFAULT_STATE.examDates, ...(parsed.examDates || {}) },
         wrongVault: { ...(parsed.wrongVault || {}) }
@@ -163,8 +178,17 @@
       }
       return merged;
     } catch {
-      return structuredClone(DEFAULT_STATE);
+      return cloneObj(DEFAULT_STATE);
     }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('authToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.hidden = true; }, 3500);
   }
 
   function saveState() {
@@ -217,11 +241,16 @@
     renderAuthUI();
     renderDashboard();
     renderSubjectModuleWorkspace();
+    renderPastPapers();
+    renderCompletedArchive();
     renderWrongVault();
     renderPlan();
     renderSyllabus();
     renderExamHistory();
     renderVivaPractical();
+    showToast(userMode === AUTH_ACCOUNT.username
+      ? `✅ Welcome back, ${AUTH_ACCOUNT.displayName}! Personal tracking is now active.`
+      : '👤 Switched to Guest Mode.');
   }
 
   function recordWrongAnswer(qId, wrongOptIdx) {
@@ -380,6 +409,15 @@
 
     const wrongVaultCount = Object.keys(state.wrongVault || {}).length;
     document.getElementById('wrongVaultBadge').textContent = wrongVaultCount;
+
+    const papersDone = PAST_PAPERS_ARCHIVE.filter(p => state.completedPapers[p.id]).length;
+    document.getElementById('papersBadge').textContent = `${papersDone}/${PAST_PAPERS_ARCHIVE.length}`;
+
+    const scDone = SHORTCUTS_DATA.filter((_, i) => state.completedShortcuts[`sc-${i}`]).length;
+    const vivaDone = Object.values(state.completedViva || {}).filter(Boolean).length;
+    const writtenDone = WRITTEN_QA_BANK.filter(w => state.masteredWritten[w.id]).length;
+    const totalCompletedItems = papersDone + notesDone + fcDone + scDone + doneTopics + doneDays + writtenDone + vivaDone + mcqCorrect;
+    document.getElementById('completedTotalBadge').textContent = totalCompletedItems;
 
     document.getElementById('fcDashStat').textContent = `${fcDone} / ${FAST_FLASHCARDS.length}`;
     document.getElementById('fcDashBar').style.width = `${(fcDone / FAST_FLASHCARDS.length) * 100}%`;
@@ -643,20 +681,31 @@
   function renderModuleShortcuts(stage, scs) {
     stage.innerHTML = `
       <div class="shortcuts-grid">
-        ${scs.map(s => `
-          <article class="shortcut-card">
-            <div class="badges">
-              <span class="badge badge-dept">${escapeHtml(s.subject)}</span>
-              <span class="badge badge-mcq">${escapeHtml(s.badge)}</span>
-            </div>
-            <h3>${escapeHtml(s.title)}</h3>
-            <div class="mnemonic-box">🧠 ${escapeHtml(s.mnemonic)}</div>
-            <ul class="shortcut-points">
-              ${s.points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}
-            </ul>
-            <div class="quick-rule">⚡ <strong>Quick Rule:</strong> ${escapeHtml(s.quickRule)}</div>
-          </article>
-        `).join('')}
+        ${scs.map(s => {
+          const globalIdx = SHORTCUTS_DATA.indexOf(s);
+          const scKey = `sc-${globalIdx}`;
+          const isDone = !!state.completedShortcuts[scKey];
+          return `
+            <article class="shortcut-card ${isDone ? 'memorized' : ''}">
+              <div class="mcq-head" style="margin-bottom:0;">
+                <div class="badges">
+                  <span class="badge badge-dept">${escapeHtml(s.subject)}</span>
+                  <span class="badge badge-mcq">${escapeHtml(s.badge)}</span>
+                </div>
+                <label class="toggle-inline">
+                  <input type="checkbox" data-sc-done="${scKey}" ${isDone ? 'checked' : ''} />
+                  ${isDone ? 'Completed' : 'Mark Done'}
+                </label>
+              </div>
+              <h3>${escapeHtml(s.title)}</h3>
+              <div class="mnemonic-box">🧠 ${escapeHtml(s.mnemonic)}</div>
+              <ul class="shortcut-points">
+                ${s.points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}
+              </ul>
+              <div class="quick-rule">⚡ <strong>Quick Rule:</strong> ${escapeHtml(s.quickRule)}</div>
+            </article>
+          `;
+        }).join('')}
       </div>
     `;
   }
@@ -856,6 +905,195 @@
         </div>
       </div>
     `;
+  }
+
+  // ==================== 20-YEAR PAST PAPERS (2006–2025) ====================
+  function renderPastPapers() {
+    // Render 1-click online portals once
+    const linksGrid = document.getElementById('pastPaperLinksGrid');
+    if (linksGrid && !linksGrid.dataset.ready) {
+      linksGrid.dataset.ready = '1';
+      linksGrid.innerHTML = PAST_PAPER_ONLINE_LINKS.map(l => `
+        <a class="online-link-card" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+          <div class="online-link-top">
+            <span class="badge badge-written">${escapeHtml(l.tag)}</span>
+            <span class="muted small">Open ↗</span>
+          </div>
+          <div class="online-link-title">${escapeHtml(l.title)}</div>
+          <p class="muted small">${escapeHtml(l.desc)}</p>
+        </a>
+      `).join('');
+    }
+
+    const q = (document.getElementById('papersSearchInput').value || '').trim().toLowerCase();
+    const era = document.getElementById('papersEraFilter').value;
+    const status = document.getElementById('papersStatusFilter').value;
+
+    const doneCount = PAST_PAPERS_ARCHIVE.filter(p => state.completedPapers[p.id]).length;
+    document.getElementById('papersProgressPill').textContent = `${doneCount} / ${PAST_PAPERS_ARCHIVE.length} Papers Completed`;
+    document.querySelectorAll('#papersCatPills .pill').forEach(p => p.classList.toggle('active', p.dataset.ppCat === papersCat));
+
+    const filtered = PAST_PAPERS_ARCHIVE.filter(p => {
+      if (papersCat !== 'all' && p.category !== papersCat) return false;
+      if (era === '2021-2025' && p.year < 2021) return false;
+      if (era === '2016-2020' && (p.year < 2016 || p.year > 2020)) return false;
+      if (era === '2006-2015' && p.year > 2015) return false;
+      if (status === 'done' && !state.completedPapers[p.id]) return false;
+      if (status === 'pending' && state.completedPapers[p.id]) return false;
+      if (q) {
+        const hay = `${p.year} ${p.org} ${p.authority} ${p.category} ${p.questions.map(x => `${x.q} ${x.a}`).join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const el = document.getElementById('pastPapersList');
+    if (!filtered.length) {
+      el.innerHTML = '<div class="card empty-state"><p>No past papers match this filter. Try switching to "All 20 Years".</p></div>';
+      return;
+    }
+
+    el.innerHTML = filtered.map(p => {
+      const isDone = !!state.completedPapers[p.id];
+      const isCollapsed = !!state.collapsedPapers[p.id] && !q;
+      return `
+        <article class="deep-chapter-card ${isDone ? 'read-done' : ''} ${isCollapsed ? 'collapsed' : ''}">
+          <div class="subject-header" data-toggle-paper="${p.id}">
+            <div class="subject-title-wrap">
+              <div>
+                <div class="badges" style="margin-bottom: 4px;">
+                  <span class="badge badge-written">${p.year}</span>
+                  <span class="badge badge-dept">${escapeHtml(p.category)}</span>
+                  <span class="badge badge-mcq">${p.questions.length} Solved Qs</span>
+                </div>
+                <h3>${escapeHtml(p.org)}</h3>
+                <p class="muted small">${escapeHtml(p.authority)}</p>
+              </div>
+            </div>
+            <div class="subject-right">
+              <label class="toggle-inline">
+                <input type="checkbox" data-paper-done="${p.id}" ${isDone ? 'checked' : ''} />
+                ${isDone ? '✅ Completed' : 'Mark Completed'}
+              </label>
+              <span class="chevron">▼</span>
+            </div>
+          </div>
+          <div class="deep-chapter-body">
+            <div class="paper-q-list">
+              ${p.questions.map((item, idx) => `
+                <div class="paper-q-item">
+                  <span class="badge badge-day">${escapeHtml(item.type)} • Q${idx + 1}</span>
+                  <div class="paper-q-text">${escapeHtml(item.q)}</div>
+                  <div class="paper-a-box"><strong>Solution:</strong> ${escapeHtml(item.a)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  // ==================== DEDICATED COMPLETED ARCHIVE ====================
+  function renderCompletedArchive() {
+    document.querySelectorAll('#completedFilterPills .pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.compCat === completedFilter);
+    });
+
+    const groups = [];
+
+    const donePapers = PAST_PAPERS_ARCHIVE.filter(p => state.completedPapers[p.id]);
+    groups.push({
+      key: 'papers', title: `📜 Completed 20-Year Past Papers (${donePapers.length}/${PAST_PAPERS_ARCHIVE.length})`,
+      items: donePapers.map(p => ({ label: `[${p.year}] ${p.org}`, sub: p.category, unmarkType: 'paper', unmarkId: p.id }))
+    });
+
+    const doneNotes = DEEP_NOTES.filter(n => state.readNotes[n.id]);
+    groups.push({
+      key: 'notes', title: `📘 Completed Deep Study Chapters (${doneNotes.length}/${DEEP_NOTES.length})`,
+      items: doneNotes.map(n => ({ label: n.title, sub: `${n.subject} • ${n.badge}`, unmarkType: 'note', unmarkId: n.id }))
+    });
+
+    const doneCards = FAST_FLASHCARDS.filter(c => state.memorizedCards[c.id]);
+    groups.push({
+      key: 'flashcards', title: `⚡ Memorized Fast Flashcards (${doneCards.length}/${FAST_FLASHCARDS.length})`,
+      items: doneCards.map(c => ({ label: c.front, sub: `${c.subject} • ${c.topic}`, unmarkType: 'card', unmarkId: c.id }))
+    });
+
+    const doneSc = SHORTCUTS_DATA.map((s, idx) => ({ s, key: `sc-${idx}` })).filter(x => state.completedShortcuts[x.key]);
+    groups.push({
+      key: 'shortcuts', title: `🧠 Completed Shortcut & Memory Cards (${doneSc.length}/${SHORTCUTS_DATA.length})`,
+      items: doneSc.map(x => ({ label: x.s.title, sub: `${x.s.subject} • ${x.s.badge}`, unmarkType: 'shortcut', unmarkId: x.key }))
+    });
+
+    const doneTopics = getAllTopics().filter(t => state.completedTopics[t.id]);
+    groups.push({
+      key: 'syllabus', title: `📚 Completed Syllabus Topics (${doneTopics.length}/${getAllTopics().length})`,
+      items: doneTopics.map(t => ({ label: t.title, sub: `${t.subjectTitle} • ${t.days}`, unmarkType: 'topic', unmarkId: t.id }))
+    });
+
+    const doneDays = SIXTY_DAY_PLAN.filter(d => state.completedDays[d.day]);
+    groups.push({
+      key: 'days', title: `📅 Completed 60-Day Study Plan Days (${doneDays.length}/60)`,
+      items: doneDays.map(d => ({ label: `Day ${d.day}: ${d.cse}`, sub: d.nonDept, unmarkType: 'day', unmarkId: String(d.day) }))
+    });
+
+    const doneWritten = WRITTEN_QA_BANK.filter(w => state.masteredWritten[w.id]);
+    groups.push({
+      key: 'written', title: `✍️ Mastered Written Model Q&As (${doneWritten.length}/${WRITTEN_QA_BANK.length})`,
+      items: doneWritten.map(w => ({ label: w.q.split('\n')[0], sub: `${w.subject} • ${w.badge}`, unmarkType: 'written', unmarkId: w.id }))
+    });
+
+    const doneViva = [];
+    VIVA_PRACTICAL_DATA.vivaCategories.forEach(cat => {
+      cat.questions.forEach((item, i) => {
+        const vk = `viva-${cat.id}-${i}`;
+        if (state.completedViva[vk]) doneViva.push({ label: item.q, sub: cat.title, unmarkType: 'viva', unmarkId: vk });
+      });
+    });
+    groups.push({ key: 'viva', title: `🎤 Completed Viva Board Q&As (${doneViva.length})`, items: doneViva });
+
+    const doneMcqs = MCQ_BANK.filter(q => state.mcqAnswers[q.id] === q.ans);
+    groups.push({
+      key: 'mcqs', title: `❓ Correctly Solved MCQs (${doneMcqs.length}/${MCQ_BANK.length})`,
+      items: doneMcqs.map(q => ({ label: q.q.slice(0, 110), sub: `${q.subject} • ${q.topic}`, unmarkType: 'mcq', unmarkId: q.id }))
+    });
+
+    const grandTotal = groups.reduce((acc, g) => acc + g.items.length, 0);
+    document.getElementById('completedTotalBadge').textContent = grandTotal;
+    document.getElementById('completedSummaryPill').textContent = `${grandTotal} total items completed`;
+
+    const visibleGroups = groups.filter(g => (completedFilter === 'all' || g.key === completedFilter) && g.items.length > 0);
+    const el = document.getElementById('completedArchiveContainer');
+
+    if (!visibleGroups.length) {
+      el.innerHTML = `
+        <div class="card empty-state">
+          <h3>🚀 Ready to Track Your Progress!</h3>
+          <p class="muted" style="margin-top:6px;">Je kono Past Paper, Deep Chapter, Flashcard, Shortcut, Syllabus Topic, Study Day, Written Q&amp;A ba MCQ mark korlei ekhane automatic nicely organize hoye show korbe!</p>
+        </div>
+      `;
+      return;
+    }
+
+    el.innerHTML = visibleGroups.map(g => `
+      <article class="subject-card">
+        <div class="subject-header" style="cursor:default;">
+          <h3>${escapeHtml(g.title)}</h3>
+        </div>
+        <div class="topic-list">
+          ${g.items.map(it => `
+            <div class="completed-item-row">
+              <div>
+                <strong>✅ ${escapeHtml(it.label)}</strong>
+                <div class="muted small">${escapeHtml(it.sub)}</div>
+              </div>
+              <button class="btn btn-sm btn-ghost" data-unmark-type="${it.unmarkType}" data-unmark-id="${escapeHtml(it.unmarkId)}">↺ Move Back to Study</button>
+            </div>
+          `).join('')}
+        </div>
+      </article>
+    `).join('');
   }
 
   // ==================== WRONG ANSWERS VAULT (MISTAKE NOTEBOOK) ====================
@@ -1299,6 +1537,7 @@
 
     renderDashboard();
     renderSubjectModuleWorkspace();
+    renderCompletedArchive();
     renderWrongVault();
     renderExamHistory();
     renderExamResult();
@@ -1446,14 +1685,24 @@
           </div>
         </div>
         <div class="viva-qa-list">
-          ${cat.questions.map((item, i) => `
-            <div class="viva-item">
-              <button class="viva-q-btn" data-toggle-viva="viva-${cat.id}-${i}">
-                <span>Q${i + 1}. ${escapeHtml(item.q)}</span><span class="chevron">▼</span>
-              </button>
-              <div class="viva-a" id="viva-${cat.id}-${i}"><strong>Model Answer:</strong> ${escapeHtml(item.a)}</div>
-            </div>
-          `).join('')}
+          ${cat.questions.map((item, i) => {
+            const vk = `viva-${cat.id}-${i}`;
+            const isDone = !!state.completedViva[vk];
+            return `
+              <div class="viva-item">
+                <div style="display:flex; align-items:center; justify-content:space-between; padding-right:14px;">
+                  <button class="viva-q-btn" data-toggle-viva="${vk}" style="flex:1;">
+                    <span>${isDone ? '✅ ' : ''}Q${i + 1}. ${escapeHtml(item.q)}</span><span class="chevron">▼</span>
+                  </button>
+                  <label class="toggle-inline" style="flex-shrink:0;">
+                    <input type="checkbox" data-viva-done="${vk}" ${isDone ? 'checked' : ''} />
+                    Done
+                  </label>
+                </div>
+                <div class="viva-a" id="${vk}"><strong>Model Answer:</strong> ${escapeHtml(item.a)}</div>
+              </div>
+            `;
+          }).join('')}
         </div>
       </article>
     `).join('');
@@ -1595,16 +1844,84 @@
     document.getElementById('loginForm').addEventListener('submit', e => {
       e.preventDefault();
       const rawUser = document.getElementById('loginUsername').value.trim().toLowerCase();
-      const rawPwd = document.getElementById('loginPassword').value;
-      const validUser = rawUser === AUTH_ACCOUNT.username || rawUser === AUTH_ACCOUNT.email;
-      const computedHash = sha256Hex(`${AUTH_ACCOUNT.username}::${rawPwd}`);
-      if (validUser && computedHash === AUTH_ACCOUNT.passHash) {
-        document.getElementById('loginErrorMsg').hidden = true;
+      const rawPwd = document.getElementById('loginPassword').value.trim();
+      const errBox = document.getElementById('loginErrorMsg');
+
+      if (!AUTH_ACCOUNT.aliases.includes(rawUser)) {
+        errBox.textContent = 'Username not recognized. Use "sabbir" or "s.sabbirhossain18@gmail.com".';
+        errBox.hidden = false;
+        return;
+      }
+
+      const hashExact = sha256Hex(`${AUTH_ACCOUNT.username}::${rawPwd}`);
+      const hashLower = sha256Hex(`${AUTH_ACCOUNT.username}::${rawPwd.toLowerCase()}`);
+      if (AUTH_ACCOUNT.passHashes.includes(hashExact) || AUTH_ACCOUNT.passHashes.includes(hashLower)) {
+        errBox.hidden = true;
         closeLoginModal();
         switchUserContext(AUTH_ACCOUNT.username);
       } else {
-        document.getElementById('loginErrorMsg').hidden = false;
+        errBox.textContent = 'Incorrect password. Please check spelling and try again.';
+        errBox.hidden = false;
       }
+    });
+
+    // 20-Year Past Papers controls
+    document.getElementById('papersSearchInput').addEventListener('input', renderPastPapers);
+    document.getElementById('papersEraFilter').addEventListener('change', renderPastPapers);
+    document.getElementById('papersStatusFilter').addEventListener('change', renderPastPapers);
+    document.getElementById('papersCatPills').addEventListener('click', e => {
+      const pill = e.target.closest('[data-pp-cat]');
+      if (!pill) return;
+      papersCat = pill.dataset.ppCat;
+      renderPastPapers();
+    });
+    document.getElementById('pastPapersList').addEventListener('click', e => {
+      const head = e.target.closest('[data-toggle-paper]');
+      if (!head || e.target.closest('input') || e.target.closest('label')) return;
+      const id = head.dataset.togglePaper;
+      state.collapsedPapers[id] = !state.collapsedPapers[id];
+      saveState();
+      head.parentElement.classList.toggle('collapsed', state.collapsedPapers[id]);
+    });
+    document.getElementById('pastPapersList').addEventListener('change', e => {
+      const cb = e.target.closest('[data-paper-done]');
+      if (!cb) return;
+      state.completedPapers[cb.dataset.paperDone] = cb.checked;
+      saveState();
+      renderDashboard();
+      renderPastPapers();
+      renderCompletedArchive();
+    });
+
+    // Completed Archive controls
+    document.getElementById('completedFilterPills').addEventListener('click', e => {
+      const pill = e.target.closest('[data-comp-cat]');
+      if (!pill) return;
+      completedFilter = pill.dataset.compCat;
+      renderCompletedArchive();
+    });
+    document.getElementById('completedArchiveContainer').addEventListener('click', e => {
+      const btn = e.target.closest('[data-unmark-type]');
+      if (!btn) return;
+      const type = btn.dataset.unmarkType;
+      const id = btn.dataset.unmarkId;
+      if (type === 'paper') delete state.completedPapers[id];
+      else if (type === 'note') delete state.readNotes[id];
+      else if (type === 'card') delete state.memorizedCards[id];
+      else if (type === 'shortcut') delete state.completedShortcuts[id];
+      else if (type === 'topic') delete state.completedTopics[id];
+      else if (type === 'day') delete state.completedDays[Number(id)];
+      else if (type === 'written') delete state.masteredWritten[id];
+      else if (type === 'viva') delete state.completedViva[id];
+      else if (type === 'mcq') delete state.mcqAnswers[id];
+      saveState();
+      renderDashboard();
+      renderSubjectModuleWorkspace();
+      renderPastPapers();
+      renderCompletedArchive();
+      renderPlan();
+      renderSyllabus();
+      renderVivaPractical();
     });
 
     // Wrong Answers Vault controls
@@ -1740,6 +2057,7 @@
         saveState();
         renderDashboard();
         renderSubjectModuleWorkspace();
+        renderCompletedArchive();
         return;
       }
       const cardEl = e.target.closest('[data-flip-card]');
@@ -1786,6 +2104,7 @@
         renderDashboard();
         renderSubjectModuleWorkspace();
         renderWrongVault();
+        renderCompletedArchive();
         return;
       }
       if (e.target.id === 'modResetMcqBtn') {
@@ -1807,11 +2126,18 @@
     });
 
     stage.addEventListener('change', e => {
-      if (e.target.matches('[data-read-note]')) {
+      if (e.target.matches('[data-sc-done]')) {
+        state.completedShortcuts[e.target.dataset.scDone] = e.target.checked;
+        saveState();
+        renderDashboard();
+        renderSubjectModuleWorkspace();
+        renderCompletedArchive();
+      } else if (e.target.matches('[data-read-note]')) {
         state.readNotes[e.target.dataset.readNote] = e.target.checked;
         saveState();
         renderDashboard();
         renderSubjectModuleWorkspace();
+        renderCompletedArchive();
       } else if (e.target.id === 'modMcqTopicSelect') {
         modMcqTopic = e.target.value;
         renderSubjectModuleWorkspace();
@@ -1824,7 +2150,9 @@
       } else if (e.target.matches('[data-written-master]')) {
         state.masteredWritten[e.target.dataset.writtenMaster] = e.target.checked;
         saveState();
+        renderDashboard();
         renderSubjectModuleWorkspace();
+        renderCompletedArchive();
       }
     });
 
@@ -1919,6 +2247,7 @@
       saveState();
       renderDashboard();
       renderPlan();
+      renderCompletedArchive();
     });
 
     ['searchInput', 'trackFilter', 'formatFilter', 'examFilter', 'statusFilter'].forEach(id => {
@@ -1972,6 +2301,7 @@
       saveState();
       renderDashboard();
       renderSyllabus();
+      renderCompletedArchive();
     });
 
     // Timed Mock Exam Events
@@ -2068,6 +2398,15 @@
       const target = document.getElementById(btn.dataset.toggleViva);
       if (target) target.hidden = !target.hidden;
     });
+    document.getElementById('vivaCategoriesContainer').addEventListener('change', e => {
+      const cb = e.target.closest('[data-viva-done]');
+      if (!cb) return;
+      state.completedViva[cb.dataset.vivaDone] = cb.checked;
+      saveState();
+      renderDashboard();
+      renderVivaPractical();
+      renderCompletedArchive();
+    });
     document.getElementById('vivaChecklistContainer').addEventListener('change', e => {
       const cb = e.target.closest('[data-viva-check]');
       if (!cb) return;
@@ -2122,7 +2461,7 @@
         try {
           const parsed = JSON.parse(reader.result);
           state = {
-            ...structuredClone(DEFAULT_STATE),
+            ...cloneObj(DEFAULT_STATE),
             ...parsed,
             examDates: { ...DEFAULT_STATE.examDates, ...(parsed.examDates || {}) }
           };
@@ -2130,6 +2469,8 @@
           applyTheme();
           renderDashboard();
           renderSubjectModuleWorkspace();
+          renderPastPapers();
+          renderCompletedArchive();
           renderWrongVault();
           renderSyllabus();
           renderPlan();
@@ -2144,13 +2485,15 @@
       e.target.value = '';
     });
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
-      if (!confirm('Reset ALL progress for the active profile (flashcards, syllabus, days, MCQs, wrong vault, exam history, notes)?')) return;
-      state = structuredClone(DEFAULT_STATE);
+      if (!confirm('Reset ALL progress for the active profile (flashcards, syllabus, days, past papers, MCQs, wrong vault, exam history, notes)?')) return;
+      state = cloneObj(DEFAULT_STATE);
       vaultRetryPicks = {};
       saveState();
       applyTheme();
       renderDashboard();
       renderSubjectModuleWorkspace();
+      renderPastPapers();
+      renderCompletedArchive();
       renderWrongVault();
       renderSyllabus();
       renderPlan();
@@ -2167,6 +2510,8 @@
     renderExamProfilesAndAnalysis();
     renderDashboard();
     renderSubjectModuleWorkspace();
+    renderPastPapers();
+    renderCompletedArchive();
     renderWrongVault();
     renderPlanAndSyllabusView();
     renderPlan();

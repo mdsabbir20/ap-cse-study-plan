@@ -2112,6 +2112,73 @@ h1, h2, h3, h4, p {
   border-top: 1px solid var(--border);
 }
 
+.completed-badge {
+  background: var(--green-soft) !important;
+  color: var(--green) !important;
+  border-color: transparent !important;
+  font-weight: 800;
+}
+
+.paper-q-list {
+  display: grid;
+  gap: 10px;
+}
+
+.paper-q-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 13px;
+}
+
+.paper-q-text {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 5px 0 7px;
+}
+
+.paper-a-box {
+  background: var(--green-soft);
+  border-left: 3px solid var(--green);
+  padding: 7px 10px;
+  border-radius: 5px;
+  font-size: 0.84rem;
+  white-space: pre-wrap;
+}
+
+.completed-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.completed-item-row:last-child {
+  border-bottom: none;
+}
+
+.auth-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 120;
+  background: var(--green);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 11px 18px;
+  border-radius: 999px;
+  box-shadow: 0 10px 25px rgba(5, 150, 105, 0.35);
+}
+
+.auth-toast[hidden] {
+  display: none;
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1050px) {
   .subject-module-cards,
