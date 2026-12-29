@@ -1,6 +1,8 @@
 // Assistant Programmer (Petrobangla & KUET) Complete Study Hub — Clean Subject-Wise Architecture
 (() => {
   const SESSION_KEY = 'ap_cse_session_v1';
+  const SESSION_LAST_ACTIVE_KEY = 'ap_cse_last_active_v1';
+  const SESSION_TIMEOUT_MS = 20 * 60 * 1000; // 20 minutes inactivity auto-logout
   const LEGACY_KEY = 'ap_cse_study_plan_v1';
   const AUTH_ACCOUNT = {
     username: 'sabbir',
@@ -39,6 +41,7 @@
     examHistory: []
   };
 
+  let expiredOnLoad = false;
   let currentUser = loadSession(); // 'sabbir' | 'guest'
   let state = loadState();
   let activePhase = 'all';
@@ -78,6 +81,11 @@
   let timerMinutes = 25;
   let timerSecondsLeft = timerMinutes * 60;
   let timerInterval = null;
+
+  // Session Timeout state
+  let sessionWatcherId = null;
+  let lastActivityWrite = 0;
+  let sessionWarned = false;
 
   // Compact Pure-JS SHA-256 (works identically on HTTPS GitHub Pages & offline file://)
   function sha256Hex(ascii) {
@@ -134,10 +142,82 @@
     return result;
   }
 
-  // ==================== AUTH, SESSION & STORAGE ====================
+  // ==================== AUTH, SESSION (20-MIN AUTO LOGOUT) & STORAGE ====================
+  function touchSessionActivity(force = false) {
+    if (currentUser !== AUTH_ACCOUNT.username) return;
+    const now = Date.now();
+    if (!force && now - lastActivityWrite < 10000) return; // throttle writes to 10s
+    lastActivityWrite = now;
+    sessionWarned = false;
+    try {
+      localStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(now));
+    } catch {}
+    updateAuthBadgeCountdown();
+  }
+
+  function getSessionRemainingMs() {
+    if (currentUser !== AUTH_ACCOUNT.username) return 0;
+    try {
+      const last = Number(localStorage.getItem(SESSION_LAST_ACTIVE_KEY) || 0);
+      if (!last) return SESSION_TIMEOUT_MS;
+      return Math.max(0, SESSION_TIMEOUT_MS - (Date.now() - last));
+    } catch {
+      return SESSION_TIMEOUT_MS;
+    }
+  }
+
+  function updateAuthBadgeCountdown() {
+    if (currentUser !== AUTH_ACCOUNT.username) return;
+    const badge = document.getElementById('authStatusBadge');
+    if (!badge) return;
+    const remMs = getSessionRemainingMs();
+    const remMin = Math.ceil(remMs / 60000);
+    badge.textContent = `🟢 ${AUTH_ACCOUNT.displayName} • ${remMin}m`;
+    badge.title = `Auto-logout after 20 min of inactivity (${remMin} min left)`;
+  }
+
+  function checkSessionExpiry() {
+    if (currentUser !== AUTH_ACCOUNT.username) return;
+    const remMs = getSessionRemainingMs();
+    if (remMs <= 0) {
+      stopSessionWatcher();
+      try { localStorage.removeItem(SESSION_LAST_ACTIVE_KEY); } catch {}
+      switchUserContext('guest', '🔒 Session expired after 20 min of inactivity. Auto-logged out safely!');
+      return;
+    }
+    if (remMs <= 60000 && !sessionWarned) {
+      sessionWarned = true;
+      showToast('⚠️ Session expires in <1 min due to inactivity — click or move mouse to stay signed in.');
+    }
+    updateAuthBadgeCountdown();
+  }
+
+  function startSessionWatcher() {
+    stopSessionWatcher();
+    if (currentUser !== AUTH_ACCOUNT.username) return;
+    touchSessionActivity(true);
+    sessionWatcherId = setInterval(checkSessionExpiry, 10000);
+  }
+
+  function stopSessionWatcher() {
+    if (sessionWatcherId) {
+      clearInterval(sessionWatcherId);
+      sessionWatcherId = null;
+    }
+  }
+
   function loadSession() {
     try {
-      return localStorage.getItem(SESSION_KEY) === AUTH_ACCOUNT.username ? AUTH_ACCOUNT.username : 'guest';
+      if (localStorage.getItem(SESSION_KEY) !== AUTH_ACCOUNT.username) return 'guest';
+      const last = Number(localStorage.getItem(SESSION_LAST_ACTIVE_KEY) || 0);
+      if (last && (Date.now() - last) >= SESSION_TIMEOUT_MS) {
+        localStorage.setItem(SESSION_KEY, 'guest');
+        localStorage.removeItem(SESSION_LAST_ACTIVE_KEY);
+        expiredOnLoad = true;
+        return 'guest';
+      }
+      if (!last) localStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
+      return AUTH_ACCOUNT.username;
     } catch {
       return 'guest';
     }
@@ -207,13 +287,14 @@
 
     if (isAuthed) {
       badge.className = 'auth-badge authed';
-      badge.textContent = `🟢 ${AUTH_ACCOUNT.displayName}`;
+      updateAuthBadgeCountdown();
       actionBtn.className = 'btn btn-ghost btn-sm';
       actionBtn.textContent = 'Sign Out';
       guestBanner.hidden = true;
     } else {
       badge.className = 'auth-badge guest';
       badge.textContent = '👤 Guest Mode';
+      badge.title = 'Sign in to track personal progress (20-min inactivity auto-logout)';
       actionBtn.className = 'btn btn-primary btn-sm';
       actionBtn.textContent = '🔐 Sign In';
       guestBanner.hidden = false;
@@ -231,9 +312,19 @@
     document.getElementById('loginModal').hidden = true;
   }
 
-  function switchUserContext(userMode) {
+  function switchUserContext(userMode, customToastMsg = '') {
     currentUser = userMode;
-    try { localStorage.setItem(SESSION_KEY, userMode); } catch {}
+    try {
+      localStorage.setItem(SESSION_KEY, userMode);
+      if (userMode === AUTH_ACCOUNT.username) {
+        localStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
+      } else {
+        localStorage.removeItem(SESSION_LAST_ACTIVE_KEY);
+      }
+    } catch {}
+    if (userMode === AUTH_ACCOUNT.username) startSessionWatcher();
+    else stopSessionWatcher();
+
     state = loadState();
     vaultRetryPicks = {};
     flippedCards = {};
@@ -248,9 +339,9 @@
     renderSyllabus();
     renderExamHistory();
     renderVivaPractical();
-    showToast(userMode === AUTH_ACCOUNT.username
-      ? `✅ Welcome back, ${AUTH_ACCOUNT.displayName}! Personal tracking is now active.`
-      : '👤 Switched to Guest Mode.');
+    showToast(customToastMsg || (userMode === AUTH_ACCOUNT.username
+      ? `✅ Welcome back, ${AUTH_ACCOUNT.displayName}! Auto-logout active (20 min idle).`
+      : '👤 Signed out to Guest Mode.'));
   }
 
   function recordWrongAnswer(qId, wrongOptIdx) {
@@ -1821,7 +1912,19 @@
 
   // ==================== EVENT BINDINGS ====================
   function bindEvents() {
-    // Auth & Guest Mode controls
+    // Auth & Guest Mode controls + 20-Min Inactivity Session Tracking
+    ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(evt => {
+      window.addEventListener(evt, () => touchSessionActivity(false), { passive: true });
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) checkSessionExpiry();
+    });
+    window.addEventListener('storage', e => {
+      if (e.key === SESSION_KEY && e.newValue === 'guest' && currentUser === AUTH_ACCOUNT.username) {
+        switchUserContext('guest', '🔒 Signed out from another tab.');
+      }
+    });
+
     document.getElementById('authActionBtn').addEventListener('click', () => {
       if (currentUser === AUTH_ACCOUNT.username) {
         if (confirm('Sign out of your personal account and switch to Guest Mode? (Your progress stays safely saved!)')) {
@@ -2506,6 +2609,10 @@
   function init() {
     applyTheme();
     renderAuthUI();
+    if (currentUser === AUTH_ACCOUNT.username) startSessionWatcher();
+    if (expiredOnLoad) {
+      showToast('🔒 Previous session timed out after 20 min of inactivity. Please sign in again.');
+    }
     updateTimerDisplay();
     renderExamProfilesAndAnalysis();
     renderDashboard();
