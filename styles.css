@@ -3571,6 +3571,20 @@ body {
   }
 }
 
+.rule-card,
+.rule-body-box,
+.rule-point,
+.rule-examples-wrap,
+.rule-callouts,
+.rule-trap-box,
+.rule-shortcut-box {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
 /* ==================== AI STUDY ASSISTANT FLOATING FAB & DRAWER ==================== */
 .ai-fab {
   position: fixed;

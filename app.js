@@ -1911,7 +1911,11 @@
       </div>
 
       <div class="rules-list">
-        ${filtered.length === 0 ? '<div class="card empty-state"><p>No rules match this filter. Try selecting "All Chapters".</p></div>' : filtered.map((r, idx) => {
+        ${filtered.length === 0 ? '<div class="card empty-state"><p>No rules match this filter. Try selecting "All Chapters".</p></div>' : filtered.map((rawRule, idx) => {
+          const isBn = state.lang === 'bn';
+          const r = (isBn && typeof RULES_GK_BN !== 'undefined' && RULES_GK_BN[rawRule.id])
+            ? { ...rawRule, ...RULES_GK_BN[rawRule.id] }
+            : rawRule;
           const isDone = !!(state.completedRules || {})[r.id];
           const chMcqCount = mcqs.filter(m => m.topic === r.chapter).length;
           return `
@@ -1919,15 +1923,15 @@
               <div class="rule-card-head">
                 <div>
                   <div class="badges">
-                    <span class="badge badge-dept">Rule #${idx + 1}</span>
-                    <span class="badge badge-written">${escapeHtml(r.chapter)}</span>
+                    <span class="badge badge-dept">${isBn ? `নিয়ম #${idx + 1}` : `Rule #${idx + 1}`}</span>
+                    <span class="badge badge-written">${escapeHtml(topicLabel(r.chapter))}</span>
                     ${r.examTag ? `<span class="badge badge-day">${escapeHtml(r.examTag)}</span>` : ''}
                   </div>
                   <h3>${escapeHtml(r.title)}</h3>
                 </div>
                 <label class="toggle-inline">
                   <input type="checkbox" data-rule-done="${r.id}" ${isDone ? 'checked' : ''} />
-                  ${isDone ? '✅ Mastered' : 'Mark Mastered'}
+                  ${isDone ? (isBn ? '✅ আয়ত্ত হয়েছে' : '✅ Mastered') : (isBn ? 'আয়ত্ত চিহ্নিত করুন' : 'Mark Mastered')}
                 </label>
               </div>
 
@@ -1935,16 +1939,16 @@
 
               ${(r.examples && r.examples.length) ? `
                 <div class="rule-examples-wrap">
-                  <h4>💡 Worked Examples (${r.examples.length})</h4>
+                  <h4>${isBn ? `💡 সমাধানসহ উদাহরণ (${r.examples.length})` : `💡 Worked Examples (${r.examples.length})`}</h4>
                   <ul class="rule-examples-list">
-                    ${r.examples.map((ex, i) => `<li><strong>Ex ${i + 1}:</strong> ${escapeHtml(ex)}</li>`).join('')}
+                    ${r.examples.map((ex, i) => `<li><strong>${isBn ? `উদাহরণ ${i + 1}:` : `Ex ${i + 1}:`}</strong> ${escapeHtml(ex)}</li>`).join('')}
                   </ul>
                 </div>
               ` : ''}
 
               <div class="rule-callouts">
-                ${r.trap ? `<div class="rule-trap-box"><strong>⚠️ Exam Trap:</strong> ${escapeHtml(r.trap)}</div>` : ''}
-                ${r.shortcut ? `<div class="rule-shortcut-box"><strong>⚡ Fast Shortcut:</strong> ${escapeHtml(r.shortcut)}</div>` : ''}
+                ${r.trap ? `<div class="rule-trap-box"><strong>${isBn ? '⚠️ পরীক্ষার ট্র্যাপ:' : '⚠️ Exam Trap:'}</strong> ${escapeHtml(r.trap)}</div>` : ''}
+                ${r.shortcut ? `<div class="rule-shortcut-box"><strong>${isBn ? '⚡ দ্রুত শর্টকাট:' : '⚡ Fast Shortcut:'}</strong> ${escapeHtml(r.shortcut)}</div>` : ''}
               </div>
 
               <div class="rule-footer-actions">
