@@ -105,9 +105,17 @@
     return isNonItOnly() ? SHORTCUTS_DATA.filter(s => isSubjectAllowed(s.subject) && !isPetroKuetSpecific(s)) : SHORTCUTS_DATA;
   }
 
+  function localizeRule(r) {
+    if (state.lang === 'bn' && typeof RULES_GK_BN !== 'undefined' && RULES_GK_BN[r.id]) {
+      return { ...r, ...RULES_GK_BN[r.id] };
+    }
+    return r;
+  }
+
   function getAllowedRules() {
     const all = typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : [];
-    return isNonItOnly() ? all.filter(r => isSubjectAllowed(r.subject) && !isPetroKuetSpecific(r)) : all;
+    const filtered = isNonItOnly() ? all.filter(r => isSubjectAllowed(r.subject) && !isPetroKuetSpecific(r)) : all;
+    return filtered.map(localizeRule);
   }
 
   function getAllowedSyllabus() {
@@ -2525,10 +2533,11 @@
     const stDone = !!(state.roadmap30Study || {})[sk];
     const tsDone = !!(state.roadmap30Test || {})[sk];
 
-    const matchingRules = (typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : []).filter(
+    const allAllowedRules = getAllowedRules();
+    const matchingRules = allAllowedRules.filter(
       r => r.subject === slot.subj && r.chapter === slot.topic
     );
-    const fallbackRules = matchingRules.length ? matchingRules : (typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : []).filter(r => r.subject === slot.subj).slice(0, 3);
+    const fallbackRules = matchingRules.length ? matchingRules : allAllowedRules.filter(r => r.subject === slot.subj).slice(0, 3);
     const slotMcqs = MCQ_BANK.filter(q => q.subject === slot.subj && q.topic === slot.topic);
     const slotFlash = FAST_FLASHCARDS.filter(c => c.subject === slot.subj);
     const slotShortcuts = SHORTCUTS_DATA.filter(s => s.subject === slot.subj);
