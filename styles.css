@@ -3973,9 +3973,24 @@ body.auth-locked .ai-drawer {
 }
 
 .auth-gate-backdrop {
-  background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.18), transparent 45%),
-              radial-gradient(circle at bottom left, rgba(124, 58, 237, 0.16), transparent 45%),
+  position: fixed;
+  inset: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: radial-gradient(circle at 18% 18%, rgba(37, 99, 235, 0.16), transparent 46%),
+              radial-gradient(circle at 82% 82%, rgba(124, 58, 237, 0.14), transparent 46%),
               var(--bg);
+  backdrop-filter: none;
+}
+
+.auth-gate-backdrop .auth-modal {
+  width: min(440px, 100%);
+  padding: 28px 26px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
 }
 
 .nav-drawer-backdrop {

@@ -329,7 +329,7 @@
     lastActivityWrite = now;
     sessionWarned = false;
     try {
-      localStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(now));
+      sessionStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(now));
     } catch {}
     updateAuthBadgeCountdown();
   }
@@ -337,7 +337,7 @@
   function getSessionRemainingMs() {
     if (!isAuthenticated()) return 0;
     try {
-      const last = Number(localStorage.getItem(SESSION_LAST_ACTIVE_KEY) || 0);
+      const last = Number(sessionStorage.getItem(SESSION_LAST_ACTIVE_KEY) || 0);
       if (!last) return SESSION_TIMEOUT_MS;
       return Math.max(0, SESSION_TIMEOUT_MS - (Date.now() - last));
     } catch {
@@ -361,7 +361,7 @@
     const remMs = getSessionRemainingMs();
     if (remMs <= 0) {
       stopSessionWatcher();
-      try { localStorage.removeItem(SESSION_LAST_ACTIVE_KEY); } catch {}
+      try { sessionStorage.removeItem(SESSION_LAST_ACTIVE_KEY); } catch {}
       switchUserContext('guest', '🔒 Session expired after 20 min of inactivity. Auto-logged out safely!');
       return;
     }
@@ -388,17 +388,17 @@
 
   function loadSession() {
     try {
-      const saved = localStorage.getItem(SESSION_KEY);
+      const saved = sessionStorage.getItem(SESSION_KEY);
       const acc = getAccountByUsername(saved);
       if (!acc) return 'guest';
-      const last = Number(localStorage.getItem(SESSION_LAST_ACTIVE_KEY) || 0);
+      const last = Number(sessionStorage.getItem(SESSION_LAST_ACTIVE_KEY) || 0);
       if (last && (Date.now() - last) >= SESSION_TIMEOUT_MS) {
-        localStorage.setItem(SESSION_KEY, 'guest');
-        localStorage.removeItem(SESSION_LAST_ACTIVE_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_LAST_ACTIVE_KEY);
         expiredOnLoad = true;
         return 'guest';
       }
-      if (!last) localStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
+      if (!last) sessionStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
       return acc.username;
     } catch {
       return 'guest';
@@ -673,11 +673,12 @@
     currentUser = userMode;
     const acc = getCurrentAccount();
     try {
-      localStorage.setItem(SESSION_KEY, userMode);
       if (acc) {
-        localStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
+        sessionStorage.setItem(SESSION_KEY, acc.username);
+        sessionStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
       } else {
-        localStorage.removeItem(SESSION_LAST_ACTIVE_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_LAST_ACTIVE_KEY);
       }
     } catch {}
     if (acc) startSessionWatcher();
@@ -702,6 +703,7 @@
     renderExamHistory();
     renderVivaPractical();
     renderResources();
+    if (acc) switchTab('dashboard');
     showToast(customToastMsg || (acc
       ? `✅ Welcome back, ${acc.displayName}!${acc.nonItOnly ? ' (Non-IT Mode: Bangla, English, Math, GK)' : ' Auto-logout active (20 min idle).'}`
       : '🔒 Signed out. Please sign in to continue.'));
