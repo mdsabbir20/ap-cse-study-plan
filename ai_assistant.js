@@ -141,6 +141,70 @@
     };
   }
 
+  // ==================== NATURAL GREETINGS & POLITE CONVERSATION HANDLER ====================
+  function tryConversationalReply(rawQuery, outLang, nonIt) {
+    const q = rawQuery.trim().toLowerCase();
+    const isBn = outLang === 'bn' || /(kmn|kemon|acho|koro|tumi|ami|vai|bhai|salam|dhonnobad|valo|bhalo|আছো|করো|তুমি|সালাম|ধন্যবাদ|হ্যালো|হাই)/i.test(q);
+    const subjHint = nonIt
+      ? (isBn ? 'বাংলা, ইংরেজি, গণিত, সাধারণ জ্ঞান, NSI, প্রাইমারি, প্রধান শিক্ষক, বাংলাদেশ ব্যাংক ও বিসিএস' : 'Bangla, English, Math, GK, NSI, Primary, Headmaster, Bangladesh Bank & BCS')
+      : (isBn ? 'CSE (C, DSA, SQL, OS, Networking, OOP), বাংলা, ইংরেজি, গণিত ও সাধারণ জ্ঞান' : 'CSE (C, DSA, SQL, OS, Networking, OOP), Bangla, English, Math & GK');
+
+    // 1. Salam / Religious greetings
+    if (/^(assalamu\s*alaikum|as-salamu|salam|সালাম|আসসালামু\s*আলাইকুম|ওয়ালাইকুম)/i.test(q)) {
+      return isBn
+        ? `ওয়ালাইকুম আসসালাম! 😊 আশা করি ভালো আছেন। আমি আপনার AI স্টাডি টিউটর — ${subjHint} নিয়ে যেকোনো প্রশ্ন করলে সাথে সাথে নির্ভুল উত্তর ও ব্যাখ্যা দিতে প্রস্তুত। আজ কোন টপিক নিয়ে পড়বেন?`
+        : `Wa Alaikum Assalam! 😊 Hope you're doing great. I'm your AI Study Tutor — ready to help you with ${subjHint}. What topic would you like to study today?`;
+    }
+
+    // 2. Hi / Hello / Good morning / Good night
+    if (/^(hi+|he+llo+|hlw+|hey+|yo+|hii+|good\s*(morning|afternoon|evening|night)|হাই|হ্যালো|শুভ\s*(সকাল|সন্ধ্যা|রাত্রি))[\s!?.]*$/i.test(q)) {
+      return isBn
+        ? `হ্যালো! 👋 কেমন আছেন? আমি আপনার স্মার্ট AI স্টাডি অ্যাসিস্ট্যান্ট। ${subjHint}-এর যেকোনো প্রশ্ন, শর্টকাট বা অনুশীলন চাইলে নিচে লিখুন — আমি সর্বোচ্চ চেষ্টা করব আপনাকে সাহায্য করতে!`
+        : `Hello! 👋 Great to see you! I'm your Smart AI Study Tutor. Ask me any question, shortcut, or practice MCQ from ${subjHint} — I'll do my best to help you clearly!`;
+    }
+
+    // 3. How are you / Kemon acho
+    if (/(how\s*are\s*you|how\s*r\s*u|kmn\s*acho|kemon\s*acho|kemon\s*asen|valo\s*acho|bhalo\s*acho|কেমন\s*আছ|কেমন\s*আছেন|ভালো\s*আছ)/i.test(q)) {
+      return isBn
+        ? `আলহামদুলিল্লাহ, আমি একদম ভালো আছি এবং আপনাকে পড়াশোনায় সাহায্য করতে পুরোপুরি প্রস্তুত! 😊 আপনি কেমন আছেন? আজ কোন বিষয় বা প্রশ্ন নিয়ে আলোচনা করব বলুন!`
+        : `I'm doing great and always ready to help you study! 😊 How are you doing? Tell me any specific topic or exam question you'd like to explore today!`;
+    }
+
+    // 4. What are you doing / Ki koro / Who are you / Tumi ke
+    if (/(ki\s*koro|ki\s*korcho|ki\s*korteso|what\s*are\s*you\s*doing|wyd|কি\s*কর|কী\s*করছ|tumi\s*ke|who\s*are\s*you|apni\s*ke|তুমি\s*কে|আপনি\s*কে)/i.test(q)) {
+      return isBn
+        ? `আমি আপনার স্মার্ট AI স্টাডি টিউটর 🤖 — এখন আপনার প্রশ্নের অপেক্ষায় আছি! আমি ${subjHint}-এর যেকোনো টপিক সহজ ব্যাখ্যা, শর্টকাট ও যাচাইকৃত MCQ-সহ আপনাকে শেখাতে পারি। কোনো নির্দিষ্ট প্রশ্ন থাকলে বলুন!`
+        : `I'm your Smart AI Study Tutor 🤖 — right here waiting to help you! I can explain concepts, give exam shortcuts, and quiz you on ${subjHint}. Ask me any specific study question!`;
+    }
+
+    // 5. Thanks / Appreciation
+    if (/^(thanks|thank\s*you|thx|ty|dhonnobad|ধন্যবাদ|অনেক\s*ধন্যবাদ|tnx|great|awesome|nice|good\s*job|দারুণ|অসাধারণ)[\s!?.]*$/i.test(q)) {
+      return isBn
+        ? `আপনাকেও অসংখ্য ধন্যবাদ! 🌟 পড়াশোনার যেকোনো প্রশ্নে আমি সবসময় পাশে আছি। আর কোনো টপিক বা প্রশ্ন থাকলে নির্দ্বিধায় জিজ্ঞাসা করুন!`
+        : `You're very welcome! 🌟 I'm always here for your exam prep. Feel free to ask your next question anytime!`;
+    }
+
+    // 6. Bye / See you
+    if (/^(bye+|goodbye|allah\s*hafez|khoda\s*hafez|see\s*you|টাটা|বিদায়|আল্লাহ\s*হাফেজ)[\s!?.]*$/i.test(q)) {
+      return isBn
+        ? `আল্লাহ হাফেজ! 👋 মন দিয়ে পড়াশোনা চালিয়ে যান — আবার কোনো প্রশ্ন থাকলে চলে আসবেন। শুভকামনা!`
+        : `Goodbye & best of luck with your studies! 👋 Come back anytime you have a question!`;
+    }
+
+    return null;
+  }
+
+  function buildOutOfScopeReply(outLang, nonIt) {
+    const isBn = outLang === 'bn';
+    const subjHint = nonIt
+      ? (isBn ? 'বাংলা, ইংরেজি, গণিত, সাধারণ জ্ঞান (NSI, প্রাইমারি, প্রধান শিক্ষক, বাংলাদেশ ব্যাংক, বিসিএস)' : 'Bangla, English, Math, and GK (NSI, Primary, Headmaster, Bangladesh Bank, BCS)')
+      : (isBn ? 'CSE, বাংলা, ইংরেজি, গণিত এবং সাধারণ জ্ঞান' : 'CSE, Bangla, English, Math, and GK');
+
+    return isBn
+      ? `<strong>🎓 আমি শুধু আপনার পড়াশোনায় গাইড করতে পারি</strong><p class="small muted" style="margin:6px 0 0;">দুঃখিত, এই বিষয়টি আমার স্টাডি সিলেবাসের বাইরে। তবে <strong>${subjHint}</strong> থেকে কোনো নির্দিষ্ট প্রশ্ন, নিয়ম, শর্টকাট বা গাণিতিক সমস্যা থাকলে বলুন — আমি সর্বোচ্চ চেষ্টা করব আপনাকে ১০০% নির্ভুল উত্তর দিয়ে সাহায্য করতে! 😊</p>`
+      : `<strong>🎓 I'm Dedicated to Your Study &amp; Exam Preparation</strong><p class="small muted" style="margin:6px 0 0;">I can only guide you with study and exam-related topics. Please ask any specific question, rule, math problem, or shortcut from <strong>${subjHint}</strong> — I'll do my very best to help you with a 100% accurate answer! 😊</p>`;
+  }
+
   // ==================== INTENT & FOLLOW-UP DETECTOR ====================
   function detectIntent(rawQuery) {
     const q = rawQuery.trim().toLowerCase();
@@ -548,6 +612,16 @@
 
     appendMsg('user', esc(q));
 
+    // 0. Natural Greetings, Small Talk & Friendly Replies (hi, hlw, kmn acho, ki koro, thanks, bye)
+    const chatReply = tryConversationalReply(q, outLang, ctx.nonIt);
+    if (chatReply) {
+      appendMsg('bot', `
+        <div class="ai-badge">🤖 ${outLang === 'bn' ? 'স্মার্ট AI স্টাডি টিউটর' : 'Smart AI Study Tutor'}</div>
+        <div class="ai-pre">${esc(chatReply)}</div>
+      `);
+      return;
+    }
+
     // 1. Follow-up translation of the PREVIOUS answer ("bangla te dao" / "english e dao")
     if (intent.isFollowUp && (intent.wantsBangla || intent.wantsEnglish) && chatMemory.lastAnswerText) {
       const targetLang = intent.wantsBangla ? 'bn' : 'en';
@@ -636,35 +710,38 @@
       return;
     }
 
-    // 5. Verified Wikipedia Encyclopedia Fallback (for general knowledge outside local bank)
-    const loadEl = appendMsg('bot', `<span class="muted small">${outLang === 'bn' ? '🔍 যাচাইকৃত তথ্য খোঁজা হচ্ছে...' : '🔍 Searching verified knowledge...'}</span>`);
-    let wikiHit = await fetchWikipediaSummary(topicToSearch, outLang);
-    if (!wikiHit && outLang === 'bn') {
-      const enWiki = await fetchWikipediaSummary(topicToSearch, 'en');
-      if (enWiki) {
-        const tr = await translateText(enWiki.answer, 'bn');
-        wikiHit = {
-          source: '📚 যাচাইকৃত বিশ্বকোষ (বাংলা অনুবাদ)',
-          title: enWiki.title,
-          answer: tr || enWiki.answer,
-          detail: ''
-        };
+    // 5. Verified Wikipedia Encyclopedia Fallback (only for genuine knowledge queries, not random small talk)
+    const isSmallTalkish = /(tumi|tomar|ami|amar|love|movie|song|gaan|khabar|khaicho|ghum|gf|bf|weather|joke|গল্প|গান|সিনেমা|খেয়েছ|ঘুম|ভালোবাসা)/i.test(q);
+    if (!isSmallTalkish && tokenize(topicToSearch).length >= 1) {
+      const loadEl = appendMsg('bot', `<span class="muted small">${outLang === 'bn' ? '🔍 যাচাইকৃত তথ্য খোঁজা হচ্ছে...' : '🔍 Searching verified knowledge...'}</span>`);
+      let wikiHit = await fetchWikipediaSummary(topicToSearch, outLang);
+      if (!wikiHit && outLang === 'bn') {
+        const enWiki = await fetchWikipediaSummary(topicToSearch, 'en');
+        if (enWiki) {
+          const tr = await translateText(enWiki.answer, 'bn');
+          wikiHit = {
+            source: '📚 যাচাইকৃত বিশ্বকোষ (বাংলা অনুবাদ)',
+            title: enWiki.title,
+            answer: tr || enWiki.answer,
+            detail: ''
+          };
+        }
+      }
+      if (wikiHit && loadEl) {
+        chatMemory.lastTopic = topicToSearch;
+        chatMemory.lastQuery = q;
+        chatMemory.lastHits = [wikiHit];
+        chatMemory.lastAnswerText = `${wikiHit.title}: ${wikiHit.answer}`;
+        loadEl.innerHTML = formatHitsHtml([wikiHit], outLang);
+        return;
+      }
+      if (loadEl) {
+        loadEl.innerHTML = buildOutOfScopeReply(outLang, ctx.nonIt);
+        return;
       }
     }
-    if (wikiHit && loadEl) {
-      chatMemory.lastTopic = topicToSearch;
-      chatMemory.lastQuery = q;
-      chatMemory.lastHits = [wikiHit];
-      chatMemory.lastAnswerText = `${wikiHit.title}: ${wikiHit.answer}`;
-      loadEl.innerHTML = formatHitsHtml([wikiHit], outLang);
-      return;
-    }
 
-    if (loadEl) {
-      loadEl.innerHTML = outLang === 'bn'
-        ? `<strong>🔍 সরাসরি যাচাইকৃত তথ্য পাওয়া যায়নি</strong><p class="small muted" style="margin:4px 0 0;">ভুল তথ্য না দেওয়ার জন্য অনুমান করা হয়নি। মূল শব্দ দিয়ে জিজ্ঞাসা করো (যেমন: <em>সন্ধি, কারক, NSI, SMC, RTGS, Profit, Constitution</em>)।</p>`
-        : `<strong>🔍 No Verified Match Found</strong><p class="small muted" style="margin:4px 0 0;">To stay 100% accurate, I never guess. Try a core keyword (e.g., <em>NSI, SMC, RTGS, Subnetting, SQL, Profit, Constitution, কারক</em>).</p>`;
-    }
+    appendMsg('bot', buildOutOfScopeReply(outLang, ctx.nonIt));
   }
 
   function updateAILanguageUI() {
