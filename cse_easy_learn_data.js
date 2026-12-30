@@ -306,3 +306,4 @@ WHERE salary < (SELECT MAX(salary) FROM emp);`,
     trap: 'Session সার্ভারের মেমোরিতে থাকে, Cookie ব্রাউজারে থাকে, আর JWT (JSON Web Token) সম্পূর্ণ Stateless!'
   }
 ];
+
