@@ -712,9 +712,21 @@
     return null;
   }
 
+  function buildCleanWebQuery(raw) {
+    const norm = normalizeQuery(raw);
+    const cleaned = norm
+      .replace(/[^\w\u0980-\u09FF\s-]/g, ' ')
+      .split(/\s+/)
+      .filter(w => w.length >= 2 && !STOP_WORDS.has(w.toLowerCase()))
+      .join(' ')
+      .trim();
+    return cleaned || norm;
+  }
+
   async function fetchWikipediaSummary(query, lang) {
     const wikiLang = lang === 'bn' ? 'bn' : 'en';
-    const cleanQ = normalizeQuery(query);
+    const cleanQ = buildCleanWebQuery(query);
+    if (!cleanQ) return null;
     try {
       // Use full-text Wikipedia search (list=search) so natural questions work accurately!
       const searchUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQ)}&srlimit=1&utf8=1&format=json&origin=*`;
@@ -739,7 +751,8 @@
   }
 
   async function fetchDuckDuckGoAnswer(query) {
-    const cleanQ = normalizeQuery(query);
+    const cleanQ = buildCleanWebQuery(query);
+    if (!cleanQ) return null;
     try {
       const res = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQ)}&format=json&no_html=1&skip_disambig=1`);
       if (!res.ok) return null;
@@ -772,14 +785,16 @@
     chipsEl.innerHTML = chips.map(c => `<button type="button" class="ai-chip" data-ai-chip="${esc(c)}">${esc(c)}</button>`).join('');
   }
 
-  function buildFollowUpBar(outLang) {
+  function buildFollowUpBar(outLang, googleQuery = '') {
     const isBn = outLang === 'bn';
+    const gUrl = googleQuery ? `https://www.google.com/search?q=${encodeURIComponent(googleQuery)}` : '';
     return `
       <div class="ai-followups">
         <button type="button" class="ai-fbtn" data-ai-chip="${isBn ? 'English e dao' : 'Bangla te dao'}">${isBn ? '🇬🇧 English-এ দেখো' : '🇧🇩 বাংলায় দেখো'}</button>
         <button type="button" class="ai-fbtn" data-ai-chip="shortcut dao">${isBn ? '⚡ শর্টকাট' : '⚡ Shortcut'}</button>
         <button type="button" class="ai-fbtn" data-ai-chip="practice mcq dao">${isBn ? '❓ MCQ প্র্যাকটিস' : '❓ Practice MCQs'}</button>
         <button type="button" class="ai-fbtn" data-ai-chip="aro detail dao">${isBn ? '📖 আরও জানো' : '📖 More Detail'}</button>
+        ${gUrl ? `<a class="ai-fbtn" href="${gUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🔎 ${isBn ? 'Google-এ দেখুন' : 'Verify on Google'}</a>` : ''}
       </div>
     `;
   }
@@ -795,7 +810,7 @@
     return div;
   }
 
-  function formatHitsHtml(hits, outLang) {
+  function formatHitsHtml(hits, outLang, googleQuery = '') {
     const body = hits.map(h => `
       <div class="ai-hit">
         <div class="ai-badge">${esc(h.source)}</div>
@@ -804,7 +819,7 @@
         ${h.detail ? `<div class="ai-detail">💡 ${esc(h.detail)}</div>` : ''}
       </div>
     `).join('');
-    return body + buildFollowUpBar(outLang);
+    return body + buildFollowUpBar(outLang, googleQuery || chatMemory.lastTopic);
   }
 
   async function handleAsk(rawQuery) {
@@ -957,27 +972,22 @@
       return;
     }
 
-    // 5. Verified Live Web Knowledge Fallback (DuckDuckGo + Wikipedia Full-Text Search, merged cleanly)
+    // 5. Verified Live Web Knowledge Fallback (Parallel DuckDuckGo + Wikipedia BN/EN with cleaned query)
     const isSmallTalkish = /(tumi|tomar|ami|amar|love|movie|song|gaan|khabar|khaicho|ghum|gf|bf|weather|joke|গল্প|গান|সিনেমা|খেয়েছ|ঘুম|ভালোবাসা)/i.test(q);
-    const cleanWebQuery = normalizeQuery(topicToSearch);
-    if (!isSmallTalkish && tokenize(cleanWebQuery).length >= 1) {
+    const cleanWebQuery = buildCleanWebQuery(topicToSearch);
+    if (!isSmallTalkish && cleanWebQuery.length >= 2) {
       const loadEl = appendMsg('bot', `<span class="muted small">${outLang === 'bn' ? '🌐 যাচাইকৃত ওয়েব ও স্টাডি ডেটা থেকে উত্তর খোঁজা হচ্ছে...' : '🌐 Searching verified web & study knowledge...'}</span>`);
-      let webHit = await fetchDuckDuckGoAnswer(cleanWebQuery);
-      if (!webHit) webHit = await fetchWikipediaSummary(cleanWebQuery, outLang);
-      if (!webHit && outLang === 'bn') {
-        const enWiki = await fetchWikipediaSummary(cleanWebQuery, 'en');
-        if (enWiki) {
-          const tr = await translateText(enWiki.answer, 'bn');
-          webHit = {
-            source: '🌐 যাচাইকৃত ওয়েব তথ্য (বাংলা অনুবাদ)',
-            title: enWiki.title,
-            answer: tr || enWiki.answer,
-            detail: ''
-          };
-        }
-      } else if (webHit && outLang === 'bn' && !hasBanglaScript(webHit.answer)) {
+      const [ddgHit, wikiPrimary, wikiEn] = await Promise.all([
+        fetchDuckDuckGoAnswer(cleanWebQuery),
+        fetchWikipediaSummary(cleanWebQuery, outLang),
+        outLang === 'bn' ? fetchWikipediaSummary(cleanWebQuery, 'en') : Promise.resolve(null)
+      ]);
+      let webHit = ddgHit || wikiPrimary || wikiEn;
+      if (webHit && outLang === 'bn' && !hasBanglaScript(webHit.answer)) {
         const tr = await translateText(webHit.answer, 'bn');
-        if (tr) webHit.answer = tr;
+        if (tr) {
+          webHit = { ...webHit, source: '🌐 যাচাইকৃত ওয়েব তথ্য (বাংলা অনুবাদ)', answer: tr };
+        }
       }
       if (webHit && loadEl) {
         chatMemory.lastTopic = cleanWebQuery;
@@ -985,7 +995,7 @@
         chatMemory.lastHits = [webHit];
         chatMemory.lastAltLang = null;
         chatMemory.lastAnswerText = `${webHit.title}: ${webHit.answer}`;
-        loadEl.innerHTML = formatHitsHtml([webHit], outLang);
+        loadEl.innerHTML = formatHitsHtml([webHit], outLang, cleanWebQuery);
         return;
       }
       if (loadEl) {
