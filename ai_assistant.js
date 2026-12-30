@@ -41,12 +41,15 @@
     [/\b(khudrotom|choto|chototomo|ক্ষুদ্রতম|সবচেয়ে\s*ছোট)\b/gi, 'smallest'],
     [/\b(rajdhani|রাজধানী)\b/gi, 'capital'],
     [/\b(nodi|nod|নদী)\b/gi, 'river'],
-    [/\b(prodhanmontri|প্রধানমন্ত্রী)\b/gi, 'prime minister'],
-    [/\b(rashtropoti|রাষ্ট্রপতি)\b/gi, 'president'],
+    [/\b(prodhan\s*montr[iy]|prodhanmontr[iy]|pradhan\s*mantr[iy]|প্রধানমন্ত্রী|pm)\b/gi, 'prime minister'],
+    [/\b(govement|goverment|governmnt|gvt|govt|sorkar|shorkar|সরকার)\b/gi, 'government'],
+    [/\b(bortoman|bartoman|present|current|now|ekhon|বর্তমান)\b/gi, 'current'],
+    [/\b(rashtropoti|rashtrapati|রাষ্ট্রপতি)\b/gi, 'president'],
+    [/\b(ortho\s*montr[iy]|orthomontr[iy]|অর্থমন্ত্রী)\b/gi, 'finance minister'],
     [/\b(songbidhan|সংবিধান)\b/gi, 'constitution'],
     [/\b(muktijuddho|মুক্তিযুদ্ধ)\b/gi, 'liberation war'],
     [/\b(knta|konta|kon\s*ta|koyta|koita)\b/gi, ''],
-    [/\b(bangladesh\s*er|bd\s*er|বাংলাদেশের)\b/gi, 'bangladesh']
+    [/\b(bangladesh\s*er|bd\s*er|bd|বাংলাদেশের)\b/gi, 'bangladesh']
   ];
 
   function normalizeQuery(raw) {
@@ -122,6 +125,32 @@
         title: 'Longest, Widest & Deepest Rivers of Bangladesh',
         answer: '✅ Deepest & Longest (internal): Meghna\n✅ Widest: Jamuna / Meghna\n✅ Smallest river: Gobra (Panchagarh, 4 km)',
         detail: 'Padma, Jamuna, and Meghna are the three major river systems of Bangladesh.'
+      }
+    },
+    {
+      test: q => /bangladesh/.test(q) && /\b(prime minister|government)\b/.test(q),
+      bn: {
+        title: 'বাংলাদেশের বর্তমান প্রধানমন্ত্রী ও সরকার (২০২৬)',
+        answer: '✅ বর্তমান প্রধানমন্ত্রী: তারেক রহমান (বিএনপি নেতৃত্বাধীন সরকার — ত্রয়োদশ জাতীয় সংসদ নির্বাচন ১২ ফেব্রুয়ারি ২০২৬)।\n✅ সরকারের সাংবিধানিক নাম: গণপ্রজাতন্ত্রী বাংলাদেশ সরকার (Government of the People\'s Republic of Bangladesh)।',
+        detail: 'পূর্ববর্তী অন্তর্বর্তীকালীন সরকারের প্রধান উপদেষ্টা ছিলেন ড. মুহাম্মদ ইউনূস (শপথ: ৮ আগস্ট ২০২৪)। বর্তমান অর্থমন্ত্রী: আমীর খসরু মাহমুদ চৌধুরী (FY ২০২৬–২৭ বাজেট: ৯.৩৮ লক্ষ কোটি টাকা)।'
+      },
+      en: {
+        title: 'Current Prime Minister & Government of Bangladesh (2026)',
+        answer: '✅ Current Prime Minister: Tarique Rahman (BNP-led government, following the 13th National Parliament Election on 12 February 2026).\n✅ Official Name of Government: Government of the People\'s Republic of Bangladesh.',
+        detail: 'Previous Interim Govt Chief Adviser: Dr. Muhammad Yunus (sworn in 8 August 2024). Finance Minister: Amir Khosru Mahmud Chowdhury (FY 2026–27 Budget: Tk. 9.38 lakh crore).'
+      }
+    },
+    {
+      test: q => /bangladesh/.test(q) && /\bpresident\b/.test(q),
+      bn: {
+        title: 'বাংলাদেশের রাষ্ট্রপতি',
+        answer: '✅ বাংলাদেশের রাষ্ট্রপতি (২২তম): মো. সাহাবুদ্দিন (দায়িত্ব গ্রহণ: ২৪ এপ্রিল ২০২৩)।',
+        detail: 'সংবিধানের অনুচ্ছেদ ৪৮ অনুযায়ী রাষ্ট্রপতি রাষ্ট্রপ্রধান ও সশস্ত্র বাহিনীর সর্বাধিনায়ক (মেয়াদ ৫ বছর)।'
+      },
+      en: {
+        title: 'President of Bangladesh',
+        answer: '✅ 22nd President of Bangladesh: Mohammed Shahabuddin (assumed office 24 April 2023).',
+        detail: 'Under Article 48 of the Constitution, the President is the Head of State elected for a 5-year term.'
       }
     },
     {
