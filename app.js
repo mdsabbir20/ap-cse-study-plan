@@ -162,6 +162,7 @@
     completedPapers: {},
     collapsedPapers: {},
     completedRules: {},
+    easyLearnDone: {},
     completedShortcuts: {},
     completedViva: {},
     examDates: { petrobangla: '', kuet: '' },
@@ -197,7 +198,8 @@
 
   // Subject Module Workspace state
   let activeModuleSubj = 'CSE';
-  let activeModuleSubtab = 'rules';
+  let activeModuleSubtab = 'easy';
+  let easyChapterFilter = 'all';
   // Dedicated Non-IT Exam Tracks state (NSI, Primary, Headmaster, BCS)
   let activeTrackId = 'nsi';
   let activeTrackSubtab = 'study';
@@ -1384,6 +1386,18 @@
     `;
 
     // 3. Sub-tab counts & active highlight
+    const easyBtn = document.getElementById('subEasyBtn');
+    const easyAll = typeof CSE_EASY_LEARN !== 'undefined' ? CSE_EASY_LEARN : [];
+    const easyDoneCnt = easyAll.filter(x => (state.easyLearnDone || {})[x.id]).length;
+    if (easyBtn) {
+      easyBtn.hidden = mod.id !== 'CSE' || isNonItOnly();
+      const ezCntEl = document.getElementById('subEasyCount');
+      if (ezCntEl) ezCntEl.textContent = `${easyDoneCnt}/${easyAll.length}`;
+    }
+    if (activeModuleSubtab === 'easy' && (mod.id !== 'CSE' || isNonItOnly())) {
+      activeModuleSubtab = 'rules';
+    }
+
     document.getElementById('subRulesCount').textContent = `${rulesDone}/${rules.length}`;
     document.getElementById('subFcCount').textContent = `${fcDone}/${fcs.length}`;
     document.getElementById('subScCount').textContent = scs.length;
@@ -1397,12 +1411,74 @@
 
     // 4. Render active sub-tab stage
     const stage = document.getElementById('moduleStage');
-    if (activeModuleSubtab === 'rules') renderModuleRules(stage, rules, mcqs, mod);
+    if (activeModuleSubtab === 'easy') renderModuleEasyLearn(stage, mcqs);
+    else if (activeModuleSubtab === 'rules') renderModuleRules(stage, rules, mcqs, mod);
     else if (activeModuleSubtab === 'flashcards') renderModuleFlashcards(stage, fcs);
     else if (activeModuleSubtab === 'shortcuts') renderModuleShortcuts(stage, scs);
     else if (activeModuleSubtab === 'notes') renderModuleNotes(stage, notes);
     else if (activeModuleSubtab === 'mcq') renderModuleMCQs(stage, mcqs);
     else if (activeModuleSubtab === 'written') renderModuleWritten(stage, wrs);
+  }
+
+  function renderModuleEasyLearn(stage, mcqs) {
+    const items = typeof CSE_EASY_LEARN !== 'undefined' ? CSE_EASY_LEARN : [];
+    const doneMap = state.easyLearnDone || {};
+    const doneCnt = items.filter(x => doneMap[x.id]).length;
+    const pct = items.length ? Math.round((doneCnt / items.length) * 100) : 0;
+    const chapters = ['all', ...new Set(items.map(x => x.chapter))];
+    const filtered = easyChapterFilter === 'all' ? items : items.filter(x => x.chapter === easyChapterFilter);
+
+    stage.innerHTML = `
+      <div class="card qa-toolbar" style="margin-bottom:16px; border-left:4px solid var(--primary);">
+        <div class="qa-toolbar-top">
+          <div>
+            <span class="eyebrow">Beginner-Friendly Visual CSE Guide • Zero Jargon</span>
+            <h3>💡 CSE Easy Learn (সহজে বুঝো) — ${doneCnt}/${items.length} Topics Understood (${pct}%)</h3>
+            <p class="muted small">প্রতিটা কঠিন CSE টপিক বাস্তব উদাহরণ + ৩ ধাপের সহজ ব্যাখ্যা + পরীক্ষার শর্টকাট দিয়ে সাজানো। আগে এখান থেকে বুঝে নাও, তারপর নিচের বাটনে ক্লিক করে MCQ প্র্যাকটিস করো!</p>
+          </div>
+        </div>
+        <div class="progress-bar sm" style="margin:10px 0 12px;"><div class="progress-fill green" style="width:${pct}%"></div></div>
+        <div class="phase-pills">
+          ${chapters.map(ch => `
+            <button class="pill ${easyChapterFilter === ch ? 'active' : ''}" data-easy-ch="${escapeHtml(ch)}">
+              ${ch === 'all' ? `All Topics (${items.length})` : escapeHtml(ch)}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="easy-learn-grid">
+        ${filtered.map(item => {
+          const ok = !!doneMap[item.id];
+          const chMcqCnt = mcqs.filter(q => q.topic === item.chapter).length;
+          return `
+            <article class="easy-card ${ok ? 'understood' : ''}">
+              <div class="easy-card-head">
+                <div>
+                  <div class="badges">
+                    <span class="badge badge-dept">${item.icon} ${escapeHtml(item.chapter)}</span>
+                    <span class="badge badge-high">${escapeHtml(item.level)}</span>
+                  </div>
+                  <h4>${escapeHtml(item.title)}</h4>
+                </div>
+              </div>
+              <p class="easy-plain"><strong>🧠 আসল কথা:</strong> ${escapeHtml(item.plain)}</p>
+              <div class="easy-analogy">${escapeHtml(item.analogy)}</div>
+              <pre class="easy-steps">${escapeHtml(item.steps)}</pre>
+              <div class="easy-shortcut"><strong>🎯 পরীক্ষার শর্টকাট:</strong> ${escapeHtml(item.shortcut)}</div>
+              <div class="easy-trap"><strong>🚫 সাবধান (Trap):</strong> ${escapeHtml(item.trap)}</div>
+              <div class="easy-card-foot">
+                <label class="toggle-inline">
+                  <input type="checkbox" data-easy-done="${item.id}" ${ok ? 'checked' : ''} />
+                  ${ok ? '✅ বুঝেছি' : 'Mark Understood'}
+                </label>
+                <button class="btn btn-sm btn-primary" data-easy-practice="${escapeHtml(item.chapter)}">❓ Practice MCQs${chMcqCnt ? ` (${chMcqCnt})` : ''} →</button>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
   }
 
   function renderModuleFlashcards(stage, fcs) {
@@ -3882,7 +3958,10 @@
     // Home Subject Cards -> Open Dedicated Subject Module
     document.getElementById('homeSubjectCards').addEventListener('click', e => {
       const card = e.target.closest('[data-open-module]');
-      if (card) openSubjectModule(card.dataset.openModule, 'rules');
+      if (card) {
+        const sid = card.dataset.openModule;
+        openSubjectModule(sid, sid === 'CSE' ? 'easy' : 'rules');
+      }
     });
 
     // Past Papers In-App Practice Hub Controls
@@ -3930,6 +4009,22 @@
     // Delegated events inside Subject Module Stage
     const stage = document.getElementById('moduleStage');
     stage.addEventListener('click', e => {
+      // Easy Learn chapter filter & direct MCQ practice jump
+      const ezCh = e.target.closest('[data-easy-ch]');
+      if (ezCh) {
+        easyChapterFilter = ezCh.dataset.easyCh;
+        renderSubjectModuleWorkspace();
+        return;
+      }
+      const ezPrac = e.target.closest('[data-easy-practice]');
+      if (ezPrac) {
+        activeModuleSubtab = 'mcq';
+        modMcqTopic = ezPrac.dataset.easyPractice;
+        modMcqLimit = 30;
+        renderSubjectModuleWorkspace();
+        window.scrollTo({ top: 180, behavior: 'smooth' });
+        return;
+      }
       // Jump from Rule card -> Practice Chapter MCQs
       const jumpRuleBtn = e.target.closest('[data-jump-rule-mcq]');
       if (jumpRuleBtn) {
@@ -4042,6 +4137,14 @@
     });
 
     stage.addEventListener('change', e => {
+      if (e.target.matches('[data-easy-done]')) {
+        state.easyLearnDone = state.easyLearnDone || {};
+        state.easyLearnDone[e.target.dataset.easyDone] = e.target.checked;
+        touchStudyStreak();
+        saveState();
+        renderSubjectModuleWorkspace();
+        return;
+      }
       if (e.target.matches('[data-rule-done]')) {
         state.completedRules = state.completedRules || {};
         state.completedRules[e.target.dataset.ruleDone] = e.target.checked;
