@@ -767,7 +767,9 @@
     if (guestTxt) guestTxt.innerHTML = t('guestBannerText');
     const qSearch = document.getElementById('homeQuickSearch');
     if (qSearch) qSearch.placeholder = t('homeQuickSearchPh');
+    applyTheme();
     renderAuthUI();
+    if (window.StudyAIAssistant) window.StudyAIAssistant.refreshUI();
   }
 
   function escapeHtml(str) {
@@ -840,7 +842,7 @@
   // ==================== THEME & NAVIGATION ====================
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
-    document.getElementById('themeToggleBtn').textContent = state.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    document.getElementById('themeToggleBtn').textContent = state.theme === 'dark' ? t('themeLight') : t('themeDark');
   }
 
   function switchTab(tabName) {
@@ -5077,6 +5079,28 @@
     renderResources();
     renderResources();
     bindEvents();
+    window.STUDY_AI_CONTEXT = () => {
+      const nonIt = isNonItOnly();
+      const trackGuides = [];
+      if (typeof NONIT_TRACK_STUDY_GUIDES !== 'undefined') {
+        Object.values(NONIT_TRACK_STUDY_GUIDES).forEach(tr => {
+          tr.guides.forEach(g => trackGuides.push({ trackTitle: tr.shortTitle, ...g }));
+        });
+      }
+      return {
+        lang: state.lang === 'bn' ? 'bn' : 'en',
+        nonIt,
+        mcqs: getAllowedMcqs(),
+        rules: getAllowedRules(),
+        shortcuts: getAllowedShortcuts(),
+        flashcards: getAllowedFlashcards(),
+        written: getAllowedWritten(),
+        papers: getActivePastPapersArchive(),
+        easyLearn: nonIt ? [] : (typeof CSE_EASY_LEARN !== 'undefined' ? CSE_EASY_LEARN : []),
+        trackGuides
+      };
+    };
+    if (window.StudyAIAssistant) window.StudyAIAssistant.refreshUI();
   }
 
   init();

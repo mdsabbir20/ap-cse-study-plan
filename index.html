@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Petrobangla &amp; KUET — Assistant Programmer (CSE) Complete Prep Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20261230o" />
+  <link rel="stylesheet" href="styles.css?v=20261230r" />
 </head>
 <body>
   <!-- Top Header -->
@@ -364,8 +364,8 @@
             <p class="muted small">Je kono MCQ (Subject Module ba Timed Mock Exam-e) vhul korlei ekhane auto-save hobe! Ekhane abar try kore sothik korle vault theke remove korte parba.</p>
           </div>
           <div class="qa-right-controls">
-            <button class="btn btn-primary" id="startWrongRetestBtn">⏱️ Timed Re-Test on Wrong Qs</button>
-            <button class="btn btn-sm btn-danger" id="clearWrongVaultBtn">🗑 Clear Vault</button>
+            <button class="btn btn-primary" id="startWrongRetestBtn" data-i18n="wrongRetestBtn">⏱️ Timed Re-Test on Wrong Qs</button>
+            <button class="btn btn-sm btn-danger" id="clearWrongVaultBtn" data-i18n="clearWrongBtn">🗑 Clear Vault</button>
           </div>
         </div>
         <div class="qa-controls-row">
@@ -461,7 +461,7 @@
           <p class="muted small" data-i18n="customExamSub">Je kono Subject ba specific Chapter select kore nijer timer-e exam dao:</p>
           <div class="custom-exam-form">
             <label>
-              <span class="small muted">Subject</span>
+              <span class="small muted" data-i18n="customSubjLbl">Subject</span>
               <select id="examCustomSubj" class="select-input">
                 <option value="all">All Subjects (Mixed)</option>
                 <option value="CSE" data-cse-only>💻 CSE Subjective</option>
@@ -472,13 +472,13 @@
               </select>
             </label>
             <label>
-              <span class="small muted">Chapter / Topic</span>
+              <span class="small muted" data-i18n="customTopicLbl">Chapter / Topic</span>
               <select id="examCustomTopic" class="select-input">
                 <option value="all">All Chapters in Subject</option>
               </select>
             </label>
             <label>
-              <span class="small muted">Questions</span>
+              <span class="small muted" data-i18n="customCountLbl">Questions</span>
               <select id="examCustomCount" class="select-input">
                 <option value="10">10 Questions</option>
                 <option value="20" selected>20 Questions</option>
@@ -488,7 +488,7 @@
               </select>
             </label>
             <label>
-              <span class="small muted">Time Limit</span>
+              <span class="small muted" data-i18n="customTimeLbl">Time Limit</span>
               <select id="examCustomTime" class="select-input">
                 <option value="5">5 Minutes</option>
                 <option value="10">10 Minutes</option>
@@ -499,7 +499,7 @@
               </select>
             </label>
             <label>
-              <span class="small muted">Negative Marking</span>
+              <span class="small muted" data-i18n="customNegLbl">Negative Marking</span>
               <select id="examCustomNeg" class="select-input">
                 <option value="0">0 (No Negative)</option>
                 <option value="0.25" selected>-0.25 (Standard)</option>
@@ -507,7 +507,7 @@
               </select>
             </label>
             <div class="custom-exam-btn-wrap">
-              <button class="btn btn-primary" id="startCustomExamBtn" style="width:100%; justify-content:center;">🚀 Start Custom Exam</button>
+              <button class="btn btn-primary" id="startCustomExamBtn" style="width:100%; justify-content:center;" data-i18n="startCustomExamBtn">🚀 Start Custom Exam</button>
             </div>
           </div>
           <p class="muted small" id="customExamPoolInfo" style="margin-top: 8px;"></p>
@@ -516,7 +516,7 @@
         <div class="card">
           <div class="advisor-head">
             <h3 data-i18n="examHistoryTitle">📜 Past Mock Exam History</h3>
-            <button class="btn btn-sm btn-ghost" id="clearExamHistoryBtn">Clear History</button>
+            <button class="btn btn-sm btn-ghost" id="clearExamHistoryBtn" data-i18n="clearHistoryBtn">Clear History</button>
           </div>
           <div id="examHistoryContainer"></div>
         </div>
@@ -707,12 +707,12 @@
             <h3 data-i18n="resourcesBackupTitle">💾 Save / Backup Your Progress</h3>
             <p class="muted small">Progress auto-saves in this browser's localStorage. Export a JSON backup anytime to sync between Mobile &amp; Laptop.</p>
             <div class="backup-actions">
-              <button class="btn btn-primary" id="exportBtn">⬇ Export Progress (JSON)</button>
+              <button class="btn btn-primary" id="exportBtn" data-i18n="exportBtn">⬇ Export Progress (JSON)</button>
               <label class="btn btn-ghost file-btn">
-                ⬆ Import Backup
+                <span data-i18n="importBtn">⬆ Import Backup</span>
                 <input type="file" id="importInput" accept="application/json" hidden />
               </label>
-              <button class="btn btn-danger" id="resetProgressBtn">🗑 Reset All Progress</button>
+              <button class="btn btn-danger" id="resetProgressBtn" data-i18n="resetProgressBtn">🗑 Reset All Progress</button>
             </div>
           </div>
         </div>
@@ -738,11 +738,11 @@
 
       <form id="loginForm" class="auth-form" autocomplete="on">
         <label class="auth-field">
-          <span class="small"><strong>Username or Email</strong></span>
+          <span class="small"><strong data-i18n="loginUserLbl">Username or Email</strong></span>
           <input type="text" id="loginUsername" class="search-input" placeholder="e.g. sabbir or mithun" required autocomplete="username" />
         </label>
         <label class="auth-field">
-          <span class="small"><strong>Password</strong></span>
+          <span class="small"><strong data-i18n="loginPwdLbl">Password</strong></span>
           <div class="pwd-wrap">
             <input type="password" id="loginPassword" class="search-input" placeholder="Enter your password" required autocomplete="current-password" />
             <button type="button" class="btn-icon pwd-eye" id="togglePwdBtn" title="Show / Hide Password">👁</button>
@@ -750,8 +750,8 @@
         </label>
         <div class="auth-error" id="loginErrorMsg" hidden>Invalid username or password. Please try again.</div>
         <div class="auth-actions">
-          <button type="submit" class="btn btn-primary" style="flex:1; justify-content:center;">🔐 Sign In to My Account</button>
-          <button type="button" class="btn btn-ghost" id="continueGuestBtn">Continue as Guest</button>
+          <button type="submit" class="btn btn-primary" style="flex:1; justify-content:center;" data-i18n="loginSubmitBtn">🔐 Sign In to My Account</button>
+          <button type="button" class="btn btn-ghost" id="continueGuestBtn" data-i18n="continueGuestBtn">Continue as Guest</button>
         </div>
       </form>
     </div>
@@ -857,6 +857,37 @@
 
   <button class="back-to-top" id="backToTopBtn" title="Back to Top" hidden>↑ Top</button>
 
+  <!-- Floating Verified AI Study Assistant -->
+  <button class="ai-fab" id="aiFabBtn" aria-label="Open AI Study Assistant">🤖 AI Tutor</button>
+  <aside class="ai-drawer" id="aiDrawer" hidden aria-label="AI Study Assistant">
+    <div class="ai-drawer-head">
+      <strong id="aiPanelTitle">🤖 AI Study Assistant (100% Verified)</strong>
+      <div class="ai-head-actions">
+        <button type="button" class="ai-head-btn" id="aiKeyBtn" title="Optional: Add your own Gemini API key for open-ended questions">⚙️ API</button>
+        <button type="button" class="ai-head-btn" id="aiCloseBtn" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="ai-key-box" id="aiKeyBox" hidden>
+      <span class="small muted">Optional: Paste your free Gemini API key (saved only in your browser) for open-ended AI answers. Without a key, Built-in 100% Verified Study Bank works offline!</span>
+      <input type="password" id="aiKeyInput" class="search-input" placeholder="AIza..." />
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-sm btn-primary" id="aiSaveKeyBtn">Save Key</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="aiClearKeyBtn">Clear Key</button>
+      </div>
+    </div>
+    <div class="ai-chips" id="aiQuickChips"></div>
+    <div class="ai-messages" id="aiMessages">
+      <div class="ai-msg bot">
+        <div class="ai-badge">✅ 100% Verified Study Tutor</div>
+        <div>যেকোনো প্রশ্ন জিজ্ঞাসা করো — আমি যাচাইকৃত স্টাডি ব্যাংক (15,591+ MCQ, Rules, Easy Learn, NSI, Primary, Headmaster, Bangladesh Bank &amp; BCS) থেকে ১০০% সঠিক উত্তর ও ব্যাখ্যা দেব!</div>
+      </div>
+    </div>
+    <form class="ai-form" id="aiForm">
+      <input type="text" id="aiInput" class="search-input" placeholder="Ask any study question..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-sm" id="aiSendBtn">Ask</button>
+    </form>
+  </aside>
+
   <script src="data.js?v=20261229j"></script>
   <script src="study_mastery_data.js?v=20261229j"></script>
   <script src="deep_notes_data.js?v=20261229j"></script>
@@ -892,11 +923,12 @@
   <script src="qa_15k_gk.js?v=20261230a"></script>
   <script src="rules_and_gaps_complete.js?v=20261230d"></script>
   <script src="roadmap_30_days.js?v=20261230d"></script>
-  <script src="i18n.js?v=20261230q"></script>
+  <script src="i18n.js?v=20261230r"></script>
   <script src="qa_nonit_general_exams_pack.js?v=20261230m"></script>
   <script src="nonit_exam_tracks_data.js?v=20261230m"></script>
   <script src="qa_bangladesh_bank_pack.js?v=20261230p"></script>
   <script src="cse_easy_learn_data.js?v=20261230n"></script>
-  <script src="app.js?v=20261230q"></script>
+  <script src="app.js?v=20261230r"></script>
+  <script src="ai_assistant.js?v=20261230r"></script>
 </body>
 </html>
