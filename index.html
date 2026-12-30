@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Petrobangla &amp; KUET — Assistant Programmer (CSE) Complete Prep Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20261230z23" />
+  <link rel="stylesheet" href="styles.css?v=20261230z25" />
 </head>
 <body class="auth-locked">
   <!-- Top Header (Minimal, Zero-Scroll Navigation) -->
@@ -795,20 +795,41 @@
     </section>
   </main>
 
-  <!-- Mandatory Account Sign-In Gate (Authorized Users Only — No Guest Mode) -->
+  <!-- Mandatory Account Sign-In Gate (Authorized Users Only — Exam Hall Atmosphere) -->
   <div class="modal-backdrop auth-gate-backdrop" id="loginModal">
+    <!-- Subtle Exam-Hall Blueprint & Floating Academic Watermarks -->
+    <div class="auth-exam-bg" aria-hidden="true">
+      <span class="exam-float ef-1">O(log n)</span>
+      <span class="exam-float ef-2">SELECT * FROM</span>
+      <span class="exam-float ef-3">⏱️ 60:00</span>
+      <span class="exam-float ef-4">A ◉ B ○ C ○ D ○</span>
+      <span class="exam-float ef-5">192.168.10.64/26</span>
+      <span class="exam-float ef-6">a² + b² = c²</span>
+      <span class="exam-float ef-7">🎯 TARGET: TOP MERIT</span>
+      <span class="exam-float ef-8">শুদ্ধ বানান • সন্ধি • কারক</span>
+      <span class="exam-float ef-9">∑ 16,700+ MCQs</span>
+      <span class="exam-float ef-10">ACID • 3NF • TCP/IP</span>
+    </div>
+
     <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
       <div class="modal-header">
         <div class="brand">
           <div class="brand-logo" aria-hidden="true">AP</div>
           <div>
-            <span class="eyebrow">Private Study Hub • Authorized Users Only</span>
+            <span class="eyebrow">🎓 Exam Preparation Portal • Authorized Access</span>
             <h3 id="loginModalTitle" data-i18n="loginModalTitle">Sign In to Access Your Study Hub</h3>
           </div>
         </div>
       </div>
 
-      <p class="muted small" style="margin-bottom: 14px;">Sign in with your authorized account credentials to access your Study Roadmap, Mock Exams, PDF Library, Progress Tracker &amp; Wrong Vault.</p>
+      <div class="auth-exam-badges">
+        <span>📝 16,700+ MCQs</span>
+        <span>🚀 30-Day Roadmap</span>
+        <span>⏱️ Live Mocks</span>
+        <span>🎤 Viva &amp; Practical</span>
+      </div>
+
+      <p class="muted small" style="margin-bottom: 14px;">Sign in with your authorized account credentials to enter your focused exam preparation workspace.</p>
 
       <form id="loginForm" class="auth-form" autocomplete="on">
         <label class="auth-field">
