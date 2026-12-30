@@ -138,27 +138,28 @@
 
         <!-- Exam Countdown & Daily Routine Card -->
         <div class="card side-card">
-          <h3>⏳ Exam Countdowns</h3>
-          <p class="muted small">Date announce hole ekhane set kore rakho:</p>
-          <div class="countdown-list">
-            <div class="countdown-item">
-              <div class="countdown-head">
-                <strong>Petrobangla</strong>
-                <span class="countdown-days" id="petroDaysLeft">Set date</span>
+          <div data-cse-only>
+            <h3>⏳ Exam Countdowns</h3>
+            <p class="muted small">Date announce hole ekhane set kore rakho:</p>
+            <div class="countdown-list">
+              <div class="countdown-item">
+                <div class="countdown-head">
+                  <strong>Petrobangla</strong>
+                  <span class="countdown-days" id="petroDaysLeft">Set date</span>
+                </div>
+                <input type="date" id="petroDateInput" class="date-input" aria-label="Petrobangla exam date" />
               </div>
-              <input type="date" id="petroDateInput" class="date-input" aria-label="Petrobangla exam date" />
-            </div>
-            <div class="countdown-item">
-              <div class="countdown-head">
-                <strong>KUET</strong>
-                <span class="countdown-days" id="kuetDaysLeft">Set date</span>
+              <div class="countdown-item">
+                <div class="countdown-head">
+                  <strong>KUET</strong>
+                  <span class="countdown-days" id="kuetDaysLeft">Set date</span>
+                </div>
+                <input type="date" id="kuetDateInput" class="date-input" aria-label="KUET exam date" />
               </div>
-              <input type="date" id="kuetDateInput" class="date-input" aria-label="KUET exam date" />
             </div>
+            <hr class="divider" />
           </div>
-
-          <hr class="divider" />
-          <h3>⏰ Daily 4.5-Hour Fast Formula</h3>
+          <h3>⏰ Daily Study Formula</h3>
           <ul class="routine-list">
             <li data-cse-only><span class="dot blue"></span><strong>2.5 hrs:</strong> CSE Module (Notes + Flashcards + Code/SQL)</li>
             <li><span class="dot green"></span><strong>1.5 hrs:</strong> Non-Dept Module (বাংলা / Eng / Math / GK)</li>
@@ -183,7 +184,7 @@
       </div>
 
       <!-- Collapsible Exam Analysis & Strategy (Keeps Home Clean & Focused!) -->
-      <details class="card analysis-accordion">
+      <details class="card analysis-accordion" data-cse-only>
         <summary class="analysis-accordion-summary">
           <span>📊 <strong>Deep Exam Pattern, ROI Analysis, Top 10 Guaranteed Topics &amp; 270-Hr Playbook</strong></span>
           <span class="badge badge-dept">Click to Expand / Collapse</span>
@@ -265,7 +266,7 @@
           <div>
             <span class="eyebrow" style="color: var(--purple);">20-Year Question Bank (2006–2025) • 100% In-App, No Links</span>
             <h2>📜 Past Papers — Question Bank &amp; Solutions</h2>
-            <p class="muted small">Petrobangla, Titas, BAPEX, GTCL, KUET, RUET, CUET, BUET Pattern, PGCB, BPDB, DESCO, BCC, BPSC, BCS &amp; Bangladesh Bank — সব প্রশ্ন সরাসরি এখানেই। নিচে ৩টা section থেকে যেকোনো একটা বেছে নাও।</p>
+            <p class="muted small" id="ppHeroSub">Petrobangla, Titas, BAPEX, GTCL, KUET, RUET, CUET, BUET Pattern, PGCB, BPDB, DESCO, BCC, BPSC, BCS &amp; Bangladesh Bank — সব প্রশ্ন সরাসরি এখানেই। নিচে ৩টা section থেকে যেকোনো একটা বেছে নাও।</p>
           </div>
           <button class="btn btn-primary" id="startPastPaperMockBtn">⏱️ Past Paper Mock (40 Qs • 30 min)</button>
         </div>
@@ -278,7 +279,7 @@
           <span class="pp-view-icon">❓</span>
           <span><strong>Past MCQ Practice</strong><small id="ppViewMcqCount">0 questions</small></span>
         </button>
-        <button class="pp-view-btn" data-pp-view="papers">
+        <button class="pp-view-btn" data-pp-view="papers" data-cse-only>
           <span class="pp-view-icon">📜</span>
           <span><strong>Year-wise Question Papers</strong><small id="ppViewPaperCount">0 papers</small></span>
         </button>
@@ -579,7 +580,7 @@
               <option value="Written">Written Focused</option>
               <option value="Both">Both MCQ &amp; Written</option>
             </select>
-            <select id="examFilter" class="select-input" aria-label="Filter by Target Exam">
+            <select id="examFilter" class="select-input" aria-label="Filter by Target Exam" data-cse-only>
               <option value="all">Both Exams</option>
               <option value="Petrobangla">Petrobangla Priority</option>
               <option value="KUET">KUET Priority</option>
@@ -766,10 +767,10 @@
           </ul>
         </section>
         <section class="cheat-box cheat-box-wide">
-          <h4>🌍 GK — Petrobangla, KUET, Constitution &amp; 2024–2026 Current Affairs</h4>
+          <h4 id="cheatGkHeading">🌍 GK — Petrobangla, KUET, Constitution &amp; 2024–2026 Current Affairs</h4>
           <ul>
-            <li><strong>Petrobangla:</strong> Est. <strong>26 Mar 1972</strong> (PO 27) • <strong>13 Subsidiaries</strong> (BAPEX, BGFCL, SGFL, GTCL, 6 Gas Dist., RPGCL, BCMCL, MGMCL) • 1st Gas Field: <strong>Haripur (1955)</strong> • Largest Reserve: <strong>Titas</strong> • Highest Producer: <strong>Bibiyana</strong> • 1st Offshore: <strong>Sangu</strong> • Recent Oil+Gas: <strong>Sylhet-10</strong> &amp; <strong>Bhola</strong> • LNG: <strong>Moheshkhali FSRU</strong> • Odorant: <strong>Ethyl Mercaptan</strong>.</li>
-            <li><strong>KUET:</strong> Est. 1967 → BIT Khulna 1986 → University <strong>1 Sep 2003</strong> (with RUET, CUET, DUET) • Location: Fulbarigate, Khulna.</li>
+            <li data-cse-only><strong>Petrobangla:</strong> Est. <strong>26 Mar 1972</strong> (PO 27) • <strong>13 Subsidiaries</strong> (BAPEX, BGFCL, SGFL, GTCL, 6 Gas Dist., RPGCL, BCMCL, MGMCL) • 1st Gas Field: <strong>Haripur (1955)</strong> • Largest Reserve: <strong>Titas</strong> • Highest Producer: <strong>Bibiyana</strong> • 1st Offshore: <strong>Sangu</strong> • Recent Oil+Gas: <strong>Sylhet-10</strong> &amp; <strong>Bhola</strong> • LNG: <strong>Moheshkhali FSRU</strong> • Odorant: <strong>Ethyl Mercaptan</strong>.</li>
+            <li data-cse-only><strong>KUET:</strong> Est. 1967 → BIT Khulna 1986 → University <strong>1 Sep 2003</strong> (with RUET, CUET, DUET) • Location: Fulbarigate, Khulna.</li>
             <li><strong>Constitution (16 Dec 1972):</strong> Art. 1 Republic • 3 Bangla • 7 Supremacy • 17 Free Edu • 27 Equality • 32 Life • 39 Speech • 65 Parliament (300+50) • 102 Writs • 118 EC • 127 CAG • 137 BPSC • 142 Amendment.</li>
             <li><strong>2024–2026 Recent Affairs:</strong> July Uprising <strong>5 Aug 2024</strong> • Interim Govt Dr. Yunus <strong>8 Aug 2024</strong> • 13th Election <strong>12 Feb 2026</strong> (PM <strong>Tarique Rahman</strong>) • FY 2026–27 Budget <strong>Tk. 9.38 Lakh Cr</strong> (FM Amir Khosru Mahmud Chowdhury) • LDC Graduation deferred to <strong>24 Nov 2029</strong> • BRICS newest full member: <strong>Indonesia (2025)</strong> • Nobel 2024 Physics AI (Hinton/Hopfield), Chem AlphaFold (Hassabis/Jumper), Lit Han Kang, Peace Nihon Hidankyo; 2025 Peace Machado, Lit Krasznahorkai.</li>
           </ul>
@@ -842,6 +843,6 @@
   <script src="rules_and_gaps_complete.js?v=20261230d"></script>
   <script src="roadmap_30_days.js?v=20261230d"></script>
   <script src="i18n.js?v=20261230d"></script>
-  <script src="app.js?v=20261230i"></script>
+  <script src="app.js?v=20261230j"></script>
 </body>
 </html>

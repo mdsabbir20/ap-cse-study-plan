@@ -453,6 +453,25 @@
         ? '📋 5-Minute Master Formula & Trap Cheat Sheet (Bangla, English, Math, GK)'
         : '📋 5-Minute Master Formula & Trap Cheat Sheet (All 5 Subjects)';
     }
+    const cheatGkHeading = document.getElementById('cheatGkHeading');
+    if (cheatGkHeading) {
+      cheatGkHeading.textContent = nonIt
+        ? '🌍 GK — Bangladesh, Constitution & 2024–2026 Current Affairs'
+        : '🌍 GK — Petrobangla, KUET, Constitution & 2024–2026 Current Affairs';
+    }
+    const ppHeroSub = document.getElementById('ppHeroSub');
+    if (ppHeroSub) {
+      if (!ppHeroSub.dataset.defaultText) ppHeroSub.dataset.defaultText = ppHeroSub.textContent;
+      ppHeroSub.textContent = nonIt
+        ? 'BCS, Bank & General Job Exam — Bangla, English, Math & GK past MCQs & written practice directly inside this app.'
+        : ppHeroSub.dataset.defaultText;
+    }
+    const qSearch = document.getElementById('homeQuickSearch');
+    if (qSearch && nonIt) {
+      qSearch.placeholder = isBn
+        ? '🔍 যেকোনো টপিক বা নিয়ম খুঁজো (বাংলা, English, Math, GK)...'
+        : '🔍 Quick find any topic or rule (Bangla, English, Math, GK)...';
+    }
     const footerP = document.querySelector('footer p');
     if (footerP) {
       if (!footerP.dataset.defaultHtml) footerP.dataset.defaultHtml = footerP.innerHTML;
@@ -463,12 +482,17 @@
 
     if (nonIt) {
       if (!isSubjectAllowed(activeModuleSubj)) activeModuleSubj = 'Bangla';
+      modMcqExam = 'all';
+      ppSource = 'all';
+      if (ppView === 'papers') ppView = 'mcq';
       if (ppSubj !== 'all' && !isSubjectAllowed(ppSubj)) ppSubj = 'all';
       if (wrongVaultSubj !== 'all' && !isSubjectAllowed(wrongVaultSubj)) wrongVaultSubj = 'all';
       const examSubjSel = document.getElementById('examCustomSubj');
       if (examSubjSel && examSubjSel.value === 'CSE') examSubjSel.value = 'all';
       const trackSel = document.getElementById('trackFilter');
       if (trackSel && trackSel.value === 'departmental') trackSel.value = 'all';
+      const examFilterSel = document.getElementById('examFilter');
+      if (examFilterSel) examFilterSel.value = 'all';
       const vivaTab = document.getElementById('tab-viva');
       if (vivaTab && vivaTab.classList.contains('active')) switchTab('dashboard');
       if (activeRmSession) {
@@ -1312,11 +1336,13 @@
               return `<option value="${escapeHtml(t)}" ${modMcqTopic === t ? 'selected' : ''}>${escapeHtml(topicLabel(t))} (${cnt})</option>`;
             }).join('')}
           </select>
+          ${isNonItOnly() ? '' : `
           <select id="modMcqExamSelect" class="select-input" style="width: auto;">
             <option value="all" ${modMcqExam === 'all' ? 'selected' : ''}>All Exam Patterns</option>
             <option value="Petrobangla" ${modMcqExam === 'Petrobangla' ? 'selected' : ''}>⛽ Petrobangla (BUET)</option>
             <option value="KUET" ${modMcqExam === 'KUET' ? 'selected' : ''}>🎓 KUET Pattern</option>
           </select>
+          `}
           <select id="modMcqStatusSelect" class="select-input" style="width: auto;">
             <option value="all" ${modMcqStatus === 'all' ? 'selected' : ''}>All Status</option>
             <option value="unanswered" ${modMcqStatus === 'unanswered' ? 'selected' : ''}>Unanswered Only</option>
@@ -1343,7 +1369,7 @@
               <div class="mcq-head">
                 <div class="badges">
                   <span class="badge badge-mcq">${escapeHtml(topicLabel(q.topic))}</span>
-                  <span class="badge badge-day">🎯 ${escapeHtml(q.exam === 'Both' ? 'Petrobangla & KUET' : q.exam)}</span>
+                  ${isNonItOnly() ? '' : `<span class="badge badge-day">🎯 ${escapeHtml(q.exam === 'Both' ? 'Petrobangla & KUET' : q.exam)}</span>`}
                 </div>
                 <span class="muted small">Q#${idx + 1} / ${filtered.length}</span>
               </div>
@@ -1373,7 +1399,9 @@
 
   function renderModuleWritten(stage, wrs) {
     if (!wrs.length) {
-      stage.innerHTML = '<div class="card empty-state"><p>GK is primarily MCQ + Viva — open the <strong>Viva &amp; Practical</strong> tab for Petrobangla &amp; KUET descriptive GK Q&amp;As!</p></div>';
+      stage.innerHTML = isNonItOnly()
+        ? '<div class="card empty-state"><p>GK is primarily MCQ-focused — practice GK MCQs, Rules, Shortcuts &amp; Flashcards in the tabs above!</p></div>'
+        : '<div class="card empty-state"><p>GK is primarily MCQ + Viva — open the <strong>Viva &amp; Practical</strong> tab for Petrobangla &amp; KUET descriptive GK Q&amp;As!</p></div>';
       return;
     }
     const drafts = state.writtenDrafts || {};
@@ -1388,7 +1416,7 @@
               <div class="mcq-head">
                 <div class="badges">
                   <span class="badge badge-written">${escapeHtml(w.badge)}</span>
-                  <span class="badge badge-day">🎯 ${escapeHtml(w.exam === 'Both' ? 'Petrobangla & KUET' : w.exam)}</span>
+                  ${isNonItOnly() ? '' : `<span class="badge badge-day">🎯 ${escapeHtml(w.exam === 'Both' ? 'Petrobangla & KUET' : w.exam)}</span>`}
                 </div>
                 <div class="topic-actions">
                   <label class="toggle-inline">
@@ -1537,6 +1565,7 @@
     return getAllowedWritten().filter(w => /^wr-pp(cse|nd)-/.test(w.id));
   }
   function mcqSourceTag(q) {
+    if (isNonItOnly()) return 'Past Job Exam';
     const m = q.q.match(/^\[([^\]]+)\]/);
     return m ? m[1] : (q.exam === 'KUET' ? 'KUET Pattern' : q.exam === 'Petrobangla' ? 'Petrobangla / BUET Pattern' : 'Petrobangla & KUET');
   }
@@ -1556,13 +1585,20 @@
     const paperQs = PAST_PAPERS_ARCHIVE.reduce((a, p) => a + p.questions.length, 0);
 
     document.getElementById('papersProgressPill').textContent = `${papersDone} / ${PAST_PAPERS_ARCHIVE.length} Papers Completed`;
-    document.getElementById('ppStatsRow').innerHTML = [
-      ['❓', pastMcqs.length, 'Past MCQs'],
-      ['✅', `${mcqCorrect}/${mcqTried}`, 'Your Score'],
-      ['📜', `${papersDone}/${PAST_PAPERS_ARCHIVE.length}`, 'Papers Done'],
-      ['📝', paperQs, 'Paper Solved Qs'],
-      ['✍️', pastWr.length, 'Written Solutions']
-    ].map(([i, v, l]) => `<div class="pp-stat"><span>${i}</span><strong>${v}</strong><small>${l}</small></div>`).join('');
+    const statsItems = isNonItOnly()
+      ? [
+          ['❓', pastMcqs.length, 'Past MCQs'],
+          ['✅', `${mcqCorrect}/${mcqTried}`, 'Your Score'],
+          ['✍️', pastWr.length, 'Written Solutions']
+        ]
+      : [
+          ['❓', pastMcqs.length, 'Past MCQs'],
+          ['✅', `${mcqCorrect}/${mcqTried}`, 'Your Score'],
+          ['📜', `${papersDone}/${PAST_PAPERS_ARCHIVE.length}`, 'Papers Done'],
+          ['📝', paperQs, 'Paper Solved Qs'],
+          ['✍️', pastWr.length, 'Written Solutions']
+        ];
+    document.getElementById('ppStatsRow').innerHTML = statsItems.map(([i, v, l]) => `<div class="pp-stat"><span>${i}</span><strong>${v}</strong><small>${l}</small></div>`).join('');
 
     document.getElementById('ppViewMcqCount').textContent = `${pastMcqs.length} questions • click to answer`;
     document.getElementById('ppViewPaperCount').textContent = `${PAST_PAPERS_ARCHIVE.length} papers • ${paperQs} solved Qs`;
@@ -1600,12 +1636,14 @@
           ${Object.keys(PP_SUBJ_LABEL).filter(isSubjectAllowed).map(s => ppPill('pp-subj', s, ppSubj, `${PP_SUBJ_LABEL[s]} (${pastMcqs.filter(q => q.subject === s).length})`)).join('')}
         </div>
       </div>
+      ${isNonItOnly() ? '' : `
       <div class="pp-filter-row">
         <span class="pp-filter-label">Exam</span>
         <div class="phase-pills">
           ${PP_SOURCES.map(s => ppPill('pp-source', s.id, ppSource, s.label)).join('')}
         </div>
       </div>
+      `}
       <div class="pp-filter-row pp-filter-controls">
         <select id="ppTopicSelect" class="select-input">
           <option value="all">All Chapters (${topics.length})</option>
@@ -2532,7 +2570,7 @@
           <p class="topic-subtopics">${escapeHtml(t.subtopics)}</p>
           <div class="badges">
             <span class="badge ${formatBadgeClass}">${formatLabel}</span>
-            <span class="badge badge-day">🎯 ${escapeHtml(t.exam === 'Both' ? 'Petrobangla & KUET' : t.exam)}</span>
+            ${isNonItOnly() ? '' : `<span class="badge badge-day">🎯 ${escapeHtml(t.exam === 'Both' ? 'Petrobangla & KUET' : t.exam)}</span>`}
             ${t.priority === 'High' ? '<span class="badge badge-high">🔥 High Yield</span>' : ''}
             <span class="badge badge-mcq">📅 ${escapeHtml(t.days)}</span>
           </div>
@@ -2786,7 +2824,7 @@
     const timeUsedSec = totalSec - Math.max(0, secLeft);
     const timeUsedStr = `${Math.floor(timeUsedSec / 60)}m ${timeUsedSec % 60}s`;
     const verdict = pct >= 75
-      ? '🏆 Outstanding! Safe above Petrobangla & KUET cut-off!'
+      ? (isNonItOnly() ? '🏆 Outstanding! Safe above job exam cut-off!' : '🏆 Outstanding! Safe above Petrobangla & KUET cut-off!')
       : pct >= 60
         ? '👍 Solid Performance! Fix the wrong areas to cross 75%+'
         : '⚠️ Needs Revision — flip the Flashcards & review wrong explanations!';
