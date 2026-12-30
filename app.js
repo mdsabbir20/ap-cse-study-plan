@@ -554,8 +554,42 @@
     }).join('');
   }
 
+  function renderHomeTodayRoadmap() {
+    const box = document.getElementById('homeTodayRoadmap');
+    if (!box || typeof THIRTY_DAY_ROADMAP === 'undefined') return;
+    const doneMap = state.roadmap30Done || {};
+    const stMap = state.roadmap30Study || {};
+    const tsMap = state.roadmap30Test || {};
+    const doneCount = THIRTY_DAY_ROADMAP.filter(d => doneMap[d.day]).length;
+    const activeDay = THIRTY_DAY_ROADMAP.find(d => !doneMap[d.day]) || THIRTY_DAY_ROADMAP[THIRTY_DAY_ROADMAP.length - 1];
+    const icons = { CSE: '💻', Bangla: '📖', English: '✍️', Math: '🧮', GK: '🌍' };
+    box.innerHTML = `
+      <div class="rm-hero-top">
+        <div>
+          <span class="eyebrow">🚀 30-Day Guided Study Plan (${doneCount}/30 Days Done)</span>
+          <h3>🔓 Active Now: Day ${activeDay.day} — ${escapeHtml(activeDay.title)}</h3>
+          <p class="muted small">Direct ekhan thekei protiti subject-er Study &amp; Test start koro — kono menu khujte hobe na!</p>
+        </div>
+        <button class="btn btn-primary" id="homeOpenFullRoadmapBtn">🚀 Open Full 30-Day Roadmap →</button>
+      </div>
+      <div class="rm-home-slots">
+        ${activeDay.slots.map((s, i) => {
+          const sk = `${activeDay.day}-${i}`;
+          const done = !!(stMap[sk] && tsMap[sk]);
+          return `
+            <button class="rm-home-slot-btn ${done ? 'done' : ''}" data-home-rm-launch="${activeDay.day}:${i}:study">
+              <span>${icons[s.subj]} <strong>${escapeHtml(subjLabel(s.subj))}</strong> ${done ? '✅' : ''}</span>
+              <small class="muted">${escapeHtml(topicLabel(s.topic))}</small>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
   function renderDashboard() {
     renderHomeSubjectCards();
+    renderHomeTodayRoadmap();
 
     const allTopics = getAllTopics();
     const totalTopics = allTopics.length;
@@ -1757,7 +1791,10 @@
     );
     const fallbackRules = matchingRules.length ? matchingRules : (typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : []).filter(r => r.subject === slot.subj).slice(0, 3);
     const slotMcqs = MCQ_BANK.filter(q => q.subject === slot.subj && q.topic === slot.topic);
-    const slotFlash = FAST_FLASHCARDS.filter(c => c.subject === slot.subj && (c.topic === slot.topic || c.topic.toLowerCase().includes(slot.topic.toLowerCase()))).slice(0, 6);
+    const slotFlash = FAST_FLASHCARDS.filter(c => c.subject === slot.subj);
+    const slotShortcuts = SHORTCUTS_DATA.filter(s => s.subject === slot.subj);
+    const slotNotes = DEEP_NOTES.filter(n => n.subject === slot.subj);
+    const slotWritten = WRITTEN_QA_BANK.filter(w => w.subject === slot.subj);
     const letters = ['A', 'B', 'C', 'D'];
     const hasNext = slotIdx < dayObj.slots.length - 1;
     const nextSlot = hasNext ? dayObj.slots[slotIdx + 1] : null;
@@ -1776,19 +1813,82 @@
         </div>
         <div class="rm-ws-title-row">
           <div>
-            <span class="eyebrow">Day ${day} • ${escapeHtml(subjLabel(slot.subj))} Slot (${slotIdx + 1}/5)</span>
+            <span class="eyebrow">Day ${day} • ${escapeHtml(subjLabel(slot.subj))} All-in-One Study Hub (${slotIdx + 1}/5)</span>
             <h2>${escapeHtml(topicLabel(slot.topic))}</h2>
             <p class="muted small">${escapeHtml(slot.task)}</p>
           </div>
           <div class="rm-ws-mode-btns">
-            <button class="btn btn-sm ${mode === 'study' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="study">📖 1. Study ${stDone ? '✅' : ''}</button>
-            <button class="btn btn-sm ${mode === 'practice' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="practice">❓ 2. Practice (${slotMcqs.length}) ${tsDone ? '✅' : ''}</button>
-            <button class="btn btn-sm btn-ghost" data-rm-slot-test="${day}:${slotIdx}">⏱️ Mini-Test (10 Qs)</button>
+            <button class="btn btn-sm ${mode === 'study' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="study">📖 Rules (${fallbackRules.length})</button>
+            <button class="btn btn-sm ${mode === 'shortcuts' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="shortcuts">🧠 Shortcuts (${slotShortcuts.length})</button>
+            <button class="btn btn-sm ${mode === 'flashcards' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="flashcards">⚡ Cards (${slotFlash.length})</button>
+            <button class="btn btn-sm ${mode === 'notes' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="notes">📘 Notes (${slotNotes.length})</button>
+            <button class="btn btn-sm ${mode === 'written' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="written">✍️ Written (${slotWritten.length})</button>
+            <button class="btn btn-sm ${mode === 'practice' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="practice">❓ Practice (${slotMcqs.length})</button>
+            <button class="btn btn-sm btn-primary" data-rm-slot-test="${day}:${slotIdx}">⏱️ Mini-Test</button>
           </div>
         </div>
       </div>
 
-      ${mode === 'study' ? `
+      ${mode === 'shortcuts' ? `
+        <div class="shortcuts-grid">
+          ${slotShortcuts.map(s => `
+            <article class="shortcut-card">
+              <span class="badge badge-day">${escapeHtml(s.badge || slot.subj)}</span>
+              <h4>${escapeHtml(s.title)}</h4>
+              <pre>${escapeHtml(s.content)}</pre>
+            </article>
+          `).join('')}
+        </div>
+        <div class="card rm-ws-complete-bar">
+          <strong>Done reading ${escapeHtml(subjLabel(slot.subj))} Shortcuts?</strong>
+          <button class="btn btn-primary" id="rmWsMarkStudyBtn">✅ Mark Study Done & Go to Practice →</button>
+        </div>
+      ` : mode === 'flashcards' ? `
+        <div class="card">
+          <h4>⚡ ${escapeHtml(subjLabel(slot.subj))} Fast Memory Flashcards (${slotFlash.length})</h4>
+          <ul class="rule-examples-list" style="margin-top:10px;">
+            ${slotFlash.slice(0, 30).map(fc => `<li><strong>${escapeHtml(fc.front)}</strong> → ${escapeHtml(fc.back)}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="card rm-ws-complete-bar">
+          <strong>Done revising Flashcards?</strong>
+          <button class="btn btn-primary" id="rmWsMarkStudyBtn">✅ Mark Study Done & Go to Practice →</button>
+        </div>
+      ` : mode === 'notes' ? `
+        <div class="syllabus-list">
+          ${slotNotes.map(n => `
+            <article class="card" style="margin-bottom:12px;">
+              <span class="badge badge-dept">${escapeHtml(n.badge || slot.subj)}</span>
+              <h3 style="margin:6px 0;">${escapeHtml(n.title)}</h3>
+              <p class="muted small" style="margin-bottom:10px;">${escapeHtml(n.summary || '')}</p>
+              ${(n.sections || []).map(sec => `
+                <div style="margin-top:10px;">
+                  <strong>${escapeHtml(sec.heading)}</strong>
+                  <div class="rule-body-box" style="margin-top:4px;">${escapeHtml(sec.body)}</div>
+                </div>
+              `).join('')}
+            </article>
+          `).join('')}
+        </div>
+        <div class="card rm-ws-complete-bar">
+          <strong>Done reading Deep Notes?</strong>
+          <button class="btn btn-primary" id="rmWsMarkStudyBtn">✅ Mark Study Done & Go to Practice →</button>
+        </div>
+      ` : mode === 'written' ? `
+        <div class="qa-list">
+          ${slotWritten.length ? slotWritten.slice(0, 15).map((w, i) => `
+            <article class="written-card">
+              <span class="badge badge-written">${escapeHtml(w.badge || slot.subj)}</span>
+              <div class="written-q" style="margin-top:6px;">Q${i + 1}. ${escapeHtml(w.q)}</div>
+              <div class="written-ans-box"><pre>${escapeHtml(w.ans)}</pre></div>
+            </article>
+          `).join('') : '<div class="card empty-state"><p>No written items for this subject — use Practice MCQs &amp; Mini-Test!</p></div>'}
+        </div>
+        <div class="card rm-ws-complete-bar">
+          <strong>Done studying Written Q&amp;A?</strong>
+          <button class="btn btn-primary" id="rmWsMarkStudyBtn">✅ Mark Study Done & Go to Practice →</button>
+        </div>
+      ` : mode === 'study' ? `
         <div class="rules-list">
           ${fallbackRules.map((r, idx) => `
             <article class="rule-card">
@@ -2928,6 +3028,29 @@
     document.querySelectorAll('[data-quick-tab]').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.quickTab));
     });
+
+    // Home Today Roadmap 1-Click Launcher
+    const homeRmBox = document.getElementById('homeTodayRoadmap');
+    if (homeRmBox) {
+      homeRmBox.addEventListener('click', e => {
+        if (e.target.id === 'homeOpenFullRoadmapBtn') {
+          activePlanView = 'roadmap30';
+          activeRmSession = null;
+          renderPlanAndSyllabusView();
+          renderRoadmap30();
+          switchTab('plan');
+          return;
+        }
+        const btn = e.target.closest('[data-home-rm-launch]');
+        if (!btn) return;
+        const [dStr, sStr, mode] = btn.dataset.homeRmLaunch.split(':');
+        activePlanView = 'roadmap30';
+        activeRmSession = { day: Number(dStr), slotIdx: Number(sStr), mode, limit: 15 };
+        renderPlanAndSyllabusView();
+        renderRoadmapWorkspace();
+        switchTab('plan');
+      });
+    }
 
     // Home Subject Cards -> Open Dedicated Subject Module
     document.getElementById('homeSubjectCards').addEventListener('click', e => {

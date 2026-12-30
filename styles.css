@@ -3007,6 +3007,49 @@ h1, h2, h3, h4, p {
   background: var(--green-soft);
 }
 
+.rm-home-card {
+  margin-bottom: 18px;
+  border-left: 4px solid var(--primary);
+}
+
+.rm-home-slots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rm-home-slot-btn {
+  appearance: none;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.rm-home-slot-btn:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.rm-home-slot-btn.done {
+  background: var(--green-soft);
+  border-color: var(--green);
+}
+
+@media (max-width: 900px) {
+  .rm-home-slots {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1050px) {
   .subject-module-cards,
