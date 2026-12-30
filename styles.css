@@ -3050,6 +3050,38 @@ h1, h2, h3, h4, p {
   }
 }
 
+/* Clean Collapsible Analysis Accordion on Home */
+.analysis-accordion {
+  margin-top: 20px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.analysis-accordion-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.96rem;
+}
+
+.analysis-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.analysis-accordion-summary:hover {
+  background: var(--surface-alt);
+}
+
+.analysis-accordion-body {
+  padding: 0 20px 20px;
+  border-top: 1px solid var(--border);
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1050px) {
   .subject-module-cards,

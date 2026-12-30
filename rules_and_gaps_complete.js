@@ -571,3 +571,155 @@ if (typeof RULES_MASTER_BANK !== 'undefined') {
   ].forEach(x => add('Math', 'Analytical Reasoning', 'Both', ...x));
 })();
 
+
+// ============================================================================
+// PART 3: 10 MISSING HIGH-YIELD WRITTEN MODEL SOLUTIONS (19/19 Themes = 100%!)
+// Adds Banker's Algorithm, ER Diagram->Schema, Compiler FIRST/FOLLOW,
+// TCP Congestion Control, BST/AVL, and 5 Petrobangla/BD GK Written Short Notes
+// ============================================================================
+if (typeof WRITTEN_QA_BANK !== 'undefined') {
+  WRITTEN_QA_BANK.push(
+    {
+      id: 'wr-gap-1', subject: 'CSE', badge: 'OS Banker\'s Algorithm', exam: 'Both',
+      q: 'Consider 3 processes (P0, P1, P2) and 3 resource types (A, B, C) with Available = (3, 3, 2).\nAllocation: P0(0,1,0), P1(2,0,0), P2(3,0,2).\nMax: P0(7,5,3), P1(3,2,2), P2(9,0,2).\nUse Banker\'s Algorithm to compute the Need Matrix and determine if the system is in a SAFE state.',
+      ans: `Step 1: Compute Need Matrix (Need = Max - Allocation)
+• P0: (7-0, 5-1, 3-0) = (7, 4, 3)
+• P1: (3-2, 2-0, 2-0) = (1, 2, 2)
+• P2: (9-3, 0-0, 2-2) = (6, 0, 0)
+
+Step 2: Safety Algorithm (Work = Available = [3, 3, 2])
+1. Check P0: Need (7,4,3) ≤ Work (3,3,2)? NO.
+2. Check P1: Need (1,2,2) ≤ Work (3,3,2)? YES!
+   → Execute P1; Work = Work + Alloc(P1) = (3,3,2) + (2,0,0) = (5, 3, 2).
+3. Check P2: Need (6,0,0) ≤ Work (5,3,2)? NO (6 > 5).
+4. Check P0: Need (7,4,3) ≤ Work (5,3,2)? NO.
+
+Conclusion:
+No remaining process can satisfy Need ≤ Work → System is in an UNSAFE state (deadlock risk!).
+(Note: If Available had started at (4,3,2), after P1 Work=(6,3,2) → P2 runs → Work=(9,3,4) → P0 runs → SAFE sequence <P1, P2, P0>!)`
+    },
+    {
+      id: 'wr-gap-2', subject: 'CSE', badge: 'DBMS ER Diagram -> Tables', exam: 'Both',
+      q: 'Design an ER Diagram and convert it into 3NF Relational Tables for a Petrobangla Gas Billing System: Customers have multiple Meters; each Meter generates monthly Bills; Payments are recorded against Bills.',
+      ans: `1. Entities & Cardinalities:
+• CUSTOMER (1) ──── owns ──── (N) METER
+• METER    (1) ──── generates ── (N) BILL
+• BILL     (1) ──── receives ─── (N) PAYMENT  (supports partial/installment payments)
+
+2. Relational Schema (3NF with Primary & Foreign Keys):
+• Customer(cust_id [PK], full_name, nid [UNIQUE], phone, address, zone_code)
+• Meter(meter_id [PK], cust_id [FK → Customer], meter_type, install_date, status)
+• Bill(bill_id [PK], meter_id [FK → Meter], billing_month, prev_reading, curr_reading, units_used, amount_bdt, due_date, status)
+  - UNIQUE(meter_id, billing_month) prevents duplicate monthly billing!
+• Payment(payment_id [PK], bill_id [FK → Bill], paid_amount, paid_at, channel, trx_id [UNIQUE])
+
+3. Normalization Check:
+• 1NF: All attributes atomic (no multi-valued phone/meter arrays).
+• 2NF: Single-column PKs → zero partial dependencies.
+• 3NF: No non-key → non-key transitive dependencies (customer info stays in Customer, not repeated in Bill).`
+    },
+    {
+      id: 'wr-gap-3', subject: 'CSE', badge: 'Compiler Left Recursion & FIRST/FOLLOW', exam: 'KUET',
+      q: 'Eliminate Left Recursion from the grammar E → E + T | T, T → T * F | F, F → (E) | id, and compute FIRST() and FOLLOW() for E and E\'.',
+      ans: `Step 1: Eliminate Immediate Left Recursion (A → Aα | β  ==>  A → βA', A' → αA' | ε)
+• E  → T E'
+• E' → + T E' | ε
+• T  → F T'
+• T' → * F T' | ε
+• F  → ( E ) | id
+
+Step 2: Compute FIRST()
+• FIRST(F)  = { '(', id }
+• FIRST(T)  = FIRST(F) = { '(', id }
+• FIRST(E)  = FIRST(T) = { '(', id }
+• FIRST(E') = { '+', ε }
+• FIRST(T') = { '*', ε }
+
+Step 3: Compute FOLLOW()
+• FOLLOW(E)  = { '$', ')' }   (E is start symbol → '$'; appears before ')' in F → (E))
+• FOLLOW(E') = FOLLOW(E) = { '$', ')' }   (E' is at the end of E → T E')
+
+Key Exam Point: Eliminating left recursion is mandatory before building an LL(1) top-down predictive parsing table!`
+    },
+    {
+      id: 'wr-gap-4', subject: 'CSE', badge: 'CN TCP Congestion Control', exam: 'Both',
+      q: 'Explain TCP Congestion Control phases (Slow Start, Congestion Avoidance, Fast Retransmit & Fast Recovery) and differentiate AIMD vs Flow Control.',
+      ans: `1. Flow Control vs Congestion Control:
+• Flow Control (Receiver-driven): Prevents a fast sender from overflowing a slow receiver's buffer using Receiver Window (rwnd).
+• Congestion Control (Network-driven): Prevents overwhelming intermediate routers using Congestion Window (cwnd). Effective window = min(cwnd, rwnd).
+
+2. TCP Congestion Control Phases:
+• Slow Start: Starts at cwnd = 1 MSS; doubles exponentially (+1 MSS per ACK → ×2 per RTT) until cwnd reaches ssthresh.
+• Congestion Avoidance (AIMD — Additive Increase): Above ssthresh, cwnd grows linearly (+1 MSS per RTT) to probe bandwidth safely.
+• Packet Loss via Timeout (Severe): ssthresh = cwnd / 2; cwnd resets to 1 MSS (restart Slow Start).
+• Packet Loss via 3 Duplicate ACKs (Fast Retransmit / Recovery — TCP Reno): ssthresh = cwnd / 2; cwnd = ssthresh (Multiplicative Decrease — halves rate instead of dropping to 1 MSS).`
+    },
+    {
+      id: 'wr-gap-5', subject: 'CSE', badge: 'DSA BST Deletion & AVL Rotations', exam: 'KUET',
+      q: 'Explain all 3 cases of deleting a node from a Binary Search Tree (BST) and state the 4 AVL tree rotation cases with time complexity.',
+      ans: `1. BST Deletion (3 Cases — Time O(h), O(log n) balanced, O(n) skewed):
+• Case 1 (Leaf node / 0 children): Simply remove the node and set parent pointer to NULL.
+• Case 2 (1 child): Bypass the deleted node by linking its parent directly to its single child.
+• Case 3 (2 children): Find its Inorder Successor (minimum node in Right Subtree) OR Inorder Predecessor (maximum in Left Subtree), copy that key into the target node, then delete the successor/predecessor (which has at most 1 child!).
+
+2. AVL Tree Balance Factor: BF = height(Left) - height(Right) ∈ {-1, 0, +1}.
+When |BF| = 2, fix in O(1) using 4 rotations:
+• LL Imbalance → Single Right Rotation
+• RR Imbalance → Single Left Rotation
+• LR Imbalance → Left Rotation on left child, then Right Rotation on root
+• RL Imbalance → Right Rotation on right child, then Left Rotation on root`
+    },
+    {
+      id: 'wr-gap-6', subject: 'GK', badge: 'Petrobangla Short Note', exam: 'Petrobangla',
+      q: 'Write a structured short note on Petrobangla, its 13 subsidiary companies, and key steps for Bangladesh\'s Energy Security.',
+      ans: `Petrobangla (Bangladesh Oil, Gas & Mineral Corporation):
+• Established: 26 March 1972 (President's Order No. 27), under Ministry of Power, Energy & Mineral Resources; HQ: Petrocentre, Kawran Bazar, Dhaka.
+• 13 Subsidiary Companies:
+  1. Exploration: BAPEX
+  2. Production (2): BGFCL (Titas, Bakhrabad, Habiganj), SGFL (Haripur, Sylhet-10, Kailashtila)
+  3. Transmission (1): GTCL
+  4. Distribution (6): Titas (TGTDCL), Bakhrabad (BGDCL), Jalalabad (JGTDSL), Pashchimanchal (PGCL), Karnaphuli (KGDCL), Sundarban (SGCL)
+  5. LNG/Coal/Granite (3): RPGCL (LNG/CNG), BCMCL (Barapukuria Coal), MGMCL (Maddhapara Granite)
+• Energy Security Priorities: Accelerating onshore drilling (Bhola North/Ilisha & Sylhet-10 oil+gas), deep-sea Bay of Bengal exploration, modernizing prepaid smart gas meters & SCADA leak monitoring, and balancing LNG imports (Moheshkhali FSRUs) with domestic production.`
+    },
+    {
+      id: 'wr-gap-7', subject: 'GK', badge: 'Constitution Short Note', exam: 'Both',
+      q: 'Briefly explain Fundamental Rights (Part III) and Writ Jurisdiction (Article 102) of the Constitution of Bangladesh.',
+      ans: `• Fundamental Rights (Part III, Articles 26–47): Legally enforceable rights guaranteed to citizens. Any law inconsistent with Part III is void (Art. 26). Key rights include Equality before law (Art. 27), Equality in public employment (Art. 29), Right to life & personal liberty (Art. 32), Safeguards against arbitrary arrest within 24 hrs (Art. 33), Freedom of speech & press (Art. 39), and Right to move the High Court for enforcement (Art. 44).
+• Writ Jurisdiction (Article 102): Empowers the High Court Division of the Supreme Court to issue 5 writs:
+  1. Habeas Corpus (produce detained person)
+  2. Mandamus (order public official to perform legal duty)
+  3. Prohibition (stop lower court exceeding jurisdiction)
+  4. Certiorari (quash illegal lower-court/tribunal order)
+  5. Quo Warranto (challenge legality of holding a public office)`
+    },
+    {
+      id: 'wr-gap-8', subject: 'GK', badge: 'Liberation War Short Note', exam: 'Both',
+      q: 'Summarize the key milestones of the 1971 Liberation War of Bangladesh, Mujibnagar Government, and the 11 War Sectors.',
+      ans: `• Background Milestones: 21 Feb 1952 (Language Movement) → 5 Feb 1966 (Six-Point Demand) → 1969 (Mass Uprising) → Dec 1970 Election (AL won 167/169 East Pakistan seats) → 7 March 1971 Historic Speech.
+• Outbreak & Mujibnagar Govt: 25 March 1971 Operation Searchlight → 26 March Independence Declaration → 10 April Mujibnagar Govt formed (Oath: 17 April 1971 at Baidyanathtala, Meherpur; President: Bangabandhu, Acting President: Syed Nazrul Islam, PM: Tajuddin Ahmad, C-in-C: Gen. M.A.G. Osmani).
+• 11 Sectors & 3 Brigade Forces: Country divided into 11 sectors (Sector 10 = Naval Commandos, no fixed commander) + K-Force, S-Force, Z-Force.
+• Victory: 6 Dec 1971 (Bhutan & India recognition) → 14 Dec (Martyred Intellectuals) → 16 Dec 1971 (Pakistani surrender at Racecourse; 676 gallantry awardees including 7 Bir Sreshtho).`
+    },
+    {
+      id: 'wr-gap-9', subject: 'GK', badge: 'Recent Economy & LDC 2029', exam: 'Petrobangla',
+      q: 'Highlight key features of Bangladesh\'s FY 2026–27 National Budget and the significance of LDC Graduation deferral to 24 November 2029.',
+      ans: `• FY 2026–27 National Budget: Proposed size Tk. 9.38 lakh crore (presented by Finance Minister Amir Khosru Mahmud Chowdhury), focusing on macroeconomic stability, inflation control (~7.5% target), GDP growth (~6.5% target), fiscal deficit discipline (~3.6% of GDP), and revenue/banking reform.
+• LDC Graduation Deferred to 24 November 2029: Originally scheduled for 24 Nov 2026, the UN General Assembly (Oct 2026) approved a 3-year deferral to 24 Nov 2029.
+• Strategic Significance: Gives Bangladesh extra time to retain duty-free market access (EBA/GSP for RMG exports), preserve pharmaceutical TRIPS patent waivers, diversify exports (ICT/engineering/agro), and strengthen domestic revenue & energy infrastructure before full developing-nation transition.`
+    },
+    {
+      id: 'wr-gap-10', subject: 'GK', badge: 'Assistant Programmer Role', exam: 'Both',
+      q: 'What is the role of an Assistant Programmer in a public organization like Petrobangla or KUET, and what are the top cybersecurity priorities?',
+      ans: `• Core Responsibilities of an Assistant Programmer (Grade-9):
+  1. Software & Web Portal Development (ERP, Gas Billing, Student/Result Automation, REST APIs)
+  2. Database Design, SQL Reporting, Query Optimization & Automated Backups
+  3. Network, Server & Linux Administration (VLANs, Firewall, SSL/TLS, Uptime Monitoring)
+  4. E-Governance & Digital Transformation (e-Nothi, Online Payments, SCADA/IoT data integration)
+• Top Cybersecurity Priorities:
+  1. Defending against SQL Injection (Prepared Statements), XSS (Output Encoding + CSP) & CSRF (Tokens/SameSite)
+  2. Role-Based Access Control (RBAC), MFA & Salted Password Hashing (Argon2/bcrypt)
+  3. Regular OS/DB patching, encrypted automated off-site backups (3-2-1 rule) & audit logging.`
+    }
+  );
+}
