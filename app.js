@@ -215,6 +215,12 @@
   let trackMcqStudyMode = false;
   let trackOpenPaper = {};
   let trackShownAns = {};
+
+  // PDF Special Hub state
+  let activePdfSubtab = 'study';
+  let pdfNoteCat = 'all';
+  let pdfMcqCat = 'all';
+  let pdfMcqStudyMode = false;
   let modRulesChapter = 'all';
   let modRulesStatus = 'all';
   let modRulesSearch = '';
@@ -663,6 +669,7 @@
     applyLanguage();
     renderDashboard();
     renderNonItTracksWorkspace();
+    renderPdfSpecialHub();
     renderSubjectModuleWorkspace();
     renderPastPapers();
     renderCompletedArchive();
@@ -1089,6 +1096,143 @@
             ${['Bangla', 'English', 'Math', 'GK'].map(s => `
               <button class="btn btn-ghost" data-track-subj-test="${s}">${PP_SUBJ_LABEL[s]} Mini-Test (15 Qs • 10m)</button>
             `).join('')}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  // ==================== PDF SPECIAL HUB (STUDY • SPECIAL PRACTICE • DYNAMIC EXAM) ====================
+  function getAllowedPdfNotes() {
+    const all = typeof PDF_SPECIAL_STUDY_NOTES !== 'undefined' ? PDF_SPECIAL_STUDY_NOTES : [];
+    return isNonItOnly() ? all.filter(n => !n.cseOnly) : all;
+  }
+
+  function getAllowedPdfMcqs() {
+    const all = typeof PDF_SPECIAL_MCQS !== 'undefined' ? PDF_SPECIAL_MCQS : [];
+    return isNonItOnly() ? all.filter(q => isSubjectAllowed(q.subject) && !isPetroKuetSpecific(q)) : all;
+  }
+
+  function renderPdfSpecialHub() {
+    const stage = document.getElementById('pdfSpecialStage');
+    if (!stage) return;
+    const notes = getAllowedPdfNotes();
+    const mcqs = getAllowedPdfMcqs();
+    const badge = document.getElementById('pdfSpecialBadge');
+    if (badge) badge.textContent = String(mcqs.length);
+
+    document.querySelectorAll('#pdfSpecialSubtabs .subtab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.pdfSubtab === activePdfSubtab);
+    });
+
+    if (activePdfSubtab === 'study') {
+      const cats = ['all', ...new Set(notes.map(n => n.category))];
+      if (pdfNoteCat !== 'all' && !cats.includes(pdfNoteCat)) pdfNoteCat = 'all';
+      const list = pdfNoteCat === 'all' ? notes : notes.filter(n => n.category === pdfNoteCat);
+      stage.innerHTML = `
+        <div class="card qa-toolbar" style="margin-bottom:14px;">
+          <div class="phase-pills">
+            ${cats.map(c => `<button class="pill ${pdfNoteCat === c ? 'active' : ''}" data-pdf-note-cat="${escapeHtml(c)}">${c === 'all' ? `All PDF Notes (${notes.length})` : escapeHtml(c)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="shortcuts-grid">
+          ${list.map(n => `
+            <article class="shortcut-card" style="border-top: 3px solid var(--purple);">
+              <span class="badge badge-day">${n.icon} ${escapeHtml(n.badge)}</span>
+              <h4>${escapeHtml(n.title)}</h4>
+              <p class="muted small" style="margin: 4px 0 8px;">${escapeHtml(n.summary)}</p>
+              <pre>${escapeHtml(n.content)}</pre>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    } else if (activePdfSubtab === 'practice') {
+      const cats = ['all', ...new Set(mcqs.map(q => q.pdfCat))];
+      if (pdfMcqCat !== 'all' && !cats.includes(pdfMcqCat)) pdfMcqCat = 'all';
+      const filtered = pdfMcqCat === 'all' ? mcqs : mcqs.filter(q => q.pdfCat === pdfMcqCat);
+      const letters = ['A', 'B', 'C', 'D'];
+      const correctCnt = filtered.filter(q => state.mcqAnswers[q.id] === q.ans).length;
+      const triedCnt = filtered.filter(q => state.mcqAnswers[q.id] !== undefined).length;
+
+      stage.innerHTML = `
+        <div class="card qa-toolbar" style="margin-bottom:14px;">
+          <div class="qa-controls-row">
+            <div class="phase-pills">
+              ${cats.map(c => {
+                const cnt = c === 'all' ? mcqs.length : mcqs.filter(q => q.pdfCat === c).length;
+                return `<button class="pill ${pdfMcqCat === c ? 'active' : ''}" data-pdf-mcq-cat="${escapeHtml(c)}">${c === 'all' ? `All PDF MCQs (${cnt})` : `${escapeHtml(c)} (${cnt})`}</button>`;
+              }).join('')}
+            </div>
+            <div class="qa-right-controls">
+              <span class="score-pill">Score: ${correctCnt}/${triedCnt}</span>
+              <label class="toggle-inline">
+                <input type="checkbox" id="pdfStudyModeCheck" ${pdfMcqStudyMode ? 'checked' : ''} /> 📖 Show all answers
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="qa-list">
+          ${filtered.map((q, idx) => {
+            const picked = state.mcqAnswers[q.id];
+            const revealed = picked !== undefined || pdfMcqStudyMode;
+            return `
+              <article class="mcq-card">
+                <div class="mcq-head">
+                  <div class="badges">
+                    <span class="badge badge-written">📚 ${escapeHtml(q.pdfCat)}</span>
+                    <span class="badge badge-mcq">${escapeHtml(PP_SUBJ_LABEL[q.subject] || q.subject)} • ${escapeHtml(topicLabel(q.topic))}</span>
+                  </div>
+                  <span class="muted small">Q#${idx + 1} / ${filtered.length}</span>
+                </div>
+                <div class="mcq-q">${escapeHtml(mcqTextWithoutTag(q))}</div>
+                <div class="mcq-options">
+                  ${q.options.map((opt, oi) => {
+                    let cls = 'mcq-opt';
+                    if (revealed) {
+                      if (oi === q.ans) cls += ' correct';
+                      else if (picked === oi) cls += ' wrong';
+                    }
+                    return `<button class="${cls}" data-pdf-mcq-id="${q.id}" data-opt-idx="${oi}"><strong>${letters[oi]}.</strong> ${escapeHtml(opt)}</button>`;
+                  }).join('')}
+                </div>
+                ${revealed ? renderMCQFeedback(q, picked, pdfMcqStudyMode && picked === undefined, false) : ''}
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else {
+      stage.innerHTML = `
+        <div class="preset-exam-grid">
+          <div class="preset-card">
+            <div class="badges"><span class="badge badge-written">Dynamic Shuffled</span><span class="badge badge-high">-0.25 Neg</span></div>
+            <h4>🔥 Full PDF Special Dynamic Mock (${Math.min(40, mcqs.length)} Qs)</h4>
+            <p class="muted small">Randomized questions &amp; shuffled A/B/C/D options from ALL your PDFs (CA 2026 + Vocab + Grammar + Math + Bangla) • 30 Min.</p>
+            <button class="btn btn-primary" data-pdf-exam="full">▶ Start Full PDF Mock</button>
+          </div>
+          <div class="preset-card">
+            <div class="badges"><span class="badge badge-nondept">Current Affairs 2026</span><span class="badge badge-high">-0.25 Neg</span></div>
+            <h4>📰 Current Affairs 2025–2026 Dynamic Test (20 Qs)</h4>
+            <p class="muted small">Latest Bangladesh &amp; World GK, Nobel 2025, BRICS, G7, G20, Sports &amp; Budget • 15 Min.</p>
+            <button class="btn btn-primary" data-pdf-exam="ca">▶ Start CA 2026 Test</button>
+          </div>
+          <div class="preset-card">
+            <div class="badges"><span class="badge badge-dept">Vocab + Grammar</span><span class="badge badge-high">-0.25 Neg</span></div>
+            <h4>📚 Vocabulary &amp; English Grammar Test (17 Qs)</h4>
+            <p class="muted small">1500+ Vocab PDF + Handwritten Narration &amp; Transformation Rules • 15 Min.</p>
+            <button class="btn btn-primary" data-pdf-exam="eng">▶ Start English PDF Test</button>
+          </div>
+          <div class="preset-card">
+            <div class="badges"><span class="badge badge-dept">Math PDF Note</span><span class="badge badge-high">-0.25 Neg</span></div>
+            <h4>🧮 Math PDF Special Dynamic Test (15 Qs)</h4>
+            <p class="muted small">Job Commitment Math MCQ + Handwritten Shortcut Problems • 15 Min.</p>
+            <button class="btn btn-primary" data-pdf-exam="math">▶ Start Math PDF Test</button>
+          </div>
+          <div class="preset-card">
+            <div class="badges"><span class="badge badge-written">Rapid Speed</span><span class="badge badge-high">-0.25 Neg</span></div>
+            <h4>⚡ 10-Min Dynamic PDF Speed Blitz (15 Qs)</h4>
+            <p class="muted small">Fresh dynamic mix of 15 randomized questions every single attempt!</p>
+            <button class="btn btn-primary" data-pdf-exam="blitz">▶ Start 10-Min Blitz</button>
           </div>
         </div>
       `;
@@ -3454,6 +3598,7 @@
 
     renderDashboard();
     renderNonItTracksWorkspace();
+    renderPdfSpecialHub();
     renderSubjectModuleWorkspace();
     renderCompletedArchive();
     renderWrongVault();
@@ -4113,6 +4258,86 @@
       });
     }
 
+    // PDF Special Hub Events
+    const pdfSection = document.getElementById('tab-pdfspecial');
+    if (pdfSection) {
+      pdfSection.addEventListener('click', e => {
+        const subBtn = e.target.closest('[data-pdf-subtab]');
+        if (subBtn) {
+          activePdfSubtab = subBtn.dataset.pdfSubtab;
+          renderPdfSpecialHub();
+          return;
+        }
+        const nCat = e.target.closest('[data-pdf-note-cat]');
+        if (nCat) {
+          pdfNoteCat = nCat.dataset.pdfNoteCat;
+          renderPdfSpecialHub();
+          return;
+        }
+        const mCat = e.target.closest('[data-pdf-mcq-cat]');
+        if (mCat) {
+          pdfMcqCat = mCat.dataset.pdfMcqCat;
+          renderPdfSpecialHub();
+          return;
+        }
+        const optBtn = e.target.closest('[data-pdf-mcq-id]');
+        if (optBtn) {
+          const qId = optBtn.dataset.pdfMcqId;
+          const optIdx = Number(optBtn.dataset.optIdx);
+          const q = MCQ_BANK.find(x => x.id === qId);
+          if (!q) return;
+          state.mcqAnswers[qId] = optIdx;
+          if (optIdx !== q.ans) recordWrongAnswer(qId, optIdx);
+          else delete state.wrongVault[qId];
+          touchStudyStreak();
+          saveState();
+          renderDashboard();
+          renderWrongVault();
+          renderPdfSpecialHub();
+          return;
+        }
+        const exBtn = e.target.closest('[data-pdf-exam]');
+        if (exBtn) {
+          const mode = exBtn.dataset.pdfExam;
+          const allPdf = getAllowedPdfMcqs();
+          let pool = allPdf;
+          let title = '🔥 Full PDF Special Dynamic Mock';
+          let count = 40;
+          let mins = 30;
+          if (mode === 'ca') {
+            pool = allPdf.filter(q => q.pdfCat === 'Current Affairs 2026');
+            title = '📰 Current Affairs 2026 Special Test';
+            count = 20; mins = 15;
+          } else if (mode === 'eng') {
+            pool = allPdf.filter(q => q.subject === 'English');
+            title = '📚 Vocabulary & Grammar PDF Special Test';
+            count = 20; mins = 15;
+          } else if (mode === 'math') {
+            pool = allPdf.filter(q => q.subject === 'Math');
+            title = '🧮 Math PDF Special Dynamic Test';
+            count = 15; mins = 15;
+          } else if (mode === 'blitz') {
+            title = '⚡ 10-Min Dynamic PDF Speed Blitz';
+            count = 15; mins = 10;
+          }
+          const picked = pickDynamicQuestions(pool, count);
+          switchTab('exam');
+          startTimedExam({
+            title: `${title} (${picked.length} Qs)`,
+            questions: picked,
+            minutes: mins,
+            negMark: 0.25
+          });
+        }
+      });
+      pdfSection.addEventListener('change', e => {
+        if (e.target.id === 'pdfStudyModeCheck') {
+          pdfMcqStudyMode = e.target.checked;
+          renderPdfSpecialHub();
+        }
+      });
+    }
+
     // Home Subject Cards -> Open Dedicated Subject Module
     document.getElementById('homeSubjectCards').addEventListener('click', e => {
       const card = e.target.closest('[data-open-module]');
@@ -4462,6 +4687,7 @@
         applyLanguage();
         renderDashboard();
         renderNonItTracksWorkspace();
+        renderPdfSpecialHub();
         renderSubjectModuleWorkspace();
         renderPastPapers();
         renderCompletedArchive();
@@ -5079,6 +5305,7 @@
     renderExamProfilesAndAnalysis();
     renderDashboard();
     renderNonItTracksWorkspace();
+    renderPdfSpecialHub();
     renderSubjectModuleWorkspace();
     renderPastPapers();
     renderCompletedArchive();
