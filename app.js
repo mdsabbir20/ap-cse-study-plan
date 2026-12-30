@@ -24,6 +24,8 @@
     starredTopics: {},
     notes: {},
     completedDays: {},
+    roadmap30Done: {},
+    roadmap30Slots: {},
     completedPapers: {},
     collapsedPapers: {},
     completedRules: {},
@@ -47,7 +49,8 @@
   let currentUser = loadSession(); // 'sabbir' | 'guest'
   let state = loadState();
   let activePhase = 'all';
-  let activePlanView = 'schedule'; // 'schedule' | 'syllabus'
+  let activeRmWeek = 'all';
+  let activePlanView = 'roadmap30'; // 'roadmap30' | 'schedule' | 'syllabus'
   let activeNoteTopicId = null;
 
   // Past Papers & Completed Archive UI state
@@ -1694,13 +1697,144 @@
     }).join('');
   }
 
-  // ==================== 60-DAY PLAN & 67-TOPIC SYLLABUS ====================
+  // ==================== 30-DAY UNLOCK ROADMAP, 60-DAY PLAN & 67-TOPIC SYLLABUS ====================
   function renderPlanAndSyllabusView() {
+    document.getElementById('roadmap30Block').hidden = activePlanView !== 'roadmap30';
     document.getElementById('scheduleBlock').hidden = activePlanView !== 'schedule';
     document.getElementById('syllabusBlock').hidden = activePlanView !== 'syllabus';
     document.querySelectorAll('#planViewSwitch .pill').forEach(p => {
       p.classList.toggle('active', p.dataset.planView === activePlanView);
     });
+  }
+
+  function isRoadmapDayUnlocked(dayNum) {
+    if (dayNum <= 1) return true;
+    const doneMap = state.roadmap30Done || {};
+    return !!doneMap[dayNum - 1];
+  }
+
+  function renderRoadmap30() {
+    if (typeof THIRTY_DAY_ROADMAP === 'undefined') return;
+    const doneMap = state.roadmap30Done || {};
+    const slotsMap = state.roadmap30Slots || {};
+    const doneCount = THIRTY_DAY_ROADMAP.filter(d => doneMap[d.day]).length;
+    const pct = Math.round((doneCount / THIRTY_DAY_ROADMAP.length) * 100);
+    const activeDayObj = THIRTY_DAY_ROADMAP.find(d => !doneMap[d.day]) || THIRTY_DAY_ROADMAP[THIRTY_DAY_ROADMAP.length - 1];
+
+    const cntEl = document.getElementById('roadmap30Count');
+    if (cntEl) cntEl.textContent = `${doneCount}/30`;
+
+    const hero = document.getElementById('roadmap30Hero');
+    if (hero) {
+      hero.innerHTML = `
+        <div class="rm-hero-top">
+          <div>
+            <span class="eyebrow">Progressive Day-by-Day Unlock System</span>
+            <h3>${doneCount === 30 ? '🏆 Congratulations! All 30 Days Completed!' : `🔓 Active Today: Day ${activeDayObj.day} — ${escapeHtml(activeDayObj.title)}`}</h3>
+            <p class="muted small">Complete all 5 subject slots of Day ${activeDayObj.day} to unlock Day ${Math.min(30, activeDayObj.day + 1)} automatically!</p>
+          </div>
+          <div class="rm-hero-badges">
+            <span class="score-pill">${doneCount} / 30 Days (${pct}%)</span>
+          </div>
+        </div>
+        <div class="progress-bar lg" style="margin-top:12px;">
+          <div class="progress-fill green" style="width:${pct}%"></div>
+        </div>
+        <div class="rm-dots-strip">
+          ${THIRTY_DAY_ROADMAP.map(d => {
+            const isD = !!doneMap[d.day];
+            const isU = isRoadmapDayUnlocked(d.day);
+            const cls = isD ? 'done' : isU ? 'active' : 'locked';
+            return `<button class="rm-dot ${cls}" data-rm-jump-day="${d.day}" title="Day ${d.day}: ${escapeHtml(d.title)}">${isD ? '✓' : d.day}</button>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    const subjStyle = {
+      CSE: { icon: '💻', color: '#2563eb' },
+      Bangla: { icon: '📖', color: '#059669' },
+      English: { icon: '✍️', color: '#7c3aed' },
+      Math: { icon: '🧮', color: '#d97706' },
+      GK: { icon: '🌍', color: '#0d9488' }
+    };
+
+    const days = activeRmWeek === 'all'
+      ? THIRTY_DAY_ROADMAP
+      : THIRTY_DAY_ROADMAP.filter(d => String(d.week) === activeRmWeek);
+
+    document.getElementById('roadmap30List').innerHTML = days.map(d => {
+      const isDone = !!doneMap[d.day];
+      const unlocked = isRoadmapDayUnlocked(d.day);
+      const slotsDone = d.slots.filter((_, i) => slotsMap[`${d.day}-${i}`]).length;
+      const allSlotsDone = slotsDone === d.slots.length;
+
+      if (!unlocked) {
+        return `
+          <article class="rm-day-card locked" id="rm-day-${d.day}">
+            <div class="rm-day-head">
+              <div class="rm-day-left">
+                <span class="rm-day-badge locked">🔒 Day ${d.day}</span>
+                <div>
+                  <h3>${escapeHtml(d.title)}</h3>
+                  <p class="muted small">${escapeHtml(d.phase)} • Complete <strong>Day ${d.day - 1}</strong> first to unlock!</p>
+                </div>
+              </div>
+              <span class="badge badge-day">🔒 Locked</span>
+            </div>
+            <div class="rm-locked-preview">
+              ${d.slots.map(s => `<span class="rm-preview-chip">${subjStyle[s.subj].icon} ${escapeHtml(subjLabel(s.subj))}: ${escapeHtml(topicLabel(s.topic))}</span>`).join('')}
+            </div>
+          </article>
+        `;
+      }
+
+      return `
+        <article class="rm-day-card ${isDone ? 'done' : 'active'}" id="rm-day-${d.day}">
+          <div class="rm-day-head">
+            <div class="rm-day-left">
+              <span class="rm-day-badge ${isDone ? 'done' : 'active'}">${isDone ? '✅' : '🔓'} Day ${d.day}</span>
+              <div>
+                <div class="badges" style="margin-bottom:4px;">
+                  <span class="badge badge-mcq">${escapeHtml(d.phase)}</span>
+                  <span class="badge badge-dept">${slotsDone}/5 Subjects Done</span>
+                </div>
+                <h3>${escapeHtml(d.title)}</h3>
+              </div>
+            </div>
+            <div class="rm-day-actions">
+              ${isDone
+                ? `<button class="btn btn-sm btn-ghost" data-rm-uncomplete="${d.day}">↺ Reopen Day ${d.day}</button>`
+                : `<button class="btn btn-sm btn-primary" data-rm-complete="${d.day}">${allSlotsDone ? `✅ Complete Day ${d.day} & Unlock Day ${Math.min(30, d.day + 1)}` : `✅ Mark Day ${d.day} Complete`}</button>`}
+            </div>
+          </div>
+
+          <div class="rm-slots-grid">
+            ${d.slots.map((s, idx) => {
+              const sk = `${d.day}-${idx}`;
+              const checked = !!slotsMap[sk];
+              const st = subjStyle[s.subj];
+              return `
+                <div class="rm-slot-row ${checked ? 'slot-done' : ''}" style="--slot-color:${st.color};">
+                  <label class="rm-slot-check">
+                    <input type="checkbox" data-rm-slot="${sk}" data-rm-day="${d.day}" ${checked ? 'checked' : ''} />
+                    <span class="rm-slot-subj">${st.icon} ${escapeHtml(subjLabel(s.subj))}</span>
+                  </label>
+                  <div class="rm-slot-body">
+                    <strong>${escapeHtml(topicLabel(s.topic))}</strong>
+                    <p class="muted small">${escapeHtml(s.task)}</p>
+                  </div>
+                  <div class="rm-slot-btns">
+                    <button class="btn btn-sm btn-ghost" data-rm-open-rules="${s.subj}" data-rm-topic="${escapeHtml(s.topic)}">📖 Rules</button>
+                    <button class="btn btn-sm btn-primary" data-rm-open-mcq="${s.subj}" data-rm-topic="${escapeHtml(s.topic)}">❓ MCQs</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </article>
+      `;
+    }).join('');
   }
 
   function renderPlan() {
@@ -2929,14 +3063,15 @@
 
     // Home shortcuts
     document.getElementById('jumpTodayBtn').addEventListener('click', () => {
-      activePlanView = 'schedule';
-      activePhase = 'all';
+      activePlanView = 'roadmap30';
+      activeRmWeek = 'all';
       renderPlanAndSyllabusView();
-      renderPlan();
+      renderRoadmap30();
       switchTab('plan');
-      const next = SIXTY_DAY_PLAN.find(d => !state.completedDays[d.day]);
+      const doneMap = state.roadmap30Done || {};
+      const next = (typeof THIRTY_DAY_ROADMAP !== 'undefined') ? THIRTY_DAY_ROADMAP.find(d => !doneMap[d.day]) : null;
       if (next) {
-        const el = document.getElementById(`day-card-${next.day}`);
+        const el = document.getElementById(`rm-day-${next.day}`);
         if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
       }
     });
@@ -2964,12 +3099,86 @@
       renderCountdowns();
     });
 
-    // Plan & Syllabus Switch + Filters
+    // Plan & Syllabus Switch + 30-Day Roadmap Events
     document.getElementById('planViewSwitch').addEventListener('click', e => {
       const pill = e.target.closest('[data-plan-view]');
       if (!pill) return;
       activePlanView = pill.dataset.planView;
       renderPlanAndSyllabusView();
+    });
+
+    document.getElementById('rmWeekFilterPills').addEventListener('click', e => {
+      const pill = e.target.closest('[data-rm-week]');
+      if (!pill) return;
+      activeRmWeek = pill.dataset.rmWeek;
+      document.querySelectorAll('#rmWeekFilterPills .pill').forEach(p => p.classList.toggle('active', p === pill));
+      renderRoadmap30();
+    });
+
+    document.getElementById('roadmap30Hero').addEventListener('click', e => {
+      const dot = e.target.closest('[data-rm-jump-day]');
+      if (!dot) return;
+      activeRmWeek = 'all';
+      document.querySelectorAll('#rmWeekFilterPills .pill').forEach(p => p.classList.toggle('active', p.dataset.rmWeek === 'all'));
+      renderRoadmap30();
+      const target = document.getElementById(`rm-day-${dot.dataset.rmJumpDay}`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    document.getElementById('roadmap30List').addEventListener('change', e => {
+      const cb = e.target.closest('[data-rm-slot]');
+      if (!cb) return;
+      state.roadmap30Slots = state.roadmap30Slots || {};
+      state.roadmap30Done = state.roadmap30Done || {};
+      state.roadmap30Slots[cb.dataset.rmSlot] = cb.checked;
+      const dayNum = Number(cb.dataset.rmDay);
+      const dayObj = THIRTY_DAY_ROADMAP.find(x => x.day === dayNum);
+      if (dayObj && dayObj.slots.every((_, idx) => state.roadmap30Slots[`${dayNum}-${idx}`])) {
+        if (!state.roadmap30Done[dayNum]) {
+          state.roadmap30Done[dayNum] = true;
+          showToast(dayNum < 30 ? `🎉 Day ${dayNum} Completed! Day ${dayNum + 1} is now UNLOCKED 🔓` : '🏆 Amazing! All 30 Days Completed!');
+        }
+      }
+      saveState();
+      renderRoadmap30();
+    });
+
+    document.getElementById('roadmap30List').addEventListener('click', e => {
+      const compBtn = e.target.closest('[data-rm-complete]');
+      if (compBtn) {
+        const dayNum = Number(compBtn.dataset.rmComplete);
+        state.roadmap30Done = state.roadmap30Done || {};
+        state.roadmap30Slots = state.roadmap30Slots || {};
+        const dayObj = THIRTY_DAY_ROADMAP.find(x => x.day === dayNum);
+        if (dayObj) dayObj.slots.forEach((_, idx) => { state.roadmap30Slots[`${dayNum}-${idx}`] = true; });
+        state.roadmap30Done[dayNum] = true;
+        saveState();
+        renderRoadmap30();
+        showToast(dayNum < 30 ? `🎉 Day ${dayNum} Completed! Day ${dayNum + 1} is now UNLOCKED 🔓` : '🏆 Amazing! All 30 Days Completed!');
+        return;
+      }
+      const uncompBtn = e.target.closest('[data-rm-uncomplete]');
+      if (uncompBtn) {
+        const dayNum = Number(uncompBtn.dataset.rmUncomplete);
+        state.roadmap30Done = state.roadmap30Done || {};
+        delete state.roadmap30Done[dayNum];
+        saveState();
+        renderRoadmap30();
+        return;
+      }
+      const rulesBtn = e.target.closest('[data-rm-open-rules]');
+      if (rulesBtn) {
+        openSubjectModule(rulesBtn.dataset.rmOpenRules, 'rules');
+        modRulesChapter = rulesBtn.dataset.rmTopic;
+        renderSubjectModuleWorkspace();
+        return;
+      }
+      const mcqBtn = e.target.closest('[data-rm-open-mcq]');
+      if (mcqBtn) {
+        openSubjectModule(mcqBtn.dataset.rmOpenMcq, 'mcq');
+        modMcqTopic = mcqBtn.dataset.rmTopic;
+        renderSubjectModuleWorkspace();
+      }
     });
 
     document.getElementById('phaseFilterPills').addEventListener('click', e => {
@@ -3259,6 +3468,7 @@
     renderCompletedArchive();
     renderWrongVault();
     renderPlanAndSyllabusView();
+    renderRoadmap30();
     renderPlan();
     renderSyllabus();
     populateCustomExamTopics();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Petrobangla &amp; KUET — Assistant Programmer (CSE) Complete Prep Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20261229k" />
+  <link rel="stylesheet" href="styles.css?v=20261230a" />
 </head>
 <body>
   <!-- Top Header -->
@@ -476,23 +476,37 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: 60-DAY PLAN & FULL SYLLABUS ==================== -->
+    <!-- ==================== TAB 4: 30-DAY ROADMAP, 60-DAY PLAN & SYLLABUS ==================== -->
     <section id="tab-plan" class="tab-panel">
       <div class="card phase-bar-card">
         <div class="phase-header">
           <div>
-            <h2>📅 60-Day Study Plan &amp; Complete 67-Topic Syllabus</h2>
-            <p class="muted small">Switch cleanly between your Day-by-Day 60-Day schedule and your 67-Topic mastery checklist</p>
+            <h2>🚀 30-Day Progressive Unlock Roadmap &amp; Study Plan</h2>
+            <p class="muted small">Day 1 complete korlei Day 2 unlock hobe — protiti dine ALL 5 Subjects (CSE, বাংলা, English, Math, GK) split kore deya ache!</p>
           </div>
           <div class="phase-pills" id="planViewSwitch">
-            <button class="pill active" data-plan-view="schedule">📅 60-Day Schedule (<span id="planInnerCount">0/60</span>)</button>
+            <button class="pill active" data-plan-view="roadmap30">🚀 30-Day Roadmap (<span id="roadmap30Count">0/30</span>)</button>
+            <button class="pill" data-plan-view="schedule">📅 60-Day Schedule (<span id="planInnerCount">0/60</span>)</button>
             <button class="pill" data-plan-view="syllabus">📚 67-Topic Syllabus (<span id="syllabusInnerCount">0/67</span>)</button>
           </div>
         </div>
       </div>
 
+      <!-- 30-Day Progressive Unlock Roadmap Block -->
+      <div id="roadmap30Block">
+        <div class="card rm-progress-card" id="roadmap30Hero"></div>
+        <div class="phase-pills" id="rmWeekFilterPills" style="margin-bottom: 14px;">
+          <button class="pill active" data-rm-week="all">All 30 Days</button>
+          <button class="pill" data-rm-week="1">Week 1: Foundation (1–8)</button>
+          <button class="pill" data-rm-week="2">Week 2: Systems &amp; High-Yield (9–16)</button>
+          <button class="pill" data-rm-week="3">Week 3: Advanced &amp; Past Papers (17–24)</button>
+          <button class="pill" data-rm-week="4">Week 4: Mocks, Written &amp; Viva (25–30)</button>
+        </div>
+        <div id="roadmap30List" class="rm-list"></div>
+      </div>
+
       <!-- 60-Day Schedule Block -->
-      <div id="scheduleBlock">
+      <div id="scheduleBlock" hidden>
         <div class="phase-pills" id="phaseFilterPills" style="margin-bottom: 14px;">
           <button class="pill active" data-phase="all">All 60 Days</button>
           <button class="pill" data-phase="1">Phase 1: Foundation (1–20)</button>
@@ -707,9 +721,11 @@
   <script src="qa_15k_cse.js?v=20261229m"></script>
   <script src="qa_15k_math.js?v=20261229m"></script>
   <script src="qa_15k_bangla.js?v=20261229m"></script>
-  <script src="qa_15k_english.js?v=20261229m"></script>
-  <script src="qa_15k_gk.js?v=20261229m"></script>
-  <script src="i18n.js?v=20261229m"></script>
-  <script src="app.js?v=20261229m"></script>
+  <script src="qa_15k_english.js?v=20261230a"></script>
+  <script src="qa_15k_gk.js?v=20261230a"></script>
+  <script src="rules_and_gaps_complete.js?v=20261230a"></script>
+  <script src="roadmap_30_days.js?v=20261230a"></script>
+  <script src="i18n.js?v=20261230a"></script>
+  <script src="app.js?v=20261230a"></script>
 </body>
 </html>

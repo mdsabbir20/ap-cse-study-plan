@@ -2738,6 +2738,182 @@ h1, h2, h3, h4, p {
   border-radius: 14px;
 }
 
+/* ==================== 30-DAY PROGRESSIVE UNLOCK ROADMAP ==================== */
+.rm-progress-card {
+  margin-bottom: 16px;
+  border-left: 4px solid var(--green);
+}
+
+.rm-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rm-dots-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.rm-dot {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.12s, background 0.12s;
+}
+
+.rm-dot:hover {
+  transform: translateY(-2px);
+}
+
+.rm-dot.done {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.rm-dot.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.rm-list {
+  display: grid;
+  gap: 14px;
+}
+
+.rm-day-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.rm-day-card.active {
+  border: 2px solid var(--primary);
+}
+
+.rm-day-card.done {
+  border-left: 4px solid var(--green);
+}
+
+.rm-day-card.locked {
+  opacity: 0.76;
+  background: var(--surface-alt);
+}
+
+.rm-day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.rm-day-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.rm-day-badge {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: #fff;
+  background: var(--primary);
+}
+
+.rm-day-badge.done {
+  background: var(--green);
+}
+
+.rm-day-badge.locked {
+  background: var(--muted);
+}
+
+.rm-slots-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.rm-slot-row {
+  display: grid;
+  grid-template-columns: 165px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--slot-color, var(--primary));
+  background: var(--surface-alt);
+}
+
+.rm-slot-row.slot-done {
+  background: var(--green-soft);
+  border-left-color: var(--green);
+}
+
+.rm-slot-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.rm-slot-body strong {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.rm-slot-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.rm-locked-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rm-preview-chip {
+  font-size: 0.78rem;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .rm-slot-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1050px) {
   .subject-module-cards,
