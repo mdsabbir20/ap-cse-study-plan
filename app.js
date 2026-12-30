@@ -500,13 +500,54 @@
     );
   }
 
+  function cryptoRandFloat() {
+    try {
+      if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+        const buf = new Uint32Array(1);
+        crypto.getRandomValues(buf);
+        return buf[0] / 4294967296;
+      }
+    } catch {}
+    return Math.random();
+  }
+
   function shuffleArr(arr) {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(cryptoRandFloat() * (i + 1));
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
+  }
+
+  const RECENT_EXAM_KEY = 'ap_cse_recent_exam_qids_v1';
+  function getRecentExamIds() {
+    try { return JSON.parse(sessionStorage.getItem(RECENT_EXAM_KEY) || '[]'); } catch { return []; }
+  }
+  function rememberExamIds(ids) {
+    try {
+      const prev = getRecentExamIds();
+      const merged = [...new Set([...ids, ...prev])].slice(0, 400);
+      sessionStorage.setItem(RECENT_EXAM_KEY, JSON.stringify(merged));
+    } catch {}
+  }
+
+  function pickDynamicQuestions(pool, count) {
+    const recent = new Set(getRecentExamIds());
+    const fresh = shuffleArr(pool.filter(q => !recent.has(q.id)));
+    const seen = shuffleArr(pool.filter(q => recent.has(q.id)));
+    return [...fresh, ...seen].slice(0, count);
+  }
+
+  function randomizeExamQuestion(q) {
+    const indexed = q.options.map((text, origIdx) => ({ text, origIdx }));
+    const shuffled = shuffleArr(indexed);
+    return {
+      ...q,
+      options: shuffled.map(x => x.text),
+      ans: shuffled.findIndex(x => x.origIdx === q.ans),
+      _origMap: shuffled.map(x => x.origIdx)
+    };
   }
 
   // ==================== THEME & NAVIGATION ====================
@@ -2338,18 +2379,18 @@
   }
 
   function buildPresetQuestions(type) {
-    const bySubj = s => shuffleArr(MCQ_BANK.filter(q => q.subject === s));
+    const bySubj = (s, n) => pickDynamicQuestions(MCQ_BANK.filter(q => q.subject === s), n);
     if (type === 'petrobangla') {
       return {
         title: '⛽ Petrobangla Hybrid Pattern Mock (50 Qs)',
         minutes: 35,
         negMark: 0.25,
         questions: shuffleArr([
-          ...bySubj('CSE').slice(0, 20),
-          ...bySubj('English').slice(0, 8),
-          ...bySubj('Math').slice(0, 8),
-          ...bySubj('Bangla').slice(0, 7),
-          ...bySubj('GK').slice(0, 7)
+          ...bySubj('CSE', 20),
+          ...bySubj('English', 8),
+          ...bySubj('Math', 8),
+          ...bySubj('Bangla', 7),
+          ...bySubj('GK', 7)
         ])
       };
     }
@@ -2359,10 +2400,10 @@
         minutes: 30,
         negMark: 0.25,
         questions: shuffleArr([
-          ...bySubj('CSE').slice(0, 28),
-          ...bySubj('English').slice(0, 5),
-          ...bySubj('Math').slice(0, 4),
-          ...bySubj('GK').slice(0, 3)
+          ...bySubj('CSE', 28),
+          ...bySubj('English', 5),
+          ...bySubj('Math', 4),
+          ...bySubj('GK', 3)
         ])
       };
     }
@@ -2370,7 +2411,7 @@
       title: '⚡ 15-Minute Rapid Speed Blitz (20 Qs)',
       minutes: 15,
       negMark: 0.25,
-      questions: shuffleArr(MCQ_BANK).slice(0, 20)
+      questions: pickDynamicQuestions(MCQ_BANK, 20)
     };
   }
 
@@ -2380,9 +2421,12 @@
       return;
     }
     stopActiveExamTimer();
+    // Dynamic test engine: shuffle question order + randomize A/B/C/D options every single test!
+    const dynamicQs = shuffleArr(questions).map(randomizeExamQuestion);
+    rememberExamIds(dynamicQs.map(q => q.id));
     activeExam = {
       title,
-      questions,
+      questions: dynamicQs,
       answers: {},
       flagged: {},
       negMark,
@@ -2490,16 +2534,17 @@
       if (!subjBreakdown[q.subject]) subjBreakdown[q.subject] = { total: 0, correct: 0, wrong: 0 };
       subjBreakdown[q.subject].total += 1;
       const picked = answers[q.id];
+      const origPicked = (picked !== undefined && q._origMap) ? q._origMap[picked] : picked;
       if (picked === undefined) skipped += 1;
       else if (picked === q.ans) {
         correct += 1;
         subjBreakdown[q.subject].correct += 1;
-        state.mcqAnswers[q.id] = picked;
+        state.mcqAnswers[q.id] = origPicked;
       } else {
         wrong += 1;
         subjBreakdown[q.subject].wrong += 1;
-        state.mcqAnswers[q.id] = picked;
-        recordWrongAnswer(q.id, picked);
+        state.mcqAnswers[q.id] = origPicked;
+        recordWrongAnswer(q.id, origPicked);
       }
     });
 
@@ -3556,8 +3601,8 @@
       const dayObj = THIRTY_DAY_ROADMAP.find(d => d.day === dayNum);
       if (!dayObj || !dayObj.slots[slotIdx]) return;
       const slot = dayObj.slots[slotIdx];
-      const pool = shuffleArr(MCQ_BANK.filter(q => q.subject === slot.subj && q.topic === slot.topic));
-      const picked = (pool.length >= 10 ? pool : shuffleArr(MCQ_BANK.filter(q => q.subject === slot.subj))).slice(0, 10);
+      const chPool = MCQ_BANK.filter(q => q.subject === slot.subj && q.topic === slot.topic);
+      const picked = pickDynamicQuestions(chPool.length >= 10 ? chPool : MCQ_BANK.filter(q => q.subject === slot.subj), 10);
       switchTab('exam');
       startTimedExam({
         title: `🚀 Day ${dayNum} Mini-Test: ${slot.topic} (${picked.length} Qs)`,
@@ -3590,8 +3635,7 @@
         if (!dayObj) return;
         const qs = [];
         dayObj.slots.forEach(s => {
-          const pool = shuffleArr(MCQ_BANK.filter(q => q.subject === s.subj && q.topic === s.topic));
-          qs.push(...pool.slice(0, 5));
+          qs.push(...pickDynamicQuestions(MCQ_BANK.filter(q => q.subject === s.subj && q.topic === s.topic), 5));
         });
         switchTab('exam');
         startTimedExam({
@@ -3789,8 +3833,8 @@
       const count = Number(document.getElementById('examCustomCount').value);
       const minutes = Number(document.getElementById('examCustomTime').value);
       const negMark = Number(document.getElementById('examCustomNeg').value);
-      const pool = shuffleArr(MCQ_BANK.filter(q => (subj === 'all' || q.subject === subj) && (topic === 'all' || q.topic === topic)));
-      const picked = pool.slice(0, count);
+      const pool = MCQ_BANK.filter(q => (subj === 'all' || q.subject === subj) && (topic === 'all' || q.topic === topic));
+      const picked = pickDynamicQuestions(pool, count);
       const label = topic !== 'all' ? `🎯 Chapter Exam: ${topic}` : (subj === 'all' ? '🎯 Custom Mixed Exam' : `🎯 Custom ${subj} Exam`);
       startTimedExam({ title: `${label} (${picked.length} Qs)`, questions: picked, minutes, negMark });
     });
