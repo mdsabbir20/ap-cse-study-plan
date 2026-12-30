@@ -327,3 +327,221 @@ const I18N_UI = {
   }
 };
 
+// ==================== FULL APP BILINGUAL UI TRANSLATOR (EN <-> BN) ====================
+// Translates ALL dynamic & static UI chrome (buttons, headings, badges, filters, labels)
+// cleanly & losslessly while preserving actual exam questions, options & code untouched.
+const I18N_UI_PAIRS = [
+  // Roadmap & Home
+  ['30-Day Guided Study Plan', '৩০ দিনের গাইডেড স্টাডি প্ল্যান'],
+  ['Active Now: Day', 'এখন চালু: দিন'],
+  ['Active Today: Day', 'আজকের পড়া: দিন'],
+  ['Open Full 30-Day Roadmap →', 'সম্পূর্ণ ৩০ দিনের রোডম্যাপ খুলুন →'],
+  ['Direct ekhan thekei protiti subject-er Study & Test start koro — kono menu khujte hobe na!', 'সরাসরি এখান থেকেই প্রতিটি বিষয়ের স্টাডি ও টেস্ট শুরু করুন — কোনো মেনু খুঁজতে হবে না!'],
+  ['Days Done', 'দিন সম্পন্ন'],
+  ['All-in-One Guided Study & Test Roadmap • Zero Searching', 'অল-ইন-ওয়ান গাইডেড স্টাডি ও টেস্ট রোডম্যাপ'],
+  ['Back to Day', 'ফিরে যান — দিন'],
+  ['Combined Test', 'সম্মিলিত টেস্ট'],
+  ['Mini-Test', 'মিনি-টেস্ট'],
+  ['Mark Done', 'সম্পন্ন করুন'],
+  ['Up Next', 'পরবর্তী'],
+  ['Locked', 'লক করা'],
+  ['Reopen Day', 'আবার খুলুন — দিন'],
+  ['Unlock Day', 'আনলক করুন — দিন'],
+  ['All 30 Days', 'সব ৩০ দিন'],
+  ['All 60 Days', 'সব ৬০ দিন'],
+  ['30-Day Roadmap', '৩০ দিনের রোডম্যাপ'],
+  ['60-Day Schedule', '৬০ দিনের রুটিন'],
+  ['67-Topic Syllabus', 'সিলেবাস চেকলিস্ট'],
+  ['Week 1: Foundation (1–8)', 'সপ্তাহ ১: ভিত্তি (১–৮)'],
+  ['Week 2: Systems & High-Yield (9–16)', 'সপ্তাহ ২: মূল বিষয় (৯–১৬)'],
+  ['Week 3: Advanced & Past Papers (17–24)', 'সপ্তাহ ৩: বিগত প্রশ্ন (১৭–২৪)'],
+  ['Week 4: Mocks, Written & Viva (25–30)', 'সপ্তাহ ৪: মক ও রিভিশন (২৫–৩০)'],
+  ['Phase 1: Foundation (1–20)', 'ধাপ ১: ভিত্তি (১–২০)'],
+  ['Phase 2: Systems & Core (21–40)', 'ধাপ ২: মূল বিষয় (২১–৪০)'],
+  ['Phase 3: Written & Past Papers (41–52)', 'ধাপ ৩: বিগত প্রশ্ন (৪১–৫২)'],
+  ['Phase 4: Mocks & Viva (53–60)', 'ধাপ ৪: মক ও রিভিশন (৫৩–৬০)'],
+  ['Phase 1: Foundation', 'ধাপ ১: ভিত্তি'],
+  ['Phase 2: Core Non-IT Mastery', 'ধাপ ২: মূল বিষয় দক্ষতা'],
+  ['Phase 2: Systems & Core', 'ধাপ ২: সিস্টেম ও মূল বিষয়'],
+  ['Phase 3: Past Papers & Speed', 'ধাপ ৩: বিগত প্রশ্ন ও গতি'],
+  ['Phase 3: Written & Past Papers', 'ধাপ ৩: লিখিত ও বিগত প্রশ্ন'],
+  ['Phase 4: Final Mocks & Revision', 'ধাপ ৪: ফাইনাল মক ও রিভিশন'],
+  ['Phase 4: Mocks & Viva', 'ধাপ ৪: মক ও ভাইভা'],
+  // Subject Modules & Tracks
+  ['Rules Mastered:', 'নিয়ম সম্পন্ন:'],
+  ['MCQs Correct:', 'সঠিক MCQ:'],
+  ['Flashcards:', 'ফ্ল্যাশকার্ড:'],
+  ['Notes:', 'নোটস:'],
+  ['Written:', 'লিখিত:'],
+  ['Study Guides:', 'স্টাডি গাইড:'],
+  ['Solved Papers:', 'সমাধানকৃত প্রশ্নপত্র:'],
+  ['Track MCQs:', 'ট্র্যাক MCQ:'],
+  ['Start Full', 'শুরু করুন — সম্পূর্ণ'],
+  ['Exam Blueprint & Cut-Off Strategy', 'পরীক্ষার মানবণ্টন ও কাট-অফ কৌশল'],
+  ['High-Yield Study Guides', 'গুরুত্বপূর্ণ স্টাডি গাইড'],
+  ['Solved Previous Exam Papers', 'বিগত পরীক্ষার সমাধানকৃত প্রশ্নপত্র'],
+  ['Subject-Wise 10-Min Mini Tests (15 Qs Each)', 'বিষয়ভিত্তিক ১০ মিনিটের মিনি টেস্ট (প্রতিটি ১৫ প্রশ্ন)'],
+  ['Full Exam Pattern', 'পূর্ণাঙ্গ পরীক্ষার প্যাটার্ন'],
+  ['Latest & Previous Qs', 'সর্বশেষ ও বিগত প্রশ্ন'],
+  ['Start Full Mock', 'পূর্ণাঙ্গ মক টেস্ট শুরু করুন'],
+  ['Start Track Drill', 'ট্র্যাক ড্রিল শুরু করুন'],
+  ['Timed Test', 'টাইমড টেস্ট'],
+  ['Study Mode', 'স্টাডি মোড'],
+  ['Show all answers', 'সব উত্তর দেখান'],
+  ['Show Answer', 'উত্তর দেখুন'],
+  ['Hide Answer', 'উত্তর লুকান'],
+  ['Show All Answers', 'সব উত্তর দেখুন'],
+  ['Hide All Answers', 'সব উত্তর লুকান'],
+  ['Show Solution', 'সমাধান দেখুন'],
+  ['Hide Solution', 'সমাধান লুকান'],
+  ['Mark as Completed', 'সম্পন্ন হিসেবে চিহ্নিত করুন'],
+  ['Completed', 'সম্পন্ন'],
+  ['Pending', 'বাকি আছে'],
+  ['Mastered', 'আয়ত্ত হয়েছে'],
+  ['Mark Understood', 'বুঝেছি চিহ্নিত করুন'],
+  ['Practice MCQs', 'MCQ প্র্যাকটিস'],
+  // Filters & Controls
+  ['All Chapters', 'সব অধ্যায়'],
+  ['All Topics', 'সব টপিক'],
+  ['All Status', 'সব অবস্থা'],
+  ['All Subjects (Mixed)', 'সব বিষয় (মিশ্র)'],
+  ['All 4 Non-IT Subjects (Mixed)', 'সব ৪টি নন-আইটি বিষয় (মিশ্র)'],
+  ['All General Exams', 'সব সাধারণ পরীক্ষা'],
+  ['All Papers', 'সব প্রশ্নপত্র'],
+  ['All Mistakes', 'সব ভুল প্রশ্ন'],
+  ['All Questions', 'সব প্রশ্ন'],
+  ['All Formats (MCQ & Written)', 'সব ধরন (MCQ ও লিখিত)'],
+  ['Unanswered Only', 'শুধু উত্তর না দেওয়া'],
+  ['Not Answered', 'উত্তর দেওয়া হয়নি'],
+  ['Wrong Only', 'শুধু ভুলগুলো'],
+  ['Correct Only', 'শুধু সঠিকগুলো'],
+  ['Skipped Only', 'শুধু বাদ দেওয়া'],
+  ['Pending Only', 'শুধু বাকিগুলো'],
+  ['Completed Only', 'শুধু সম্পন্নগুলো'],
+  ['Marked for Revision', 'রিভিশনের জন্য স্টার্ড'],
+  ['High-Yield Only', 'শুধু গুরুত্বপূর্ণ'],
+  ['Expand All', 'সব খুলুন'],
+  ['Collapse All', 'সব বন্ধ করুন'],
+  ['Reset Filters', 'ফিল্টার রিসেট'],
+  ['Load 20 More', 'আরো ২০টি দেখুন'],
+  ['Load 30 More', 'আরো ৩০টি দেখুন'],
+  ['Move Back to Study', 'আবার পড়ার তালিকায় নিন'],
+  ['Remove from Vault', 'ভল্ট থেকে সরান'],
+  ['Mastered — Remove from Vault', 'আয়ত্ত হয়েছে — ভল্ট থেকে সরান'],
+  // Timed Mock & Exam Lobby
+  ['Real Exam Hall Simulator', 'বাস্তব পরীক্ষার হল সিমুলেটর'],
+  ['Countdown timer, negative marking, question navigator palette, subject-wise score analytics & saved history!', 'কাউন্টডাউন টাইমার, নেগেটিভ মার্কিং, প্রশ্ন নেভিগেটর ও ফলাফল বিশ্লেষণসহ লাইভ পরীক্ষা!'],
+  ['NSI Job Preparation Full Mock', 'NSI জব প্রস্তুতি পূর্ণাঙ্গ মক টেস্ট'],
+  ['BCS Preliminary Pattern Mock', 'বিসিএস প্রিলিমিনারি প্যাটার্ন মক টেস্ট'],
+  ['Primary Assistant Teacher Mock', 'প্রাথমিক সহকারী শিক্ষক পূর্ণাঙ্গ মক টেস্ট'],
+  ['Headmaster (প্রধান শিক্ষক) Full Mock', 'প্রধান শিক্ষক (BPSC) পূর্ণাঙ্গ মক টেস্ট'],
+  ['Bangladesh Bank (AD / Officer) Full Mock', 'বাংলাদেশ ব্যাংক (AD / অফিসার) পূর্ণাঙ্গ মক টেস্ট'],
+  ['NTRCA & Bank Standard Mock', 'NTRCA ও ব্যাংক স্ট্যান্ডার্ড মক টেস্ট'],
+  ['15-Minute Non-IT Speed Drill', '১৫ মিনিটের নন-আইটি স্পিড ড্রিল'],
+  ['15-Minute Rapid Speed Test', '১৫ মিনিটের দ্রুত স্পিড টেস্ট'],
+  ['Start NSI 100-Q Mock', 'NSI ১০০ প্রশ্নের মক শুরু করুন'],
+  ['Start BCS Mock', 'বিসিএস মক শুরু করুন'],
+  ['Start Primary Mock', 'প্রাইমারি মক শুরু করুন'],
+  ['Start Headmaster Mock', 'প্রধান শিক্ষক মক শুরু করুন'],
+  ['Start BB 100-Q Mock', 'বাংলাদেশ ব্যাংক মক শুরু করুন'],
+  ['Start 50-Q Standard Mock', '৫০ প্রশ্নের মক শুরু করুন'],
+  ['Start 15-Min Non-IT Drill', '১৫ মিনিটের ড্রিল শুরু করুন'],
+  ['Start 15-Min Blitz', '১৫ মিনিটের ব্লিটজ শুরু করুন'],
+  ['Start Petrobangla Mock', 'পেট্রোবাংলা মক শুরু করুন'],
+  ['Start KUET Mock', 'কুয়েট মক শুরু করুন'],
+  ['Question Navigator', 'প্রশ্ন নেভিগেটর'],
+  ['Submit Exam', 'পরীক্ষা জমা দিন'],
+  ['Detailed Answer Sheet Review', 'বিস্তারিত উত্তরপত্র পর্যালোচনা'],
+  ['No timed exams completed yet. Pick a preset or custom chapter exam above!', 'এখনো কোনো টাইমড এক্সাম দেওয়া হয়নি। উপর থেকে যেকোনো একটি মক টেস্ট শুরু করুন!'],
+  ['Job Readiness:', 'চাকরির প্রস্তুতি:'],
+  ['Automatic Mistake Notebook', 'স্বয়ংক্রিয় ভুলের খাতা'],
+  ['Mastered & Completed Archive', 'সম্পন্ন পড়াশোনার আর্কাইভ'],
+  ['Personal Study Account', 'ব্যক্তিগত স্টাডি অ্যাকাউন্ট'],
+  ['Overall Job Prep Progress', 'সামগ্রিক চাকরির প্রস্তুতি'],
+  ['Past MCQs', 'বিগত MCQ'],
+  ['Your Score', 'আপনার স্কোর'],
+  ['Papers Done', 'প্রশ্নপত্র সম্পন্ন'],
+  ['Paper Solved Qs', 'সমাধানকৃত প্রশ্ন'],
+  ['Written Solutions', 'লিখিত সমাধান'],
+  ['Study', 'স্টাডি'],
+  ['Practice', 'প্র্যাকটিস'],
+  ['Test', 'টেস্ট'],
+  ['Quit', 'বাদ দিন'],
+  ['Exam Type', 'পরীক্ষার ধরন'],
+  ['Organization', 'প্রতিষ্ঠান'],
+  ['Subject', 'বিষয়'],
+  ['Exam', 'পরীক্ষা'],
+  ['Questions', 'প্রশ্ন'],
+  ['Minutes', 'মিনিট']
+];
+
+(function setupBilingualObserver() {
+  const SKIP_SELECTOR = 'script, style, code, pre, textarea, input, .mcq-q, .mcq-opt, .pp-q-text, .pp-ans-box, .written-q, .written-ans-box, .ai-messages, .easy-steps, .easy-plain, .easy-analogy, .easy-shortcut, .easy-trap, .shortcut-card pre';
+  let isApplying = false;
+  let rafPending = false;
+
+  function applyPairMap(orig, lang) {
+    let out = orig;
+    if (lang === 'bn') {
+      for (let i = 0; i < I18N_UI_PAIRS.length; i++) {
+        const [en, bn] = I18N_UI_PAIRS[i];
+        if (out.includes(en)) out = out.split(en).join(bn);
+      }
+    } else {
+      for (let i = 0; i < I18N_UI_PAIRS.length; i++) {
+        const [en, bn] = I18N_UI_PAIRS[i];
+        if (out.includes(bn)) out = out.split(bn).join(en);
+      }
+    }
+    return out;
+  }
+
+  function translateTree(root, lang) {
+    if (!root) return;
+    isApplying = true;
+    try {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const el = node.parentElement;
+          if (!el) return NodeFilter.FILTER_REJECT;
+          if (el.hasAttribute('data-i18n')) return NodeFilter.FILTER_REJECT;
+          if (el.closest(SKIP_SELECTOR)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const nodes = [];
+      let cur;
+      while ((cur = walker.nextNode())) nodes.push(cur);
+      for (const n of nodes) {
+        if (n._i18nOrig === undefined) n._i18nOrig = n.nodeValue;
+        const target = applyPairMap(n._i18nOrig, lang);
+        if (n.nodeValue !== target) n.nodeValue = target;
+      }
+    } finally {
+      isApplying = false;
+    }
+  }
+
+  window.applyFullBilingualUI = function (lang) {
+    translateTree(document.body, lang === 'bn' ? 'bn' : 'en');
+  };
+
+  if (typeof MutationObserver !== 'undefined') {
+    const obs = new MutationObserver(() => {
+      if (isApplying || rafPending) return;
+      rafPending = true;
+      setTimeout(() => {
+        rafPending = false;
+        const lang = document.documentElement.lang === 'bn' ? 'bn' : 'en';
+        translateTree(document.body, lang);
+      }, 35);
+    });
+    const startObs = () => {
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startObs);
+    else startObs();
+  }
+})();
+

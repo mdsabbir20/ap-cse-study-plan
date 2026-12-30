@@ -770,6 +770,7 @@
     applyTheme();
     renderAuthUI();
     if (window.StudyAIAssistant) window.StudyAIAssistant.refreshUI();
+    if (window.applyFullBilingualUI) window.applyFullBilingualUI(lang);
   }
 
   function escapeHtml(str) {
