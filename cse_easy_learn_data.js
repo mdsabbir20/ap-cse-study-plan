@@ -26,18 +26,46 @@ printf("%d", *p);  // *p = 1000 ঠিকানার ভেতরের মা�
     chapter: 'C Programming',
     icon: '🧱',
     level: 'High Yield',
-    title: 'Static, Global, Stack vs Heap (malloc/calloc)',
-    plain: 'প্রোগ্রামের কোন variable কতক্ষণ বেঁচে থাকবে এবং মেমোরির কোথায় বসবে — এটাই Storage Class ও Memory Layout।',
-    analogy: '🏠 Local variable = হোটেলে এক রাত থাকা (function শেষ হলেই মুছে যায়)। Static variable = স্থায়ী ভাড়াটিয়া (function শেষ হলেও মান মনে রাখে!)। Heap (malloc) = নিজে ভাড়া নেওয়া গোডাউন (free() না করলে খালি হয় না)।',
+    title: 'Storage Classes (auto/static/extern) ও Dynamic Memory (malloc/calloc)',
+    plain: 'ভেরিয়েবল কোথায় থাকবে, কতক্ষণ বাঁচবে — এটাই Storage Class। আর রানটাইমে Heap থেকে মেমোরি নেওয়াই Dynamic Memory (<stdlib.h>)।',
+    analogy: '🏠 auto = হোটেলের ১ রাতের রুম (ফাংশন শেষ তো শেষ)। register = CPU পকেটে দ্রুত রাখা (তাই & ঠিকানা নেওয়া যায় না)। static = স্থায়ী ভাড়াটিয়া (মান মনে রাখে!)। extern = পাশের বাসার (অন্য ফাইলের) ভেরিয়েবল ধার করা।',
     steps:
-`void count() {
-  static int c = 0; // শুধু ১ম বার 0 হবে!
-  c++;
-  printf("%d ", c);
-}
-// ৩ বার কল করলে আউটপুট: 1 2 3 (static না হলে 1 1 1 হতো!)`,
-    shortcut: 'malloc(n) = আবর্জনা মান (garbage) দেয় | calloc(n, size) = সব 0 করে দেয় | free(p) না করলে Memory Leak হয়।',
-    trap: 'Pointer free() করার পর p = NULL না করলে তাকে Dangling Pointer বলে (পরীক্ষায় প্রায়ই আসে!)।'
+`1) Storage Classes (এক নজরে):
+• auto     → Stack  | Default: Garbage | ফাংশন শেষ হলে মুছে যায়
+• register → CPU    | Default: Garbage | '&x' ব্যবহার করা যায় না!
+• static   → Data   | Default: 0       | ১ বার initialize হয়, মান ধরে রাখে
+• extern   → Global | Default: 0       | অন্য ফাইলের variable ডিক্লেয়ার করে
+
+2) Dynamic Memory (Heap):
+• malloc(n)       → n বাইট দেয় (ভেতরে Garbage থাকে)
+• calloc(k, size) → k*size বাইট দেয় + সব 0 করে দেয়
+• realloc(p, new) → সাইজ বাড়ায়/কমায় (p==NULL হলে malloc-এর মতো)
+• free(p); p=NULL → মেমোরি ফেরত দেয়`,
+    shortcut: 'static local = মান ধরে রাখে (1, 2, 3...) | static global = শুধু নিজের ফাইলেই প্রাইভেট | calloc = Clean (0) করে দেয়।',
+    trap: 'free(p) করার পর p = NULL না করলে Dangling Pointer হয়; আর free() করার আগেই pointer হারিয়ে ফেললে Memory Leak হয়!'
+  },
+  {
+    id: 'ez-c-struct-union',
+    chapter: 'C Programming',
+    icon: '📦',
+    level: 'Must Know #1',
+    title: 'Struct Padding, Alignment বনাম Union — ১ মিনিটে সাইজ হিসাব',
+    plain: 'CPU দ্রুত পড়ার জন্য Struct-এর মাঝে ফাঁকা জায়গা (Padding) রাখে। আর Union-এ সব মেম্বার একই জায়গা (Offset 0) শেয়ার করে!',
+    analogy: '🏠 Struct = হোটেলের ৩টা আলাদা রুম (সবাই একসাথে থাকতে পারে)। Union = ১টাই বড় রুম (একসময়ে শুধু ১ জনই থাকতে পারবে — নতুন জন ঢুকলে আগের জনের মান মুছে যায়!)।',
+    steps:
+`❌ খারাপ অর্ডার: struct Bad { char a; int b; char c; };
+Offset: [ a ][pad][pad][pad][   b (4B)   ][ c ][pad][pad][pad] = 12 Bytes!
+        0    1   2   3      4..7          8    9  10  11
+
+✅ ভালো অর্ডার (বড় → ছোট): struct Good { int b; char a; char c; };
+Offset: [   b (4B)   ][ a ][ c ][pad][pad] = 8 Bytes! (৪ বাইট বাঁচলো!)
+        0..3           4    5    6   7
+
+🔁 Union: union U { char arr[9]; int x; };
+সবচেয়ে বড় মেম্বার = 9B, সবচেয়ে বড় alignment = 4B (int)
+9 কে 4-এর গুণিতক করলে → sizeof(U) = 12 Bytes!`,
+    shortcut: 'নিয়ম ১: প্রতিটা মেম্বার নিজের সাইজের গুণিতক অ্যাড্রেসে বসবে। নিয়ম ২: মোট সাইজ সবচেয়ে বড় টাইপের গুণিতক হবে (Tail Padding)।',
+    trap: '{char, int, char}-এর সাইজ 1+4+1 = 6 বা 9 নয়, Tail Padding সহ ১২ বাইট! বড় থেকে ছোট (double→int→short→char) সাজালে Padding কমে।'
   },
   {
     id: 'ez-dsa-complexity',

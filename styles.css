@@ -2304,9 +2304,67 @@ h1, h2, h3, h4, p {
   border-radius: 8px;
   padding: 12px 14px;
   font-size: 0.9rem;
-  line-height: 1.65;
-  white-space: pre-line;
+  line-height: 1.6;
   margin-bottom: 12px;
+}
+
+.rule-body-structured {
+  display: grid;
+  gap: 8px;
+}
+
+.rule-sec-title {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  border-left: 3px solid var(--primary);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.rule-sec-title:first-child {
+  margin-top: 0;
+}
+
+.rule-sec-num {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.rule-sec-sub {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.rule-bullet {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+
+.rule-key {
+  color: var(--primary);
+}
+
+.rule-chip {
+  display: inline-block;
+  padding: 1px 7px;
+  margin: 2px 2px 2px 0;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 0.81rem;
+  font-weight: 600;
+}
+
+.rule-para {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  padding: 2px 4px;
 }
 
 .rule-examples-wrap {

@@ -224,6 +224,7 @@
   let modMcqSearch = '';
   let modMcqLimit = 30;
   let modStudyMode = false;
+  let rmStudyMode = false;
   let modNotesSearch = '';
   let openWritten = {};
 
@@ -1816,6 +1817,37 @@
     `;
   }
 
+  function formatRuleBody(text) {
+    const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return '';
+    return `<div class="rule-body-structured">${lines.map(line => {
+      // Numbered section heading: e.g. "1. Storage Classes (...):"
+      const numMatch = line.match(/^(\d+\.)\s+([^:]+):(.*)$/);
+      if (numMatch) {
+        const [, num, head, rest] = numMatch;
+        return `<div class="rule-sec-title"><span class="rule-sec-num">${escapeHtml(num)}</span> <strong>${escapeHtml(head.trim())}</strong>${rest.trim() ? `<span class="rule-sec-sub">: ${escapeHtml(rest.trim())}</span>` : ''}</div>`;
+      }
+      // Bullet line: "- key: value" or "• key: value"
+      if (/^[-•]\s+/.test(line)) {
+        const body = line.replace(/^[-•]\s+/, '');
+        const colonIdx = body.indexOf(':');
+        let contentHtml = '';
+        if (colonIdx > 0 && colonIdx < 48) {
+          const key = body.slice(0, colonIdx).trim();
+          const val = body.slice(colonIdx + 1).trim();
+          const valHtml = val.includes(' | ')
+            ? val.split(' | ').map(p => `<span class="rule-chip">${escapeHtml(p.trim())}</span>`).join(' ')
+            : escapeHtml(val);
+          contentHtml = `<strong class="rule-key">${escapeHtml(key)}:</strong> ${valHtml}`;
+        } else {
+          contentHtml = escapeHtml(body);
+        }
+        return `<div class="rule-bullet">${contentHtml}</div>`;
+      }
+      return `<div class="rule-para">${escapeHtml(line)}</div>`;
+    }).join('')}</div>`;
+  }
+
   function renderModuleRules(stage, rules, mcqs, mod) {
     const chapters = [...new Set(rules.map(r => r.chapter))];
     if (modRulesChapter !== 'all' && !chapters.includes(modRulesChapter)) modRulesChapter = 'all';
@@ -1881,7 +1913,7 @@
                 </label>
               </div>
 
-              <div class="rule-body-box">${escapeHtml(r.rule)}</div>
+              <div class="rule-body-box">${formatRuleBody(r.rule)}</div>
 
               ${(r.examples && r.examples.length) ? `
                 <div class="rule-examples-wrap">
@@ -1899,7 +1931,10 @@
 
               <div class="rule-footer-actions">
                 <span class="muted small">${chMcqCount > 0 ? `${chMcqCount} interactive MCQs available for "${r.chapter}"` : `Practice ${mod.id} MCQs to test this rule`}</span>
-                <button class="btn btn-sm btn-primary" data-jump-rule-mcq="${escapeHtml(chMcqCount > 0 ? r.chapter : 'all')}">❓ Practice ${escapeHtml(chMcqCount > 0 ? r.chapter : mod.id)} MCQs →</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  ${mod.id === 'CSE' && !isNonItOnly() ? `<button class="btn btn-sm btn-outline" data-jump-rule-easy="${escapeHtml(r.chapter)}">💡 সহজে বুঝো (Easy Learn)</button>` : ''}
+                  <button class="btn btn-sm btn-primary" data-jump-rule-mcq="${escapeHtml(chMcqCount > 0 ? r.chapter : 'all')}">❓ Practice ${escapeHtml(chMcqCount > 0 ? r.chapter : mod.id)} MCQs →</button>
+                </div>
               </div>
             </article>
           `;
@@ -2583,7 +2618,7 @@
                   <h3>${escapeHtml(r.title)}</h3>
                 </div>
               </div>
-              <div class="rule-body-box">${escapeHtml(r.rule)}</div>
+              <div class="rule-body-box">${formatRuleBody(r.rule)}</div>
               ${(r.examples && r.examples.length) ? `
                 <div class="rule-examples-wrap">
                   <h4>💡 Worked Examples (${r.examples.length})</h4>
@@ -2624,18 +2659,28 @@
             <strong>❓ Interactive Practice: ${escapeHtml(topicLabel(slot.topic))}</strong>
             <span class="muted small" style="margin-left:8px;">Showing ${Math.min(limit, slotMcqs.length)} of ${slotMcqs.length} MCQs • Wrong answers auto-save to Wrong Vault!</span>
           </div>
-          <button class="btn btn-sm btn-primary" data-rm-slot-test="${day}:${slotIdx}">⏱️ Take 10-Q Timed Mini-Test</button>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <label class="toggle-inline">
+              <input type="checkbox" id="rmStudyModeCheck" ${rmStudyMode ? 'checked' : ''} />
+              📖 Study Mode (সমাধান দেখুন)
+            </label>
+            <button class="btn btn-sm btn-primary" data-rm-slot-test="${day}:${slotIdx}">⏱️ Take 10-Q Timed Mini-Test</button>
+          </div>
         </div>
 
         <div class="qa-list">
           ${slotMcqs.slice(0, limit).map((q, idx) => {
             const picked = state.mcqAnswers[q.id];
-            const revealed = picked !== undefined;
+            const solPeek = !!(activeRmSession.shownSols && activeRmSession.shownSols[q.id]);
+            const revealed = picked !== undefined || rmStudyMode || solPeek;
             return `
               <article class="mcq-card">
                 <div class="mcq-head">
                   <div class="badges"><span class="badge badge-mcq">${escapeHtml(topicLabel(q.topic))}</span></div>
-                  <span class="muted small">Q#${idx + 1} / ${slotMcqs.length}</span>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    ${picked === undefined && !rmStudyMode ? `<button class="btn btn-sm btn-ghost" data-rm-ws-peek="${q.id}">${solPeek ? '🙈 Hide Solution' : '💡 Solution'}</button>` : ''}
+                    <span class="muted small">Q#${idx + 1} / ${slotMcqs.length}</span>
+                  </div>
                 </div>
                 <div class="mcq-q">${escapeHtml(formatQuestionText(q.q))}</div>
                 <div class="mcq-options">
@@ -2648,7 +2693,7 @@
                     return `<button class="${cls}" data-rm-ws-mcq="${q.id}" data-opt-idx="${oi}"><strong>${letters[oi]}.</strong> ${escapeHtml(opt)}</button>`;
                   }).join('')}
                 </div>
-                ${revealed ? renderMCQFeedback(q, picked, false, false) : ''}
+                ${revealed ? renderMCQFeedback(q, picked, picked === undefined, false) : ''}
               </article>
             `;
           }).join('')}
@@ -4026,6 +4071,18 @@
         window.scrollTo({ top: 180, behavior: 'smooth' });
         return;
       }
+      // Jump from Rule card -> Easy Learn visual guide
+      const jumpEasyBtn = e.target.closest('[data-jump-rule-easy]');
+      if (jumpEasyBtn) {
+        const targetCh = jumpEasyBtn.dataset.jumpRuleEasy;
+        const ezList = typeof CSE_EASY_LEARN !== 'undefined' ? CSE_EASY_LEARN : [];
+        const hasExact = ezList.some(x => x.chapter === targetCh);
+        easyChapterFilter = hasExact ? targetCh : 'all';
+        activeModuleSubtab = 'easy';
+        renderSubjectModuleWorkspace();
+        window.scrollTo({ top: 180, behavior: 'smooth' });
+        return;
+      }
       // Jump from Rule card -> Practice Chapter MCQs
       const jumpRuleBtn = e.target.closest('[data-jump-rule-mcq]');
       if (jumpRuleBtn) {
@@ -4587,6 +4644,14 @@
         renderRoadmapWorkspace();
         return;
       }
+      const peekBtn = e.target.closest('[data-rm-ws-peek]');
+      if (peekBtn) {
+        const qId = peekBtn.dataset.rmWsPeek;
+        activeRmSession.shownSols = activeRmSession.shownSols || {};
+        activeRmSession.shownSols[qId] = !activeRmSession.shownSols[qId];
+        renderRoadmapWorkspace();
+        return;
+      }
       const optBtn = e.target.closest('[data-rm-ws-mcq]');
       if (optBtn) {
         const qId = optBtn.dataset.rmWsMcq;
@@ -4599,6 +4664,13 @@
         renderDashboard();
         renderWrongVault();
         renderCompletedArchive();
+      }
+    });
+
+    document.getElementById('rmWorkspaceView').addEventListener('change', e => {
+      if (e.target.id === 'rmStudyModeCheck') {
+        rmStudyMode = e.target.checked;
+        renderRoadmapWorkspace();
       }
     });
 
