@@ -355,23 +355,34 @@
 
     if (!fab || !panel) return;
 
+    function resetChat() {
+      const box = document.getElementById('aiMessages');
+      if (inp) inp.value = '';
+      if (!box) return;
+      const { lang } = getContext();
+      box.innerHTML = `<div class="ai-msg bot"><div class="ai-badge">✅ 100% Verified Study Tutor</div><div>${lang === 'bn'
+        ? 'যেকোনো প্রশ্ন জিজ্ঞাসা করো — আমি যাচাইকৃত স্টাডি ব্যাংক থেকে ১০০% সঠিক উত্তর ও ব্যাখ্যা দেব!'
+        : 'Ask any study question — I will answer with 100% verified solutions and explanations!'}</div></div>`;
+    }
+
     fab.addEventListener('click', () => {
-      panel.hidden = !panel.hidden;
-      if (!panel.hidden) {
+      const willOpen = panel.hidden;
+      panel.hidden = !willOpen;
+      if (willOpen) {
         updateAILanguageUI();
         inp.focus();
+      } else {
+        resetChat();
       }
     });
-    if (closeBtn) closeBtn.addEventListener('click', () => { panel.hidden = true; });
-    if (clearChatBtn) {
-      clearChatBtn.addEventListener('click', () => {
-        const box = document.getElementById('aiMessages');
-        if (!box) return;
-        const { lang } = getContext();
-        box.innerHTML = `<div class="ai-msg bot"><div class="ai-badge">✅ 100% Verified Study Tutor</div><div>${lang === 'bn'
-          ? 'যেকোনো প্রশ্ন জিজ্ঞাসা করো — আমি যাচাইকৃত স্টাডি ব্যাংক থেকে ১০০% সঠিক উত্তর ও ব্যাখ্যা দেব!'
-          : 'Ask any study question — I will answer with 100% verified solutions and explanations!'}</div></div>`;
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        panel.hidden = true;
+        resetChat();
       });
+    }
+    if (clearChatBtn) {
+      clearChatBtn.addEventListener('click', resetChat);
     }
     if (chipsEl) {
       chipsEl.addEventListener('click', e => {
