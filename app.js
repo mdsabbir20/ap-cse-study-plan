@@ -1,6 +1,7 @@
 // Assistant Programmer (Petrobangla & KUET) Complete Study Hub — Clean Subject-Wise Architecture
 (() => {
   const SESSION_KEY = 'ap_cse_session_v1';
+  const REMEMBER_KEY = 'ap_cse_remember_user_v1';
   const SESSION_LAST_ACTIVE_KEY = 'ap_cse_last_active_v1';
   const SESSION_TIMEOUT_MS = 20 * 60 * 1000; // 20 minutes inactivity auto-logout
   const LEGACY_KEY = 'ap_cse_study_plan_v1';
@@ -356,8 +357,17 @@
       : 'Signed in (auto-logout after 20 min of inactivity)';
   }
 
+  function isRememberedSession() {
+    try {
+      const rem = localStorage.getItem(REMEMBER_KEY);
+      return Boolean(rem && rem === currentUser && getAccountByUsername(rem));
+    } catch {
+      return false;
+    }
+  }
+
   function checkSessionExpiry() {
-    if (!isAuthenticated()) return;
+    if (!isAuthenticated() || isRememberedSession()) return;
     const remMs = getSessionRemainingMs();
     if (remMs <= 0) {
       stopSessionWatcher();
@@ -390,16 +400,26 @@
     try {
       const saved = sessionStorage.getItem(SESSION_KEY);
       const acc = getAccountByUsername(saved);
-      if (!acc) return 'guest';
-      const last = Number(sessionStorage.getItem(SESSION_LAST_ACTIVE_KEY) || 0);
-      if (last && (Date.now() - last) >= SESSION_TIMEOUT_MS) {
-        sessionStorage.removeItem(SESSION_KEY);
-        sessionStorage.removeItem(SESSION_LAST_ACTIVE_KEY);
-        expiredOnLoad = true;
-        return 'guest';
+      if (acc) {
+        const last = Number(sessionStorage.getItem(SESSION_LAST_ACTIVE_KEY) || 0);
+        const rem = localStorage.getItem(REMEMBER_KEY);
+        if (rem !== acc.username && last && (Date.now() - last) >= SESSION_TIMEOUT_MS) {
+          sessionStorage.removeItem(SESSION_KEY);
+          sessionStorage.removeItem(SESSION_LAST_ACTIVE_KEY);
+          expiredOnLoad = true;
+          return 'guest';
+        }
+        if (!last) sessionStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
+        return acc.username;
       }
-      if (!last) sessionStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
-      return acc.username;
+      const remembered = localStorage.getItem(REMEMBER_KEY);
+      const remAcc = getAccountByUsername(remembered);
+      if (remAcc) {
+        sessionStorage.setItem(SESSION_KEY, remAcc.username);
+        sessionStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
+        return remAcc.username;
+      }
+      return 'guest';
     } catch {
       return 'guest';
     }
@@ -669,16 +689,19 @@
     if (modal) modal.hidden = true;
   }
 
-  function switchUserContext(userMode, customToastMsg = '') {
+  function switchUserContext(userMode, customToastMsg = '', rememberMe = null) {
     currentUser = userMode;
     const acc = getCurrentAccount();
     try {
       if (acc) {
         sessionStorage.setItem(SESSION_KEY, acc.username);
         sessionStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
+        if (rememberMe === true) localStorage.setItem(REMEMBER_KEY, acc.username);
+        else if (rememberMe === false) localStorage.removeItem(REMEMBER_KEY);
       } else {
         sessionStorage.removeItem(SESSION_KEY);
         sessionStorage.removeItem(SESSION_LAST_ACTIVE_KEY);
+        localStorage.removeItem(REMEMBER_KEY);
       }
     } catch {}
     if (acc) startSessionWatcher();
@@ -4430,8 +4453,9 @@
       const hashLower = sha256Hex(`${acc.username}::${rawPwd.toLowerCase()}`);
       if (acc.passHashes.includes(hashExact) || acc.passHashes.includes(hashLower)) {
         errBox.hidden = true;
+        const rememberMe = Boolean(document.getElementById('loginRememberMe')?.checked);
+        switchUserContext(acc.username, '', rememberMe);
         closeLoginModal();
-        switchUserContext(acc.username);
       } else {
         errBox.textContent = 'Incorrect password. Please check spelling and try again.';
         errBox.hidden = false;
