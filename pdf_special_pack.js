@@ -759,6 +759,228 @@ PDF_SPECIAL_MCQS.push(
     q: '[Special BCS PDF] ‘উচ্ছ্বাস’ শব্দের সঠিক সন্ধি বিচ্ছেদ কোনটি?',
     options: ['উৎ + শ্বাস', 'উচ + ছ্বাস', 'উৎ + ছ্বাস', 'উত + শাস'], ans: 0,
     exp: 'ব্যঞ্জনসন্ধি: উৎ + শ্বাস = উচ্ছ্বাস।'
+  },
+
+  // ==================== MORE JOB COMMITMENT MATH MCQ NOTE (PAGES 5–8 — +18 MCQs) ====================
+  {
+    id: 'mcq-pdfsp-ma-16', subject: 'Math', topic: 'Algebra', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q24] x − 1/x = 1 হলে x³ − 1/x³ এর মান কত?',
+    options: ['1', '2', '3', '4'], ans: 3,
+    exp: 'x³ − 1/x³ = (x − 1/x)³ + 3(x − 1/x) = 1³ + 3(1) = 4।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-17', subject: 'Math', topic: 'Algebra', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q25] যদি (25)^(2x+3) = 5^(3x+6) হয় তবে x = কত?',
+    options: ['0', '1', '−1', '4'], ans: 0,
+    exp: '5^(4x+6) = 5^(3x+6) ⇒ 4x + 6 = 3x + 6 ⇒ x = 0।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-18', subject: 'Math', topic: 'Geometry', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q26] একটি বর্গক্ষেত্রের কর্ণের দৈর্ঘ্য 4√2 একক হলে ঐ বর্গক্ষেত্রের ক্ষেত্রফল কত বর্গ একক?',
+    options: ['24', '8', '16', '32'], ans: 2,
+    exp: 'বর্গক্ষেত্রের ক্ষেত্রফল = (কর্ণ)² / 2 = (4√2)² / 2 = 32 / 2 = 16 বর্গ একক।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-19', subject: 'Math', topic: 'Probability', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q27] কোনো এক সপ্তাহে মোট ৫ দিন বৃষ্টি হয়েছে। ঐ সপ্তাহে বুধবার বৃষ্টি না হওয়ার সম্ভাবনা কত?',
+    options: ['1', '5/7', '2/7', '1/7'], ans: 2,
+    exp: 'মোট ৭ দিনের মধ্যে বৃষ্টি হয়নি = (৭ − ৫) = ২ দিন ⇒ বৃষ্টি না হওয়ার সম্ভাবনা = 2/7।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-20', subject: 'Math', topic: 'Geometry', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q28] △ABC-এ ∠A = 40°, ∠B = 70° হলে △ABC কোন ধরনের ত্রিভুজ?',
+    options: ['সমকোণী', 'স্থূলকোণী', 'সমদ্বিবাহু', 'সমবাহু'], ans: 2,
+    exp: '∠C = 180° − (40° + 70°) = 70° ⇒ দুটি কোণ সমান (70° = 70°) ⇒ সমদ্বিবাহু ত্রিভুজ।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-21', subject: 'Math', topic: 'Percentage', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q29] কলার দাম ২০% কমে যাওয়ায় ১২ টাকায় পূর্ব অপেক্ষা ২টি কলা বেশি পাওয়া গেলে বর্তমানে একটি কলার দাম কত টাকা?',
+    options: ['১.২০ টাকা', '২.৫০ টাকা', '৩.০০ টাকা', '৪.০০ টাকা'], ans: 0,
+    exp: '১২ টাকার ২০% = ২.৪ টাকা = ২টি কলার দাম ⇒ ১টির দাম = ২.৪ / ২ = ১.২০ টাকা।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-22', subject: 'Math', topic: 'Ratio & Mixture', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q30] ৬০ লিটার ফলের রসে আম ও কমলার অনুপাত ২ : ১। কমলার রসের পরিমাণ কত লিটার বৃদ্ধি করলে অনুপাতটি ১ : ২ হবে?',
+    options: ['৪০ লি.', '৫০ লি.', '৬০ লি.', '৭০ লি.'], ans: 2,
+    exp: 'আম = ৪০ লি., কমলা = ২০ লি. ⇒ ৪০ : (২০ + x) = ১ : ২ ⇒ ২০ + x = ৮০ ⇒ x = ৬০ লিটার।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-23', subject: 'Math', topic: 'Algebra', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q31] x − y = 2 এবং xy = 24 হলে x-এর ধনাত্মক মানটি কত?',
+    options: ['3', '4', '5', '6'], ans: 3,
+    exp: '(x + y)² = (x − y)² + 4xy = 4 + 96 = 100 ⇒ x + y = 10। যোগ করে 2x = 12 ⇒ x = 6।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-24', subject: 'Math', topic: 'Algebra', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q32] x^(−3) − 0.001 = 0 হলে x² এর মান কত?',
+    options: ['100', '10', '1/10', '1/100'], ans: 0,
+    exp: '1/x³ = 1/1000 ⇒ x = 10 ⇒ x² = 100।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-25', subject: 'Math', topic: 'Average', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q33] ১০০ জন শিক্ষার্থীর গড় নম্বর ৭০। এদের মধ্যে ৬০ জন ছাত্রীর গড় নম্বর ৭৫ হলে ছাত্রদের গড় নম্বর কত?',
+    options: ['55.5', '60.5', '65.5', '62.5'], ans: 3,
+    exp: 'মোট = ৭০০০, ৬০ ছাত্রীর মোট = ৪৫০০ ⇒ ৪০ ছাত্রের মোট = ২৫০০ ⇒ গড় = ২৫০০ / ৪০ = ৬২.৫।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-26', subject: 'Math', topic: 'Percentage', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q34] ১২-এর কত শতাংশ ১৮ হবে?',
+    options: ['১২০%', '১২৫%', '১৫০%', '১৬০%'], ans: 2,
+    exp: '(১৮ / ১২) × ১০০% = ১৫০%।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-27', subject: 'Math', topic: 'Number System', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q35] ২০ ফুট লম্বা একটি বাঁশ এমনভাবে কেটে দুভাগ করা হলো যেন ছোট অংশ বড় অংশের দুই-তৃতীয়াংশ হয়। ছোট অংশের দৈর্ঘ্য কত ফুট?',
+    options: ['৬ ফুট', '৭ ফুট', '৮ ফুট', '১০ ফুট'], ans: 2,
+    exp: 'x + (2x/3) = 20 ⇒ 5x/3 = 20 ⇒ x = 12 (বড় অংশ) ⇒ ছোট অংশ = ২০ − ১২ = ৮ ফুট।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-28', subject: 'Math', topic: 'Number System', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q37] কোন সংখ্যার ০.১̇ (পৌনঃপুনিক) ভাগ এবং ০.১ ভাগের মধ্যে পার্থক্য ১.০ হলে সংখ্যাটি কত?',
+    options: ['১০', '৯', '৯০', '১০০'], ans: 2,
+    exp: 'k/9 − k/10 = 1 ⇒ k/90 = 1 ⇒ k = ৯০।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-29', subject: 'Math', topic: 'Time & Work', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q38] ৫ জন তাঁত শ্রমিক ৫ দিনে ৫টি কাপড় বুনতে পারে। একই ধরনের ৭টি কাপড় বুনতে ৭ জন শ্রমিকের কত দিন লাগবে?',
+    options: ['৫ দিন', '২৫/৪৯ দিন', '৪৯/২৫ দিন', '৭ দিন'], ans: 0,
+    exp: 'M₁D₁/W₁ = M₂D₂/W₂ ⇒ (5×5)/5 = (7×D₂)/7 ⇒ D₂ = ৫ দিন।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-30', subject: 'Math', topic: 'Geometry', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q39] একটি ত্রিভুজের দুটি কোণের পরিমাণ ৩৫° ও ৫৫°। ত্রিভুজটি কোন ধরনের?',
+    options: ['সমকোণী', 'সমবাহু', 'সমদ্বিবাহু', 'স্থূলকোণী'], ans: 0,
+    exp: '৩য় কোণ = 180° − (35° + 55°) = 90° ⇒ সমকোণী ত্রিভুজ।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-31', subject: 'Math', topic: 'Geometry', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q40] একটি রম্বসের কর্ণদ্বয়ের দৈর্ঘ্য ৮ সেমি ও ৯ সেমি। এই রম্বসের ক্ষেত্রফলের সমান ক্ষেত্রফলবিশিষ্ট বর্গক্ষেত্রের পরিসীমা কত?',
+    options: ['২৪ সেমি', '১৮ সেমি', '৩৬ সেমি', '১২ সেমি'], ans: 0,
+    exp: 'রম্বসের ক্ষেত্রফল = ½×৮×৯ = ৩৬ ⇒ বর্গক্ষেত্রের বাহু = √৩৬ = ৬ সেমি ⇒ পরিসীমা = ৪×৬ = ২৪ সেমি।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-32', subject: 'Math', topic: 'Algebra', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q41] (∛3 × ∛4)⁶ = কত?',
+    options: ['12', '72', '144', '288'], ans: 2,
+    exp: '3^(6/3) × 4^(6/3) = 3² × 4² = 9 × 16 = 144।'
+  },
+  {
+    id: 'mcq-pdfsp-ma-33', subject: 'Math', topic: 'Mensuration', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
+    q: '[PDF Math Q47] বৃত্তের ব্যাস তিনগুণ বৃদ্ধি পেলে ক্ষেত্রফল কতগুণ বৃদ্ধি পাবে?',
+    options: ['৩ গুণ', '৯ গুণ', '১২ গুণ', '১৬ গুণ'], ans: 1,
+    exp: 'ব্যাস ৩ গুণ হলে ব্যাসার্ধও ৩ গুণ হয় ⇒ ক্ষেত্রফল π(3r)² = 9πr² অর্থাৎ ৯ গুণ।'
+  },
+
+  // ==================== MORE BANGLA & SPECIAL BCS PDF MCQs (+12 MCQs) ====================
+  {
+    id: 'mcq-pdfsp-bn-9', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
+    q: '[বাংলা সাজেশন PDF] বাংলা সাহিত্যের ‘অন্ধকার যুগ’ (Dark Age) হিসেবে পরিচিত সময়কাল কোনটি?',
+    options: ['৬৫০ – ১২০০ খ্রি.', '১২০১ – ১৩৫০ খ্রি.', '১৩৫১ – ১৮০০ খ্রি.', '১৭৬০ – ১৮৬০ খ্রি.'], ans: 1,
+    exp: '১২০১–১৩৫০ খ্রিষ্টাব্দ পর্যন্ত প্রায় ১৫০ বছরকে বাংলা সাহিত্যের অন্ধকার যুগ বলা হয়।'
+  },
+  {
+    id: 'mcq-pdfsp-bn-10', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
+    q: '[বাংলা সাজেশন PDF] মধ্যযুগের প্রথম কাব্য ‘শ্রীকৃষ্ণকীর্তন’ কে আবিষ্কার করেন?',
+    options: ['হরপ্রসাদ শাস্ত্রী', 'বসন্তরঞ্জন রায় বিদ্বদ্বল্লভ', 'দীনেশচন্দ্র সেন', 'মুহম্মদ শহীদুল্লাহ'], ans: 1,
+    exp: '১৯০৯ সালে বসন্তরঞ্জন রায় বিদ্বদ্বল্লভ বাঁকুড়া জেলার কাঁকিল্যা গ্রামের গোয়ালঘর থেকে ‘শ্রীকৃষ্ণকীর্তন’ আবিষ্কার করেন (রচয়িতা বড়ু চণ্ডীদাস)।'
+  },
+  {
+    id: 'mcq-pdfsp-bn-11', subject: 'Bangla', topic: 'সন্ধি', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
+    q: '[Special BCS PDF] ‘তৃষ্ণার্ত’ শব্দের সঠিক সন্ধি বিচ্ছেদ কোনটি?',
+    options: ['তৃষ্ণা + ঋত', 'তৃষ্ণা + আর্ত', 'তৃষ + আর্ত', 'তৃষ্ণ + ঋত'], ans: 0,
+    exp: 'নিপাতনে সিদ্ধ/বিশেষ নিয়মে স্বরসন্ধি: তৃষ্ণা + ঋত = তৃষ্ণার্ত (একইভাবে ক্ষুধা + ঋত = ক্ষুধার্ত, শীত + ঋত = শীতার্ত)।'
+  },
+  {
+    id: 'mcq-pdfsp-bn-12', subject: 'Bangla', topic: 'সমাস', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
+    q: '[Special BCS PDF] ‘পকেটমার’ কোন সমাসের উদাহরণ?',
+    options: ['উপপদ তৎপুরুষ', 'অলুক তৎপুরুষ', 'কর্মধারয়', 'বহুব্রীহি'], ans: 0,
+    exp: 'পকেট মারে যে = পকেটমার (কৃদন্ত পদের পূর্বে উপপদ বসে উপপদ তৎপুরুষ সমাস)।'
+  },
+  {
+    id: 'mcq-pdfsp-bn-13', subject: 'Bangla', topic: 'কারক', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
+    q: '[Special BCS PDF] ‘সর্বাঙ্গে ব্যথা, ওষুধ দিব কোথা’ — এখানে ‘সর্বাঙ্গে’ কোন কারকে কোন বিভক্তি?',
+    options: ['কর্মে ৭মী', 'করণে ৭মী', 'অধিকরণে ৭মী', 'অপাদানে ৭মী'], ans: 2,
+    exp: 'স্থান বা ব্যাপ্তি বোঝালে অভিব্যাপক অধিকরণে ৭মী বিভক্তি হয়।'
+  },
+  {
+    id: 'mcq-pdfsp-bn-14', subject: 'Bangla', topic: 'বানান শুদ্ধি', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
+    q: '[Special BCS PDF] নিচের কোন বানানটি শুদ্ধ?',
+    options: ['বিভীষিকা', 'বিভিষীকা', 'বিভীষীকা', 'বীভিষিকা'], ans: 0,
+    exp: 'শুদ্ধ বানান: বিভীষিকা (ই-ঈ-ই)।'
+  },
+  {
+    id: 'mcq-pdfsp-bn-15', subject: 'Bangla', topic: 'এককথায় প্রকাশ', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
+    q: '[Special BCS PDF] ‘যা সহজে অতিক্রম করা যায় না’ — এককথায় কী বলে?',
+    options: ['অজেয়', 'দুরতিক্রম্য', 'অলঙ্ঘ্য', 'দুর্গম'], ans: 1,
+    exp: 'যা সহজে অতিক্রম করা যায় না = দুরতিক্রম্য; যা অতিক্রম করা যায় না = অনতিক্রম্য।'
+  },
+  {
+    id: 'mcq-pdfsp-bn-16', subject: 'Bangla', topic: 'বাগধারা', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
+    q: '[Special BCS PDF] ‘শাঁখের করাত’ বাগধারাটির অর্থ কী?',
+    options: ['ধারালো অস্ত্র', 'উভয় সংকট', 'বিরল বস্তু', 'অসম্ভব কাজ'], ans: 1,
+    exp: '‘শাঁখের করাত’ (যেতেও কাটে আসতেও কাটে) অর্থ উভয় সংকট।'
+  },
+
+  // ==================== PETROBANGLA BANGLA & ENGLISH PDF SOLUTIONS (IT ONLY — 12 MCQs) ====================
+  {
+    id: 'mcq-pdfsp-pb-1', subject: 'CSE', topic: 'Petrobangla Bangla/Eng', exam: 'Petrobangla', bookId: 'petro_bn_en', pdfCat: 'Petrobangla Bangla-Eng (PDF)',
+    q: '[Petrobangla PDF] ‘গবাক্ষ’ শব্দের সঠিক সন্ধি বিচ্ছেদ কোনটি?',
+    options: ['গো + অক্ষ', 'গব + অক্ষ', 'গৌ + অক্ষ', 'গো + আক্ষ'], ans: 0,
+    exp: 'নিপাতনে সিদ্ধ স্বরসন্ধি: গো + অক্ষ = গবাক্ষ।'
+  },
+  {
+    id: 'mcq-pdfsp-pb-2', subject: 'CSE', topic: 'Petrobangla Bangla/Eng', exam: 'Petrobangla', bookId: 'petro_bn_en', pdfCat: 'Petrobangla Bangla-Eng (PDF)',
+    q: '[Petrobangla PDF] ‘মুক্তিযুদ্ধভিত্তিক’ উপন্যাস ‘জাহান্নাম হইতে বিদায়’-এর রচয়িতা কে?',
+    options: ['শওকত ওসমান', 'সৈয়দ শামসুল হক', 'আনোয়ার পাশা', 'হুমায়ূন আহমেদ'], ans: 0,
+    exp: '‘জাহান্নাম হইতে বিদায়’ (১৯৭১) ও ‘ক্রীতদাসের হাসি’ শওকত ওসমানের বিখ্যাত উপন্যাস।'
+  },
+  {
+    id: 'mcq-pdfsp-pb-3', subject: 'CSE', topic: 'Petrobangla Bangla/Eng', exam: 'Petrobangla', bookId: 'petro_bn_en', pdfCat: 'Petrobangla Bangla-Eng (PDF)',
+    q: '[Petrobangla PDF] ‘পাপে বিরত হও’ — এখানে ‘পাপে’ কোন কারকে কোন বিভক্তি?',
+    options: ['অধিকরণে ৭মী', 'অপাদানে ৭মী', 'করণে ৭মী', 'কর্মে ৭মী'], ans: 1,
+    exp: 'ভীত, বিরত, রক্ষিত বোঝালে অপাদান কারকে ৭মী বিভক্তি হয়।'
+  },
+  {
+    id: 'mcq-pdfsp-pb-4', subject: 'CSE', topic: 'Petrobangla Bangla/Eng', exam: 'Petrobangla', bookId: 'petro_bn_en', pdfCat: 'Petrobangla Bangla-Eng (PDF)',
+    q: '[Petrobangla PDF] ‘কাজলকালো’ কোন সমাস?',
+    options: ['উপমান কর্মধারয়', 'উপমিত কর্মধারয়', 'রূপক কর্মধারয়', 'বহুব্রীহি'], ans: 0,
+    exp: 'কাজলের ন্যায় কালো = কাজলকালো (সত্য গুণের তুলনা ⇒ উপমান কর্মধারয়)।'
+  },
+  {
+    id: 'mcq-pdfsp-pb-5', subject: 'CSE', topic: 'Petrobangla Bangla/Eng', exam: 'Petrobangla', bookId: 'petro_bn_en', pdfCat: 'Petrobangla Bangla-Eng (PDF)',
+    q: '[Petrobangla PDF] Choose the correct preposition: "The engineer is adept ____ troubleshooting."',
+    options: ['in', 'at', 'on', 'with'], ans: 1,
+    exp: '"Adept at" / "Adept in" — "adept at" is standard before a gerund/skill ("adept at troubleshooting").'
+  },
+  {
+    id: 'mcq-pdfsp-pb-6', subject: 'CSE', topic: 'Petrobangla Bangla/Eng', exam: 'Petrobangla', bookId: 'petro_bn_en', pdfCat: 'Petrobangla Bangla-Eng (PDF)',
+    q: '[Petrobangla PDF] "Neither the manager nor the technicians ____ aware of the gas leak."',
+    options: ['was', 'is', 'were', 'has been'], ans: 2,
+    exp: 'With "Neither...nor", the verb agrees with the nearer subject ("technicians" — plural) → "were".'
+  },
+  {
+    id: 'mcq-pdfsp-pb-7', subject: 'CSE', topic: 'Petrobangla Bangla/Eng', exam: 'Petrobangla', bookId: 'petro_bn_en', pdfCat: 'Petrobangla Bangla-Eng (PDF)',
+    q: '[Petrobangla PDF] What is the passive form of "They are repairing the pipeline"?',
+    options: ['The pipeline is repaired by them.', 'The pipeline is being repaired by them.', 'The pipeline was being repaired.', 'The pipeline has been repaired.'], ans: 1,
+    exp: 'Present Continuous passive: is/are + being + V3 → "The pipeline is being repaired by them."'
+  },
+  {
+    id: 'mcq-pdfsp-pb-8', subject: 'CSE', topic: 'Petrobangla Bangla/Eng', exam: 'Petrobangla', bookId: 'petro_bn_en', pdfCat: 'Petrobangla Bangla-Eng (PDF)',
+    q: '[Petrobangla PDF] What is the synonym of "MITIGATE"?',
+    options: ['Aggravate', 'Alleviate / Lessen', 'Worsen', 'Increase'], ans: 1,
+    exp: 'Mitigate means to make less severe or painful (Alleviate / Lessen); Antonym: Aggravate.'
+  },
+  {
+    id: 'mcq-pdfsp-pb-9', subject: 'CSE', topic: 'Petrobangla Bangla/Eng', exam: 'Petrobangla', bookId: 'petro_bn_en', pdfCat: 'Petrobangla Bangla-Eng (PDF)',
+    q: '[Petrobangla PDF] Identify the correctly spelled word:',
+    options: ['Maintanance', 'Maintenance', 'Maintainance', 'Maintenence'], ans: 1,
+    exp: 'Correct spelling: Maintenance (Main-ten-ance).'
+  },
+  {
+    id: 'mcq-pdfsp-pb-10', subject: 'CSE', topic: 'Petrobangla Bangla/Eng', exam: 'Petrobangla', bookId: 'petro_bn_en', pdfCat: 'Petrobangla Bangla-Eng (PDF)',
+    q: '[Petrobangla PDF] "It is high time we ____ the safety valve."',
+    options: ['check', 'checked', 'will check', 'have checked'], ans: 1,
+    exp: '"It is high time + Subject + V2 (Past Indefinite)" → "checked".'
   }
 );
 
