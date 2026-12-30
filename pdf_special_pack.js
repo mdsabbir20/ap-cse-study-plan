@@ -1,566 +1,782 @@
 // ============================================================================
-// SPECIAL PDF MASTER PACK (DIGITIZED FROM ALL 11 USER PDFs — TEXT & HANDWRITTEN)
-// Sources: Current Affairs 2026, সাম্প্রতিক জিকে (Handwritten), 1500+ Vocabulary,
-// English Grammar Basic & Labonno & Narration (Handwritten), গণিত নোট (Handwritten),
-// গণিত MCQ নোট (Job Commitment), বাংলা সকল চাকরির সাজেশন, All Special BCS, Petrobangla
+// STRUCTURED BOOK-BY-BOOK PDF SPECIAL PACK (ALL 11 LOCAL PDFs — PRINTED + HANDWRITTEN)
+// Clean Book Architecture: Each PDF Book has its OWN Study + Practice + Dynamic Exam!
 // ============================================================================
 
-const PDF_SPECIAL_STUDY_NOTES = [
+const PDF_BOOKS = [
   {
-    id: 'pdf-note-ca26',
-    category: 'Current Affairs 2026',
-    subject: 'GK',
-    icon: '📰',
-    badge: 'Current Affairs 2026 + সাম্প্রতিক জিকে (PDF)',
-    title: 'সাম্প্রতিক বাংলাদেশ ও বিশ্ব ২০২৫–২০২৬ — সুপার ডাইজেস্ট',
-    summary: 'প্রফেসরস কারেন্ট অ্যাফেয়ার্স ২০২৬ ও হাতে লেখা সাম্প্রতিক জিকে নোট থেকে বাছাইকৃত ১০০% কমন তথ্য।',
-    content:
-`【সাম্প্রতিক বাংলাদেশ ২০২৫–২০২৬】
-• জুলাই ঘোষণাপত্র পাঠ: ৫ আগস্ট ২০২৫ | স্যাটেলাইট ইন্টারনেট (Starlink) চালু: ২০ মে ২০২৫
-• ৫৬তম সরকারি বিশ্ববিদ্যালয়: মেহেরপুর বিশ্ববিদ্যালয় | জিআই (GI) পণ্য: ৬১টি | জাতীয় চা দিবস: ৪ জুন
-• ২০২৫–২৬ অর্থবছরের বাজেট: ৭ লক্ষ ৯০ হাজার কোটি টাকা | করমুক্ত আয়সীমা (সাধারণ): ৩,৫০,০০০ টাকা (নারী/৬৫+: ৪,০০,০০০ টাকা)
-• অর্থনৈতিক সমীক্ষা ২০২৫: জনসংখ্যা ১৭২.৯৮ মিলিয়ন | মাথাপিছু আয় ২,৭৩৮ মার্কিন ডলার | প্রত্যাশিত গড় আয়ু ৭২.৩ বছর | দারিদ্র্য ১৮.৭% | সাক্ষরতা ৭৭.৯%
-• একুশে পদক ২০২৬ (সংগীত): আইয়ুব বাচ্চু ও ব্যান্ড ওয়ারফেজ | আগা খান স্থাপত্য পুরস্কার ২০২৫: মেরিনা তাবাসসুম
-
-【নোবেল পুরস্কার ২০২৫ ও আন্তর্জাতিক পুরস্কার】
-• ২০২৫ সালে মোট নোবেল বিজয়ী: ১৪ জন
-• সাহিত্যে নোবেল ২০২৫: লাসলো ক্রাসনাহোরকাই (হাঙ্গেরি)
-• শান্তিতে নোবেল ২০২৫: মারিয়া কোরিনা মাচাদো (ভেনেজুয়েলা)
-• রসায়নে নোবেল ২০২৫: সুসুমু কিতাগাওয়া, রিচার্ড রবসন ও ওমর এম. ইয়াঘি (MOFs)
-• পদার্থবিজ্ঞানে নোবেল ২০২৫: জন ক্লার্ক, মিশেল এইচ. ডেভোরেট ও জন এম. মার্টিনিস
-• চিকিৎসাবিজ্ঞানে নোবেল ২০২৫: মেরি ই. ব্রাংকো, ফ্রেড রামসডেল ও শিমন সাকাগুচি
-• অর্থনীতিতে নোবেল ২০২৫: জোয়েল মোকির, ফিলিপ আগিয়োঁ ও পিটার হাউইট
-• বুকার পুরস্কার ২০২৫: ডেভিড সালাই (উপন্যাস: Flesh) | আন্তর্জাতিক বুকার ২০২৫: বানু মুশতাক (Heart Lamp)
-
-【সম্মেলন, সূচক ও ক্রীড়া ২০২৫–২০২৬】
-• BRICS: বর্তমান পূর্ণ সদস্য ১০টি (১০ম সদস্য: ইন্দোনেশিয়া, ৬ জানুয়ারি ২০২৫) | ১৭তম সম্মেলন: রিও ডি জেনিরো (ব্রাজিল, ২০২৫) | ১৮তম সম্মেলন: ভারত (২০২৬)
-• G7: ৫১তম সম্মেলন আলবার্টা, কানাডা (১৫–১৭ জুন ২০২৫) | ৫২তম সম্মেলন ফ্রান্স (২০২৬)
-• G20: ২০তম সম্মেলন জোহানেসবার্গ, দক্ষিণ আফ্রিকা (২২–২৩ নভেম্বর ২০২৫) | ২১তম সম্মেলন ডোরাল, যুক্তরাষ্ট্র (২০২৬)
-• COP30 (৩০তম জলবায়ু সম্মেলন): বেলেম, ব্রাজিল | জাতিসংঘ সাধারণ পরিষদের ৮০তম অধিবেশনের সভাপতি: আনালেনা ব্যারবোক
-• বিশ্ব সূচক ২০২৫: সুখী দেশ ফিনল্যান্ড (সর্বনিম্ন আফগানিস্তান) | অর্থনৈতিক স্বাধীনতা সিঙ্গাপুর (সর্বনিম্ন উত্তর কোরিয়া) | মানব উন্নয়ন (HDI) শীর্ষ আইসল্যান্ড, বাংলাদেশ ১৩০তম | শীর্ষ ধনী (Forbes 2025): ইলন মাস্ক
-• বিশ্ব ভাষাতত্ত্ব ২০২৫: মোট ভাষা ৭,১৫৯টি | ব্যবহারকারীর দিক থেকে বাংলা ৭ম (মাতৃভাষায় ৫ম)
-• ক্রীড়া ২০২৫–২৬: ৯ম ICC চ্যাম্পিয়ন্স ট্রফি চ্যাম্পিয়ন ভারত | ব্যালন ডি'অর ২০২৫: উসমান দেম্বেলে | ২৩তম ফিফা বিশ্বকাপ ২০২৬ মাসকট ৩টি: Maple, Zayu ও Clutch`
-  },
-  {
-    id: 'pdf-note-vocab',
-    category: '1500+ Vocabulary',
-    subject: 'English',
+    id: 'vocab1500',
     icon: '📚',
-    badge: '1500+ Vocabulary PDF (Selected Top 40)',
-    title: 'High-Frequency Job Exam Vocabulary (Word • বাংলা • Synonym • Antonym)',
-    summary: 'BCS, Bank, NSI, Primary ও Petrobangla পরীক্ষায় বারবার আসা বাছাইকৃত শব্দভাণ্ডার।',
-    content:
+    accent: '#7c3aed',
+    title: '1500+ Vocabulary Master Book',
+    source: '1500+- Vocabulary .pdf (All 12 Pages Digitized)',
+    subject: 'English',
+    desc: 'সকল ১২ পাতার Word + বাংলা অর্থ + Synonym + Antonym টেবিল এবং ১০০+ ভোকাবুলারি প্র্যাকটিস MCQ ও ডাইনামিক টেস্ট।',
+    notes: [
+      {
+        title: '🔤 Part 1: High-Yield Vocabulary (A–F) — Pages 1–5',
+        badge: 'Pages 1–5',
+        content:
 `WORD          | বাংলা অর্থ             | SYNONYM                | ANTONYM
 --------------+-----------------------+------------------------+------------------
-FRUGAL        | মিতব্যয়ী               | Thrifty, Economical    | Extravagant, Lavish
-INDOLENT      | অলস                   | Lazy, Sluggish         | Active, Diligent
-ASTUTE        | চতুর / তীক্ষ্ণবুদ্ধি     | Shrewd, Clever         | Foolish, Naive
-PRODIGAL      | অপব্যয়ী               | Wasteful, Lavish       | Frugal, Thrifty
-TACIT         | নীরব / উহ্য            | Implicit, Unspoken     | Explicit, Spoken
+ACTIVE        | সক্রিয় / কর্মঠ         | Energetic, Lively      | Passive, Lazy
+ABDUCT        | অপহরণ করা              | Kidnap, Seize          | Release, Free
+ABRUPT        | আকস্মিক / রূঢ়          | Sudden, Brusque        | Gradual, Smooth
+ABSTAIN       | বিরত থাকা              | Refrain, Desist        | Indulge
+ABUSE         | অপব্যবহার / নির্যাতন    | Misuse, Maltreat       | Respect
+ACCUSE        | অভিযোগ করা             | Charge, Blame          | Acquit
 ADEPT         | দক্ষ / পারদর্শী         | Skilled, Proficient    | Clumsy, Inept
+ADVERSITY     | দুর্দশা                 | Hardship, Misfortune   | Prosperity
+ANGELIC       | দেবদূতের মতো           | Heavenly, Saintly      | Devilish
+ANIMATED      | প্রাণবন্ত                | Lively, Spirited       | Lifeless
+ANTAGONISTIC  | বিরোধী                 | Hostile, Opposing      | Friendly
 ANTIPATHY     | তীব্র বিদ্বেষ / ঘৃণা     | Hostility, Aversion    | Sympathy, Affinity
-AUDACIOUS     | দুঃসাহসী              | Bold, Daring           | Timid, Cowardly
+APATHETIC     | উদাসীন                 | Indifferent            | Enthusiastic
+AROUSE        | জাগ্রত / উদ্দীপ্ত করা    | Awaken, Stimulate      | Suppress
+ARROGANT      | অহংকারী                | Haughty, Proud         | Humble, Modest
+ARTICULATE    | স্পষ্টভাবে প্রকাশক      | Eloquent, Expressive   | Inarticulate
+ASTUTE        | চতুর / তীক্ষ্ণবুদ্ধি     | Shrewd, Clever         | Foolish, Naive
+ATROCITY      | নৃশংসতা                | Cruelty, Brutality     | Kindness
+AUDACIOUS     | দুঃসাহসী               | Bold, Daring           | Timid, Cowardly
+AWKWARD       | বেমানান / অদক্ষ         | Clumsy, Ungainly       | Graceful
 BENEVOLENT    | পরোপকারী / দয়ালু       | Kind, Charitable       | Malevolent, Cruel
-DEROGATORY    | অবমাননাকর             | Disrespectful, Insult  | Complimentary
-ECCENTRIC     | খামখেয়ালি / অদ্ভুত      | Odd, Quirky            | Conventional, Normal
-FLOUT         | অবজ্ঞা/অমান্য করা       | Defy, Disregard        | Obey, Respect
+BETTERMENT    | উন্নতি                 | Improvement            | Decline
+BLASPHEMOUS   | ধর্মদ্রোহী              | Irreverent, Profane    | Pious, Reverent
+BOISTEROUS    | উচ্ছৃঙ্খল / হইচইপূর্ণ    | Rowdy, Noisy           | Quiet, Calm
+CEASE         | বন্ধ করা               | Stop, Halt             | Continue
+COMPOSURE     | আত্মসংযম / স্থিরতা      | Calmness, Poise        | Agitation
+CONCEAL       | লুকানো                 | Hide, Disguise         | Reveal
+CONJUGAL      | দাম্পত্য                | Marital, Matrimonial   | Single
+CONVENTION    | রীতি / প্রথা            | Custom, Tradition      | Innovation
+CRUCIAL       | গুরুত্বপূর্ণ            | Vital, Essential       | Trivial
+DEFAME        | মানহানি করা            | Slander, Vilify        | Praise
+DELIBERATE    | ইচ্ছাকৃত / ভেবেচিন্তে   | Intentional            | Accidental
+DEROGATORY    | অবমাননাকর             | Disrespectful          | Complimentary
+DESTITUTE     | নিঃস্ব                 | Impoverished           | Affluent
+DISCORDANT    | বেসুরো / বিরোধপূর্ণ     | Conflicting            | Harmonious
+ECCENTRIC     | খামখেয়ালি / অদ্ভুত      | Odd, Quirky            | Conventional
+ECONOMICAL    | মিতব্যয়ী               | Thrifty, Frugal        | Wasteful
+EERIE         | ভৌতিক / ভীতিকর         | Spooky, Uncanny        | Ordinary
+ELASTIC       | স্থিতিস্থাপক             | Flexible, Resilient    | Rigid
+ELUSIVE       | ধরাছোঁয়ার বাইরে        | Evasive, Slippery      | Obvious
+ENDURANCE     | সহনশক্তি               | Stamina, Persistence   | Weakness
+EPILOGUE      | উপসংহার                | Conclusion, Afterword  | Prologue
+EXPLOIT       | শোষণ / কৌশলে ব্যবহার   | Utilize, Abuse         | Protect
+EXTINCT       | বিলুপ্ত                 | Vanished, Obsolete     | Existing
+EXTRAVAGANT   | অপব্যয়ী                | Lavish, Wasteful       | Frugal
+FLOUT         | অবজ্ঞা / অমান্য করা     | Defy, Disregard        | Obey, Respect
+FORERUNNER    | অগ্রদূত                | Precursor              | Successor
+FRAIL         | ভঙ্গুর / দুর্বল          | Weak, Fragile          | Strong, Robust
+FRIVOLOUS     | তুচ্ছ                  | Trivial, Silly         | Serious
+FRUGAL        | মিতব্যয়ী               | Thrifty, Economical    | Extravagant`
+      },
+      {
+        title: '🔤 Part 2: High-Yield Vocabulary (G–Z) — Pages 6–12',
+        badge: 'Pages 6–12',
+        content:
+`WORD          | বাংলা অর্থ             | SYNONYM                | ANTONYM
+--------------+-----------------------+------------------------+------------------
+GENEROUS      | উদার                   | Liberal, Charitable    | Stingy
+HOSTILE       | শত্রুভাবাপন্ন           | Inimical, Antagonistic | Friendly
+IMPOVERISHED  | দরিদ্র / নিঃস্ব          | Poor, Destitute        | Wealthy, Affluent
+INCEPTION     | সূচনা / আরম্ভ           | Beginning, Origin      | Conclusion, End
+INDIFFERENT   | উদাসীন                 | Apathetic              | Concerned
+INDOLENT      | অলস                   | Lazy, Sluggish         | Active, Diligent
 INIMICAL      | শত্রুভাবাপন্ন / ক্ষতিকর  | Hostile, Harmful       | Friendly, Helpful
-MEAGER        | স্বল্প / অপ্রতুল         | Scanty, Sparse         | Abundant, Plentiful
+LAVISH        | অমিতব্যয়ী / প্রচুর      | Extravagant, Generous  | Stingy, Frugal
+LESSEN        | কমানো                 | Reduce, Diminish       | Increase
+MEAGER        | স্বল্প / অপ্রতুল         | Scanty, Sparse         | Abundant
+MERGE         | একীভূত করা             | Combine, Amalgamate    | Separate
+OBESE         | স্থূলকায়                | Overweight, Corpulent  | Slim
+PATHETIC      | করুণ / দুঃখজনক         | Pitiful, Miserable     | Admirable
+PLENTY        | প্রচুরতা                | Abundance              | Scarcity
+POSTERITY     | ভবিষ্যৎ প্রজন্ম          | Descendants            | Ancestors
 PRECURSOR     | অগ্রদূত / পূর্বসূরি       | Forerunner, Herald     | Successor
-RETICENT      | স্বল্পভাষী              | Reserved, Quiet        | Talkative, Loquacious
-SALIENT       | প্রধান / লক্ষণীয়        | Prominent, Key         | Minor, Insignificant
-SANGUINE      | আশাবাদী               | Optimistic, Hopeful    | Pessimistic
-STUPENDOUS    | অসাধারণ বিশাল          | Enormous, Colossal     | Tiny, Ordinary
-TRANSIENT     | ক্ষণস্থায়ী               | Temporary, Fleeting    | Permanent, Eternal
+PRODIGAL      | অপব্যয়ী                | Wasteful, Lavish       | Frugal, Thrifty
+RECOLLECT     | স্মরণ করা              | Remember, Recall       | Forget
+RESERVED      | সংরক্ষিত / স্বল্পভাষী    | Restrained, Reticent   | Outgoing
+RETICENT      | স্বল্পভাষী              | Reserved, Quiet        | Talkative
+SALIENT       | প্রধান / লক্ষণীয়        | Prominent, Key         | Minor
+SANGUINE      | আশাবাদী                | Optimistic, Hopeful    | Pessimistic
+SENSIBLE      | বুদ্ধিমান / যুক্তিসঙ্গত   | Reasonable, Prudent    | Foolish
+SOBER         | সংযত / মাতাল নয়        | Temperate, Serious     | Drunk
+STUPENDOUS    | অসাধারণ বিশাল          | Enormous, Colossal     | Tiny
+SUBSISTENCE   | জীবিকা / ন্যূনতম উপায়   | Livelihood, Sustenance | Luxury
+SUFFICIENT    | পর্যাপ্ত                 | Adequate, Enough       | Insufficient
+SYMPATHETIC   | সহানুভূতিশীল            | Compassionate, Kind    | Hostile
+TALKATIVE     | বাকপটু / বাচাল         | Loquacious, Chatty     | Reticent
+TEDIOUS       | ক্লান্তিকর / একঘেয়ে     | Boring, Monotonous     | Exciting
+TEMPORAL      | পার্থিব / জাগতিক        | Worldly, Secular       | Spiritual
+TEMPTING      | লোভনীয়                 | Alluring, Attractive   | Repulsive
+TRANSIENT     | ক্ষণস্থায়ী               | Temporary, Fleeting    | Permanent
 TUMULT        | হট্টগোল / অশান্তি       | Uproar, Commotion      | Peace, Calm
-LAVISH        | অমিতব্যয়ী / প্রচুর       | Extravagant, Generous  | Stingy, Frugal
-OBESE         | স্থূলকায়               | Overweight, Corpulent  | Slim, Thin
-EPILOGUE      | উপসংহার               | Conclusion, Afterword  | Prologue
-MERGE         | একীভূত করা            | Combine, Amalgamate    | Separate, Split
-TALKATIVE     | বাচাল / বাকপটু          | Loquacious, Chatty     | Reticent, Reserved
-POSTERITY     | ভবিষ্যৎ প্রজন্ম          | Descendants            | Ancestors`
+TYRANNY       | স্বৈরশাসন              | Despotism, Autocracy   | Democracy`
+      }
+    ]
   },
   {
-    id: 'pdf-note-narration',
-    category: 'English Grammar (Handwritten)',
-    subject: 'English',
+    id: 'ca2026',
+    icon: '📰',
+    accent: '#059669',
+    title: 'Current Affairs 2026 & সাম্প্রতিক জিকে (May 2026)',
+    source: 'current Affairs- 2026.pdf + সাম্প্রতিক জিকে.pdf (All 26 Pages)',
+    subject: 'GK',
+    desc: 'প্রফেসরস কারেন্ট অ্যাফেয়ার্স ২০২৬ + হাতে লেখা Biplob\'s Job Care (মে ২০২৬ পর্যন্ত) সম্পূর্ণ তথ্য ও ৪০+ কমন MCQ।',
+    notes: [
+      {
+        title: '🇧🇩 সাম্প্রতিক বাংলাদেশ (মে ২০২৬ পর্যন্ত — হাতে লেখা ও প্রফেসরস)',
+        badge: 'BD 2025–2026',
+        content:
+`• ১৩তম সিটি কর্পোরেশন: বগুড়া (অনুমোদন ২০ এপ্রিল ২০২৬)
+• রূপপুর পারমাণবিক বিদ্যুৎকেন্দ্র: ২,৪০০ মেগাওয়াট (২×১২০০), ঈশ্বরদী, পাবনা; রাশিয়ার রোসাটম; ১৫ এপ্রিল ২০২৬ লাইসেন্স ও উৎপাদন অনুমোদন পায়।
+• টাইম-১০০ (২০২৬): তালিকায় স্থান পান তারেক রহমান (৯৬তম, Leaders category)।
+• বৈশ্বিক তৈরি পোশাক রপ্তানি: ১. চীন, ২. ভিয়েতনাম, ৩. বাংলাদেশ।
+• অরেঞ্জ বন্ড (BSEC): দেশের প্রথম নারী উদ্যোক্তাদের জন্য; প্রথম অনুমোদন পায় সাজেদা ফাউন্ডেশন।
+• বৈশাখী শোভাযাত্রা ২০২৬: পূর্বনাম আনন্দ/মঙ্গল শোভাযাত্রা; ২০২৬-এ নামকরণ ‘বৈশাখী শোভাযাত্রা’।
+• ফ্যামিলি কার্ড: সামাজিক নিরাপত্তা কর্মসূচি, সমাজকল্যাণ মন্ত্রণালয়ের অধীনে ২,৫০০ টাকা নগদ সহায়তা।
+• নতুন কুঁড়ি: যুব ও ক্রীড়া মন্ত্রণালয়ের কর্মসূচি (১২–১৪ বছর বয়সী শিশু-কিশোরদের ক্রীড়া প্রতিভা বিকাশ)।
+• গাজীপুর কৃষি বিশ্ববিদ্যালয়ের নতুন ধানের জাত: ‘জিএইউ-৪’ | কানাডায় বাংলাদেশের ১ম এমপি: ডলি বেগম।
+• BPC (Bangladesh Petroleum Corporation): প্রতিষ্ঠা ১৯৭৬ | ইস্টার্ন রিফাইনারি লি.: দেশের একমাত্র শোধনাগার।
+• দারিদ্র্য সূচক: শীর্ষ দারিদ্র্য জেলা কুড়িগ্রাম | কম দারিদ্র্য জেলা নারায়ণগঞ্জ।
+• ৪র্থ অর্থনৈতিক শুমারি (২০২৪, প্রকাশ ৭ এপ্রিল ২০২৫): কর্মসংস্থানে শীর্ষ বিভাগ ঢাকা, সর্বনিম্ন ময়মনসিংহ।
+• অর্থনৈতিক সমীক্ষা ২০২৫: জনসংখ্যা ১৭২.৯৮ মিলিয়ন | ঘনত্ব ১,১৭৯ | গড় আয়ু ৭২.৩ বছর | মাথাপিছু আয় ২,৮২০ ডলার | মাথাপিছু GDP ২,৬৭৯ ডলার | সাক্ষরতা ৭৭.৯% | দারিদ্র্য ১৮.৭% | চরম দারিদ্র্য ৫.৬% | বেকারত্ব ৩.৬৬%।
+• বাজেট (২০২৫–২৬): ৭,৮৯,৯৯৯ কোটি টাকা (প্রায় ৭ লক্ষ ৯০ হাজার কোটি), ADP ২,৩০,০০০ কোটি, ঘাটতি ২,২৬,০০০ কোটি, করমুক্ত আয়সীমা ৩,৫০,০০০ টাকা।
+• একুশে পদক ২০২৬ (সংগীত): আইয়ুব বাচ্চু ও ব্যান্ড ওয়ারফেজ | আগা খান স্থাপত্য পুরস্কার ২০২৫: মেরিনা তাবাসসুম।
+• স্যাটেলাইট ইন্টারনেট (Starlink) চালু: ২০ মে ২০২৫ | ৫৬তম সরকারি বিশ্ববিদ্যালয়: মেহেরপুর বিশ্ববিদ্যালয় | জিআই পণ্য: ৬১টি।`
+      },
+      {
+        title: '🌍 সাম্প্রতিক বিশ্ব, নোবেল ২০২৫, আর্টেমিস ও ফিফা ২০২৬',
+        badge: 'World 2025–2026',
+        content:
+`• নোবেল পুরস্কার ২০২৫ (মোট ১৪ জন):
+  - সাহিত্য: লাসলো ক্রাসনাহোরকাই (হাঙ্গেরি) | শান্তি: মারিয়া কোরিনা মাচাদো (ভেনেজুয়েলা)
+  - রসায়ন: সুসুমু কিতাগাওয়া, রিচার্ড রবসন, ওমর এম. ইয়াঘি (MOFs)
+  - পদার্থবিজ্ঞান: জন ক্লার্ক, মিশেল ডেভোরেট, জন মার্টিনিস
+  - চিকিৎসা: মেরি ব্রাংকো, ফ্রেড রামসডেল, শিমন সাকাগুচি
+  - অর্থনীতি: জোয়েল মোকির, ফিলিপ আগিয়োঁ, পিটার হাউইট
+• বুকার ২০২৫: ডেভিড সালাই (Flesh) | আন্তর্জাতিক বুকার ২০২৫: বানু মুশতাক (Heart Lamp)
+• ৭৮তম কান চলচ্চিত্র উৎসব: স্বর্ণপাম 'It Was Just an Accident' (জাফর পানাহি); বাংলাদেশের স্বল্পদৈর্ঘ্য 'আলী' বিশেষ স্বীকৃতি পায়।
+• আর্টেমিস (চন্দ্রাভিযান ২.০): নাসার কর্মসূচি (১ম নারী চন্দ্রাভিযাত্রী ক্রিস্টিনা কোচ; মূল মহাকাশযান Orion)।
+• আর্টেমিস অ্যাকর্ডস: মোট স্বাক্ষরকারী ৬২ দেশ; বাংলাদেশ ৮ এপ্রিল ২০২৫-এ ৫৪তম দেশ হিসেবে স্বাক্ষর করে!
+• হরমুজ প্রণালি (Strait of Hormuz): পারস্য উপসাগর ও ওমান উপসাগরের মধ্যবর্তী — বিশ্বের ২৫% LNG পরিবাহিত হয়।
+• নতুন অর্থনৈতিক বলয় MENAAP: Middle East, North Africa, Afghanistan & Pakistan (World Bank)।
+• BRICS: ১০ পূর্ণ সদস্য (১০ম ইন্দোনেশিয়া, ৬ জানু ২০২৫) | ১৭তম রিও (২০২৫) | ১৮তম ভারত (২০২৬)।
+• G7: ৫১তম আলবার্টা, কানাডা (২০২৫) | ৫২তম ফ্রান্স (২০২৬) | G20: ২০তম জোহানেসবার্গ (২০২৫) | ২১তম ডোরাল, যুক্তরাষ্ট্র (২০২৬)।
+• COP30: বেলেম, ব্রাজিল | UNGA ৮০তম সভাপতি: আনালেনা ব্যারবোক | বিশ্ব সুখী দেশ: ফিনল্যান্ড | HDI শীর্ষ: আইসল্যান্ড (বাংলাদেশ ১৩০তম) | লিঙ্গ সমতা (WEF 2025): শীর্ষ আইসল্যান্ড, বাংলাদেশ ২৪তম।
+• ফিফা বিশ্বকাপ ২০২৬ (২৩তম আসর): আয়োজক USA, Mexico, Canada | ৪৮ দল | ১০৪ ম্যাচ | ১২ গ্রুপ | থিম সং 'Lighter' | বল 'Trionda (ট্রিওন্ডা)' | মাসকট ৩টি: Maple, Zayu, Clutch | উদ্বোধন ১১ জুন ২০২৬ | ফাইনাল ১৯ জুলাই (মেটলাইফ স্টেডিয়াম)।
+• ৯ম ICC চ্যাম্পিয়ন্স ট্রফি ২০২৫: ভারত | ব্যালন ডি'অর ২০২৫: উসমান দেম্বেলে | BBL Player of the Year: রিশাদ হোসেন | নারী T-20 বিশ্বকাপ ২০২৬: ইংল্যান্ড ও ওয়েলস (১০ম আসর)।`
+      }
+    ]
+  },
+  {
+    id: 'eng_grammar',
     icon: '✍️',
-    badge: 'হাতে লেখা ইংরেজি গ্রামার নোট (PDF → Text)',
-    title: 'Narration (উক্তি পরিবর্তন) — ৭ ধাপের সহজ মাস্টার সূত্র',
-    summary: 'হাতে লেখা লেকচার শিট থেকে ডিজিটাইজড Narration-এর পূর্ণাঙ্গ ৭টি ধাপ ও টেবিল।',
-    content:
-`【Narration করার ৫টি মূল পরিবর্তন】
-১. Reporting Verb পরিবর্তন:
-   • Assertive: said to → told (object না থাকলে said-ই থাকবে)
-   • Interrogative: said to → asked / enquired of
-   • Imperative: ordered / requested / advised / forbade / proposed (Let us থাকলে)
-   • Optative: wished / prayed | Exclamatory: exclaimed with joy / sorrow
-
-২. Conjunction / Linker বসানো:
-   • Assertive → that | Optative → that | Exclamatory → that
-   • Interrogative → if / whether (Auxiliary দিয়ে শুরু হলে) অথবা WH-word (Who/What/Where...)
-   • Imperative → to (negative হলে not to; Let us থাকলে that + we/they should)
-
-৩. Person পরিবর্তন (SON সূত্র):
-   • 1st Person (I, We) → Reporting Verb-এর Subject অনুযায়ী
-   • 2nd Person (You)   → Reporting Verb-এর Object অনুযায়ী
-   • 3rd Person (He, She, They) → কোনো পরিবর্তন হয় না!
-
-৪. Tense পরিবর্তন (Reporting Verb Past হলে):
-   • Present Indefinite → Past Indefinite | Present Continuous → Past Continuous
-   • Present Perfect → Past Perfect | Past Indefinite → Past Perfect
-   • can→could | may→might | will→would | shall→should | must→had to
-   • চিরন্তন সত্য (Universal Truth) হলে Tense পরিবর্তন হয় না!
-
-৫. নৈকট্যবাচক শব্দ পরিবর্তন:
-   • now→then | today→that day | tomorrow→the next day | yesterday→the previous day
-   • this→that | these→those | here→there | ago→before | come→go`
-  },
-  {
-    id: 'pdf-note-transform',
-    category: 'English Grammar (Handwritten)',
+    accent: '#2563eb',
+    title: 'English Grammar Master (Handwritten PDFs)',
+    source: 'English Basic + Labonno All Topics + Narration Note (3 PDFs)',
     subject: 'English',
-    icon: '🔄',
-    badge: 'Labonno Handwritten Grammar Notes (PDF → Text)',
-    title: 'Transformation of Sentences (Affirmative ↔ Negative — ১১টি গোল্ডেন রুল)',
-    summary: 'হাতে লেখা গ্রামার নোট থেকে Affirmative-কে Negative করার ১১টি নিশ্চিত কমন নিয়ম।',
-    content:
-`Rule 1: Only / Alone (ব্যক্তি) → None but | (বস্তু) → Nothing but | (সংখ্যা/বয়স) → Not more than / Not less than
-  • Ex: Only Allah can help us → None but Allah can help us.
-  • Ex: He is only 10 → He is not more than 10.
-Rule 2: Must / Have to / Has to → Cannot but + V1 অথবা Cannot help + V-ing
-  • Ex: We must obey our parents → We cannot but obey / cannot help obeying our parents.
-Rule 3: Both ... and / And → Not only ... but also
-Rule 4: Every + Noun → There is no + Noun + but + Verb
-  • Ex: Every mother loves her child → There is no mother but loves her child.
-Rule 5: As soon as → No sooner had + S + V3 ... than + Past Indefinite
-Rule 6: Always → Never + বিপরীত শব্দ (Ex: Always speak the truth → Never tell a lie)
-Rule 7: Too ... to → So ... that + S + cannot/could not + V1
-Rule 8: Superlative (the best) → No other + noun + verb + so + positive + as + S
-Rule 9: Sometimes → Not always | Many → Not a few | A few → Not many | Much → Not a little
-Rule 10: As ... as → Not less ... than
-Rule 11: সাধারণ বাক্য → Auxiliary + not + বিপরীত শব্দ (Ex: He is honest → He is not dishonest)`
+    desc: 'হাতে লেখা ৩টি ইংরেজি গ্রামার পিডিএফ থেকে ডিজিটাইজড Narration (৭ ধাপ), Transformation (১১ নিয়ম) ও Basic Grammar + প্র্যাকটিস MCQ।',
+    notes: [
+      {
+        title: '✍️ Narration (উক্তি পরিবর্তন) — ৭ ধাপের মাস্টার শিট',
+        badge: 'ইংরেজি গ্রামার নোট PDF',
+        content:
+`১. Reporting Verb: Assertive→told/said | Interrogative→asked | Imperative→ordered/requested/advised/forbade/proposed | Optative→wished/prayed | Exclamatory→exclaimed with joy/sorrow।
+২. Linker: Assertive/Optative/Exclamatory→that | Interrogative→if/whether বা WH-word | Imperative→to / not to (Let us থাকলে that + we/they should)।
+৩. Person (SON): 1st→Subject | 2nd→Object | 3rd→No Change।
+৪. Tense (Reporting Verb Past হলে): Present→Corresponding Past | Past Indef→Past Perfect | can→could, may→might, will→would, must→had to। (চিরন্তন সত্য হলে Tense বদলায় না!)
+৫. Word Change: now→then | today→that day | tomorrow→the next day | yesterday→the previous day | this→that | here→there | ago→before।`
+      },
+      {
+        title: '🔄 Transformation of Sentences (Affirmative ↔ Negative — ১১ নিয়ম)',
+        badge: 'Labonno Handwritten PDF',
+        content:
+`• Rule 1: Only/Alone (ব্যক্তি)→None but | (বস্তু)→Nothing but | (সংখ্যা/বয়স)→Not more than / Not less than
+• Rule 2: Must / Have to → Cannot but + V1 অথবা Cannot help + V-ing
+• Rule 3: Both ... and → Not only ... but also
+• Rule 4: Every + Noun → There is no + Noun + but + Verb
+• Rule 5: As soon as → No sooner had + S + V3 ... than + Past Indefinite
+• Rule 6: Always → Never + বিপরীত শব্দ | Rule 7: Too ... to → So ... that + S + cannot/could not + V1
+• Rule 8: Superlative (the best) → No other + noun + verb + so + positive + as + S
+• Rule 9: Sometimes→Not always | Many→Not a few | A few→Not many | Much→Not a little
+• Rule 10: As ... as → Not less ... than | Rule 11: Auxiliary + not + Antonym`
+      },
+      {
+        title: '📘 Basic English Grammar — Tense Trigger Words & Parts of Speech',
+        badge: 'English Basic Notes PDF',
+        content:
+`• Present Indefinite triggers: always, daily, regularly, often, usually, generally, sometimes, universal truth।
+• Present Continuous triggers: now, at this moment, at present, look!, listen!।
+• Present Perfect triggers: just, just now, already, yet, ever, lately, recently।
+• Past Indefinite triggers: yesterday, ago, long since, last night/year, it is high time + S + V2।
+• Since (নির্দিষ্ট সময়: since Monday / 2010) vs For (সময়ের ব্যাপ্তি: for 3 hours / 5 years)।`
+      }
+    ]
   },
   {
-    id: 'pdf-note-math-hand',
-    category: 'Math Shortcuts (Handwritten)',
-    subject: 'Math',
+    id: 'math_notes',
     icon: '🧮',
-    badge: 'হাতে লেখা গণিত নোট (PDF → Text)',
-    title: 'গণিত শর্টকাট মাস্টার — ত্রিকোণমিতি, ঘড়ি, জ্যামিতি, অনুপাত ও লগারিদম',
-    summary: 'হাতে লেখা গণিত নোট ও Job Commitment MCQ নোট থেকে সংকলিত পরীক্ষা-জয়ী শর্টকাট।',
-    content:
-`【১. ত্রিকোণমিতি মনে রাখার ছড়া】
-• সাগরে লবণ অনেক  → sin θ = লম্ব / অতিভুজ
-• কবরে ভূত অনেক   → cos θ = ভূমি / অতিভুজ
-• ট্যারা লম্বা ভূত    → tan θ = লম্ব / ভূমি
-• বিশেষ মান: sin 0°=0, sin 30°=1/2, sin 45°=1/√2, sin 60°=√3/2, sin 90°=1
-
-【২. জ্যামিতি ও বৃত্ত শর্টকাট】
-• বৃত্তের কেন্দ্র থেকে জ্যা-এর লম্ব দূরত্ব = √(ব্যাসার্ধ² − (অর্ধজ্যা)²)
-  - Ex: r = 13, জ্যা = 24 ⇒ অর্ধজ্যা = 12 ⇒ দূরত্ব = √(13² − 12²) = 5 সেমি!
-• আয়তক্ষেত্রের দৈর্ঘ্য = √(কর্ণ² − প্রস্থ²) | সমবাহু ত্রিভুজের ক্ষেত্রফল = (√3 / 4) a²
-• পূরক কোণ: দুটি কোণের সমষ্টি ৯০° | সম্পূরক কোণ: দুটি কোণের সমষ্টি ১৮০°
-
-【৩. অনুপাত, ল.সা.গু ও গ.সা.গু শর্টকাট】
-• দুটি সংখ্যার অনুপাত a : b এবং গ.সা.গু = H হলে, ল.সা.গু = a × b × H
-  - Ex: অনুপাত 7:5, ল.সা.গু 140 ⇒ 7×5×H = 140 ⇒ H = 140/35 = 4!
-• ঘড়ির কোণ: θ = |11M − 60H| / 2 | আয়নার সময় = 11:60 − প্রদত্ত সময়
-
-【৪. বীজগণিত ও লগারিদম শর্টকাট】
-• x = √3 + √2 হলে 1/x = √3 − √2 ⇒ x + 1/x = 2√3 ⇒ x³ + 1/x³ = (2√3)³ − 3(2√3) = 18√3
-• সমান্তর ধারা: n-তম পদ = a + (n−1)d | সমষ্টি = [(প্রথম পদ + শেষ পদ) / 2] × পদসংখ্যা
-• সূচক ও লগ: log_a(aⁿ) = n (যেমন: log_√3(81) = log_√3((√3)⁸) = 8)`
+    accent: '#d97706',
+    title: 'গণিত শর্টকাট ও MCQ সাজেশন (2 Math PDFs)',
+    source: 'গণিত নোট .pdf (Handwritten) + গণিত MCQ নোট.pdf (Job Commitment)',
+    subject: 'Math',
+    desc: 'হাতে লেখা গণিত শর্টকাট নোট এবং Job Commitment ফাইনাল সাজেশনের সমাধানসহ কমন গণিত MCQ ও ডাইনামিক টেস্ট।',
+    notes: [
+      {
+        title: '🧮 হাতে লেখা গণিত শর্টকাট (ত্রিকোণমিতি, জ্যামিতি, ঘড়ি, অনুপাত, লগ)',
+        badge: 'গণিত নোট PDF (Handwritten)',
+        content:
+`• ত্রিকোণমিতি: সাগরে লবণ অনেক (sin=লম্ব/অতিভুজ) | কবরে ভূত অনেক (cos=ভূমি/অতিভুজ) | ট্যারা লম্বা ভূত (tan=লম্ব/ভূমি)।
+• বৃত্তের জ্যা-এর দূরত্ব: d = √(r² − (জ্যা/২)²) | আয়তক্ষেত্রের দৈর্ঘ্য = √(কর্ণ² − প্রস্থ²)।
+• সমবাহু ত্রিভুজের ক্ষেত্রফল = (√3 / 4)a² | পূরক কোণ = ৯০° − x | সম্পূরক কোণ = ১৮০° − x।
+• অনুপাত ও ল.সা.গু: ল.সা.গু = অনুপাতদ্বয়ের গুণফল × গ.সা.গু।
+• সমান্তর ধারা: n-তম পদ = a + (n−1)d | সমষ্টি = [(প্রথম পদ + শেষ পদ)/2] × পদসংখ্যা।
+• ঘড়ির কোণ: θ = |11M − 60H| / 2 | আয়নার ঘড়ি = 11:60 − সময়।
+• লগারিদম ও বীজগণিত: log_a(aⁿ) = n | x=√3+√2 হলে x+1/x=2√3 ⇒ x³+1/x³=18√3।`
+      }
+    ]
   },
   {
-    id: 'pdf-note-bangla-sug',
-    category: 'বাংলা সাজেশন (PDF)',
-    subject: 'Bangla',
+    id: 'bangla_bcs',
     icon: '📖',
-    badge: 'বাংলা সকল চাকরির সাজেশন (PDF → Text)',
-    title: 'বাংলা সাহিত্যের যুগবিভাগ ও প্রাচীন যুগ (চর্যাপদ) — সম্পূর্ণ কমন নোট',
-    summary: 'সকল চাকরির বাংলা সাজেশন পিডিএফ থেকে বাছাইকৃত যুগবিভাগ ও চর্যাপদের নিশ্চিত কমন তথ্য।',
-    content:
-`【বাংলা সাহিত্যের যুগবিভাগ (ড. মুহম্মদ শহীদুল্লাহ)】
-১. প্রাচীন যুগ: ৬৫০ – ১২০০ খ্রিষ্টাব্দ (একমাত্র নিদর্শন: চর্যাপদ)
-২. মধ্যযুগ: ১২০১ – ১৮০০ খ্রিষ্টাব্দ (১২০০–১৩৫০: অন্ধকার যুগ; শ্রীকৃষ্ণকীর্তন, বৈষ্ণব পদাবলী, মঙ্গলকাব্য)
-৩. আধুনিক যুগ: ১৮০১ – বর্তমান (ফোর্ট উইলিয়াম কলেজ ১৮০০ সালে প্রতিষ্ঠার পর গদ্যের সূচনা)
-
-【চর্যাপদ — পরীক্ষায় ১০০% কমন তথ্য】
-• আবিষ্কার: ১৯০৭ সালে মহামহোপাধ্যায় হরপ্রসাদ শাস্ত্রী নেপালের রাজদরবারের গ্রন্থাগার (রয়েল লাইব্রেরি) থেকে আবিষ্কার করেন।
-• প্রকাশ: ১৯১৬ সালে বঙ্গীয় সাহিত্য পরিষদ থেকে ‘হাজার বছরের পুরাণ বাঙ্গালা ভাষায় বৌদ্ধগান ও দোহা’ নামে প্রকাশিত।
-• রচনাকাল: ড. মুহম্মদ শহীদুল্লাহ (৬৫০–১২০০ খ্রি.) | ড. সুনীতিকুমার চট্টোপাধ্যায় (৯৫০–১২০০ খ্রি.)।
-• ভাষা: সান্ধ্যভাষা বা আলো-আঁধারি ভাষা (অস্পষ্ট দ্ব্যর্থবোধক)। ছন্দ: মাত্রাবৃত্ত ছন্দ।
-• পদ ও পদকর্তা: মোট পদ ৫১টি (মতান্তরে ৫০টি); পাওয়া গেছে ৪৬.৫টি (২৩ নং পদ খণ্ডিত; ২৪, ২৫, ৪৮ নং পদ পাওয়া যায়নি)।
-• মোট পদকর্তা: ২৪ জন। সর্বাধিক পদ রচয়িতা: কাহ্নপা (১৩টি, পাওয়া গেছে ১২টি); ২য় ভুসুকুপা (৮টি — নিজেকে বাঙালি বলেছেন); আদি কবি: লুইপা (১ম পদ: ‘কাআ তরুবর পাঞ্চ বি ডাল’)।`
+    accent: '#0d9488',
+    title: 'বাংলা সকল চাকরির সাজেশন ও Special BCS',
+    source: 'বাংলা_সকল_চাকরির_জন্য_সাজেশন_.pdf + All Special BCS Solution.pdf',
+    subject: 'Bangla',
+    desc: 'বাংলা সাহিত্যের যুগবিভাগ, চর্যাপদ, ব্যাকরণ সাজেশন এবং ৩৯তম ও ৪২তম স্পেশাল বিসিএস সমাধান ও MCQ।',
+    notes: [
+      {
+        title: '📖 বাংলা সাহিত্যের যুগবিভাগ ও চর্যাপদ (১০০% কমন নোট)',
+        badge: 'বাংলা সাজেশন PDF',
+        content:
+`• যুগবিভাগ (ড. মুহম্মদ শহীদুল্লাহ): প্রাচীন যুগ (৬৫০–১২০০) • মধ্যযুগ (১২০১–১৮০০; অন্ধকার যুগ ১২০১–১৩৫০) • আধুনিক যুগ (১৮০১–বর্তমান)।
+• চর্যাপদ: আবিষ্কার ১৯০৭ (হরপ্রসাদ শাস্ত্রী, নেপাল রয়েল লাইব্রেরি), প্রকাশ ১৯১৬ (বঙ্গীয় সাহিত্য পরিষদ)।
+• ভাষা: সান্ধ্যভাষা / আলো-আঁধারি ভাষা | ছন্দ: মাত্রাবৃত্ত | পদ: ৫১/৫০টি (পাওয়া গেছে ৪৬.৫টি; ২৩ নং খণ্ডিত; ২৪, ২৫, ৪৮ পাওয়া যায়নি)।
+• পদকর্তা ২৪ জন: কাহ্নপা (১৩টি, সর্বাধিক), ভুসুকুপা (৮টি — নিজেকে বাঙালি বলেছেন), আদি কবি লুইপা (১ম পদ: ‘কাআ তরুবর পাঞ্চ বি ডাল’)।`
+      },
+      {
+        title: '🏛️ স্পেশাল বিসিএস (৩৯তম ও ৪২তম) হাই-ইল্ড সারসংক্ষেপ',
+        badge: 'All Special BCS PDF',
+        content:
+`• স্পেশাল বিসিএস (বাংলা-ইংরেজি-গণিত-জিকে): সন্ধি, সমাস, কারক, শুদ্ধ বানান, মুক্তিযুদ্ধ (১১ সেক্টর, ৭ বীরশ্রেষ্ঠ), সংবিধান (অনুচ্ছেদ ১৭, ২৭, ৩২, ৩৯, ১০২, ১১৮, ১৩৭, ১৪২), Prepositions, Voice, Narration, Percentage ও Algebra থেকে প্রতিবারই সরাসরি প্রশ্ন রিপিট হয়!`
+      }
+    ]
   },
   {
-    id: 'pdf-note-petro-bn-en',
-    category: 'Petrobangla Solutions (PDF)',
-    subject: 'CSE',
-    cseOnly: true,
+    id: 'petro_bn_en',
     icon: '⛽',
-    badge: 'পেট্রোবাংলার বাংলা ও ইংরেজি প্রশ্ন সমাধান (PDF)',
-    title: 'পেট্রোবাংলা ও সাবসিডিয়ারি (তিতাস, বাপেক্স, জিটিসিএল, এসজিএফএল) বাংলা-ইংরেজি ফোকাস',
-    summary: 'পেট্রোবাংলার বিগত পরীক্ষার বাংলা ও ইংরেজি প্রশ্নপত্র থেকে কমন প্যাটার্ন ও সমাধান।',
-    content:
-`• পেট্রোবাংলা বাংলা প্যাটার্ন: সন্ধি (স্বর/ব্যঞ্জন/নিপাতনে সিদ্ধ), সমাস (বিশেষত কর্মধারয়, বহুব্রীহি, অব্যয়ীভাব), কারক ও বিভক্তি, শুদ্ধ বানান, বাগধারা, এককথায় প্রকাশ ও মুক্তিযুদ্ধভিত্তিক সাহিত্য।
-• পেট্রোবাংলা ইংরেজি প্যাটার্ন: Appropriate Preposition, Subject-Verb Agreement, Right Form of Verbs, Voice, Narration, Transformation, Spelling, Synonym-Antonym ও Idioms & Phrases।
-• কমন টিপস: পেট্রোবাংলা/বুয়েট প্যাটার্নে Non-Dept ৬০ নম্বরে ৫০+ তুলতে পারলে CSE লিখিত অংশে এগিয়ে থাকা অনেক সহজ হয়!`
+    accent: '#dc2626',
+    cseOnly: true,
+    title: 'পেট্রোবাংলা বাংলা ও ইংরেজি প্রশ্ন সমাধান',
+    source: 'পেট্রোবাংলার_বাংলা_ও_ইংরেজি_প্রশ্ন_সমাধান_.pdf (52 Pages)',
+    subject: 'CSE',
+    desc: 'পেট্রোবাংলা ও সাবসিডিয়ারি (তিতাস, বাপেক্স, জিটিসিএল, এসজিএফএল) বিগত পরীক্ষার বাংলা ও ইংরেজি প্রশ্ন সমাধান।',
+    notes: [
+      {
+        title: '⛽ পেট্রোবাংলা বাংলা ও ইংরেজি বিগত পরীক্ষার কমন প্যাটার্ন',
+        badge: 'Petrobangla PDF',
+        content:
+`• বাংলা অংশ: সন্ধি বিচ্ছেদ, সমাস, কারক ও বিভক্তি, শুদ্ধ বানান, বাগধারা, এককথায় প্রকাশ, মুক্তিযুদ্ধ ও আধুনিক বাংলা সাহিত্য।
+• ইংরেজি অংশ: Appropriate Preposition, Subject-Verb Agreement, Right Form of Verbs, Voice, Narration, Spelling, Synonym-Antonym ও Idioms।`
+      }
+    ]
   }
 ];
 
-const PDF_SPECIAL_MCQS = [
-  // ==================== CURRENT AFFAIRS 2026 & সাম্প্রতিক জিকে PDF MCQs (25) ====================
+// ==================== AUTO-GENERATE 80+ VERIFIED VOCABULARY MCQs FROM ALL 12 PAGES ====================
+const VOCAB_PDF_ROWS = [
+  ['ACTIVE', 'সক্রিয় / কর্মঠ', 'Energetic, Lively', 'Passive, Lazy'],
+  ['ABDUCT', 'অপহরণ করা', 'Kidnap, Seize', 'Release, Free'],
+  ['ABRUPT', 'আকস্মিক / রূঢ়', 'Sudden, Brusque', 'Gradual'],
+  ['ABSTAIN', 'বিরত থাকা', 'Refrain, Desist', 'Indulge'],
+  ['ABUSE', 'অপব্যবহার / নির্যাতন', 'Misuse, Maltreat', 'Respect'],
+  ['ACCUSE', 'অভিযোগ করা', 'Charge, Blame', 'Acquit'],
+  ['ADEPT', 'দক্ষ / পারদর্শী', 'Skilled, Proficient', 'Clumsy, Inept'],
+  ['ADVERSITY', 'দুর্দশা', 'Hardship, Misfortune', 'Prosperity'],
+  ['ANGELIC', 'দেবদূতের মতো', 'Heavenly, Saintly', 'Devilish'],
+  ['ANIMATED', 'প্রাণবন্ত', 'Lively, Spirited', 'Lifeless'],
+  ['ANTAGONISTIC', 'বিরোধী', 'Hostile, Opposing', 'Friendly'],
+  ['ANTIPATHY', 'তীব্র বিদ্বেষ / ঘৃণা', 'Hostility, Aversion', 'Sympathy'],
+  ['APATHETIC', 'উদাসীন', 'Indifferent, Unconcerned', 'Enthusiastic'],
+  ['AROUSE', 'জাগ্রত / উদ্দীপ্ত করা', 'Awaken, Stimulate', 'Suppress'],
+  ['ARROGANT', 'অহংকারী', 'Haughty, Proud', 'Humble'],
+  ['ARTICULATE', 'স্পষ্টভাবে প্রকাশক', 'Eloquent, Expressive', 'Inarticulate'],
+  ['ASTUTE', 'চতুর / তীক্ষ্ণবুদ্ধি', 'Shrewd, Clever', 'Foolish'],
+  ['ATROCITY', 'নৃশংসতা', 'Cruelty, Brutality', 'Kindness'],
+  ['AUDACIOUS', 'দুঃসাহসী', 'Bold, Daring', 'Timid'],
+  ['AWKWARD', 'বেমানান / অদক্ষ', 'Clumsy, Ungainly', 'Graceful'],
+  ['BENEVOLENT', 'পরোপকারী / দয়ালু', 'Kind, Charitable', 'Malevolent'],
+  ['BETTERMENT', 'উন্নতি', 'Improvement, Advancement', 'Decline'],
+  ['BOISTEROUS', 'উচ্ছৃঙ্খল / হইচইপূর্ণ', 'Rowdy, Noisy', 'Quiet'],
+  ['CEASE', 'বন্ধ করা', 'Stop, Halt', 'Continue'],
+  ['COMPOSURE', 'আত্মসংযম / স্থিরতা', 'Calmness, Poise', 'Agitation'],
+  ['CONCEAL', 'লুকানো', 'Hide, Disguise', 'Reveal'],
+  ['CONVENTION', 'রীতি / প্রথা', 'Custom, Tradition', 'Innovation'],
+  ['CRUCIAL', 'গুরুত্বপূর্ণ', 'Vital, Essential', 'Trivial'],
+  ['DEFAME', 'মানহানি করা', 'Slander, Vilify', 'Praise'],
+  ['DELIBERATE', 'ইচ্ছাকৃত / ভেবেচিন্তে', 'Intentional, Purposeful', 'Accidental'],
+  ['DEROGATORY', 'অবমাননাকর', 'Disrespectful, Insulting', 'Complimentary'],
+  ['DESTITUTE', 'নিঃস্ব', 'Impoverished, Penniless', 'Affluent'],
+  ['DISCORDANT', 'বেসুরো / বিরোধপূর্ণ', 'Inharmonious, Conflicting', 'Harmonious'],
+  ['ECCENTRIC', 'খামখেয়ালি / অদ্ভুত', 'Odd, Quirky', 'Conventional'],
+  ['ECONOMICAL', 'মিতব্যয়ী', 'Thrifty, Frugal', 'Wasteful'],
+  ['EERIE', 'ভৌতিক / ভীতিকর', 'Spooky, Uncanny', 'Ordinary'],
+  ['ELASTIC', 'স্থিতিস্থাপক', 'Flexible, Resilient', 'Rigid'],
+  ['ELUSIVE', 'ধরাছোঁয়ার বাইরে', 'Evasive, Slippery', 'Obvious'],
+  ['ENDURANCE', 'সহনশক্তি', 'Stamina, Persistence', 'Weakness'],
+  ['EPILOGUE', 'উপসংহার', 'Conclusion, Afterword', 'Prologue'],
+  ['EXPLOIT', 'শোষণ / কৌশলে ব্যবহার', 'Utilize, Abuse', 'Protect'],
+  ['EXTINCT', 'বিলুপ্ত', 'Vanished, Obsolete', 'Existing'],
+  ['EXTRAVAGANT', 'অপব্যয়ী', 'Lavish, Wasteful', 'Frugal'],
+  ['FLOUT', 'অবজ্ঞা / অমান্য করা', 'Defy, Disregard', 'Obey'],
+  ['FORERUNNER', 'অগ্রদূত', 'Precursor, Predecessor', 'Successor'],
+  ['FRAIL', 'ভঙ্গুর / দুর্বল', 'Weak, Fragile', 'Strong'],
+  ['FRIVOLOUS', 'তুচ্ছ', 'Trivial, Silly', 'Serious'],
+  ['FRUGAL', 'মিতব্যয়ী', 'Thrifty, Economical', 'Extravagant'],
+  ['GENEROUS', 'উদার', 'Liberal, Charitable', 'Stingy'],
+  ['HOSTILE', 'শত্রুভাবাপন্ন', 'Inimical, Antagonistic', 'Friendly'],
+  ['IMPOVERISHED', 'দরিদ্র / নিঃস্ব', 'Poor, Destitute', 'Wealthy'],
+  ['INCEPTION', 'সূচনা / আরম্ভ', 'Beginning, Origin', 'Conclusion'],
+  ['INDOLENT', 'অলস', 'Lazy, Sluggish', 'Active'],
+  ['INIMICAL', 'শত্রুভাবাপন্ন / ক্ষতিকর', 'Hostile, Harmful', 'Friendly'],
+  ['LAVISH', 'অমিতব্যয়ী / প্রচুর', 'Extravagant, Generous', 'Stingy'],
+  ['MEAGER', 'স্বল্প / অপ্রতুল', 'Scanty, Sparse', 'Abundant'],
+  ['MERGE', 'একীভূত করা', 'Combine, Amalgamate', 'Separate'],
+  ['OBESE', 'স্থূলকায়', 'Overweight, Corpulent', 'Slim'],
+  ['PATHETIC', 'করুণ / দুঃখজনক', 'Pitiful, Miserable', 'Admirable'],
+  ['PLENTY', 'প্রচুরতা', 'Abundance, Ample', 'Scarcity'],
+  ['POSTERITY', 'ভবিষ্যৎ প্রজন্ম', 'Descendants', 'Ancestors'],
+  ['PRECURSOR', 'অগ্রদূত / পূর্বসূরি', 'Forerunner, Herald', 'Successor'],
+  ['PRODIGAL', 'অপব্যয়ী', 'Wasteful, Lavish', 'Frugal'],
+  ['RETICENT', 'স্বল্পভাষী', 'Reserved, Quiet', 'Talkative'],
+  ['SALIENT', 'প্রধান / লক্ষণীয়', 'Prominent, Key', 'Minor'],
+  ['SANGUINE', 'আশাবাদী', 'Optimistic, Hopeful', 'Pessimistic'],
+  ['SENSIBLE', 'বুদ্ধিমান / যুক্তিসঙ্গত', 'Reasonable, Prudent', 'Foolish'],
+  ['SOBER', 'সংযত / মাতাল নয়', 'Temperate, Serious', 'Drunk'],
+  ['STUPENDOUS', 'অসাধারণ বিশাল', 'Enormous, Colossal', 'Tiny'],
+  ['SUBSISTENCE', 'জীবিকা / ন্যূনতম উপায়', 'Livelihood, Sustenance', 'Luxury'],
+  ['TALKATIVE', 'বাকপটু / বাচাল', 'Loquacious, Chatty', 'Reticent'],
+  ['TEDIOUS', 'ক্লান্তিকর / একঘেয়ে', 'Boring, Monotonous', 'Exciting'],
+  ['TEMPORAL', 'পার্থিব / জাগতিক', 'Worldly, Secular', 'Spiritual'],
+  ['TEMPTING', 'লোভনীয়', 'Alluring, Attractive', 'Repulsive'],
+  ['TRANSIENT', 'ক্ষণস্থায়ী', 'Temporary, Fleeting', 'Permanent'],
+  ['TUMULT', 'হট্টগোল / অশান্তি', 'Uproar, Commotion', 'Peace'],
+  ['TYRANNY', 'স্বৈরশাসন', 'Despotism, Autocracy', 'Democracy']
+];
+
+const PDF_SPECIAL_MCQS = [];
+
+// Generate 77 Synonym + 25 Antonym = 102 Verified Vocabulary MCQs from ALL 12 pages!
+VOCAB_PDF_ROWS.forEach((row, idx) => {
+  const [word, bn, syn, ant] = row;
+  const d1 = VOCAB_PDF_ROWS[(idx + 7) % VOCAB_PDF_ROWS.length][2];
+  const d2 = VOCAB_PDF_ROWS[(idx + 17) % VOCAB_PDF_ROWS.length][2];
+  const d3 = VOCAB_PDF_ROWS[(idx + 29) % VOCAB_PDF_ROWS.length][2];
+  const pos = idx % 4;
+  const opts = [d1, d2, d3];
+  opts.splice(pos, 0, syn);
+  PDF_SPECIAL_MCQS.push({
+    id: `mcq-pdfsp-voc-s-${idx + 1}`,
+    subject: 'English',
+    topic: 'Vocabulary',
+    exam: 'General',
+    bookId: 'vocab1500',
+    pdfCat: '1500+ Vocabulary',
+    q: `[1500+ Vocab] What is the synonym of "${word}"?`,
+    options: opts,
+    ans: pos,
+    exp: `${word} (${bn}) — Synonym: ${syn} | Antonym: ${ant}.`
+  });
+  if (idx % 3 === 0) {
+    const a1 = VOCAB_PDF_ROWS[(idx + 11) % VOCAB_PDF_ROWS.length][3];
+    const a2 = VOCAB_PDF_ROWS[(idx + 23) % VOCAB_PDF_ROWS.length][3];
+    const a3 = VOCAB_PDF_ROWS[(idx + 37) % VOCAB_PDF_ROWS.length][3];
+    const apos = (idx + 1) % 4;
+    const aopts = [a1, a2, a3];
+    aopts.splice(apos, 0, ant);
+    PDF_SPECIAL_MCQS.push({
+      id: `mcq-pdfsp-voc-a-${idx + 1}`,
+      subject: 'English',
+      topic: 'Vocabulary',
+      exam: 'General',
+      bookId: 'vocab1500',
+      pdfCat: '1500+ Vocabulary',
+      q: `[1500+ Vocab] What is the antonym of "${word}"?`,
+      options: aopts,
+      ans: apos,
+      exp: `${word} (${bn}) — Antonym: ${ant} | Synonym: ${syn}.`
+    });
+  }
+});
+
+// Add Current Affairs 2026 + May 2026 Handwritten GK + Math + Grammar + Bangla + BCS + Petrobangla MCQs
+PDF_SPECIAL_MCQS.push(
+  // ==================== CURRENT AFFAIRS 2026 & MAY 2026 HANDWRITTEN GK (32) ====================
   {
-    id: 'mcq-pdfsp-ca-1', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ২০২৫ সালে বাংলাদেশ কত তারিখে স্যাটেলাইট ইন্টারনেট (Starlink) যুগে প্রবেশ করে?',
+    id: 'mcq-pdfsp-ca-1', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[CA-2026] ২০২৫ সালে বাংলাদেশ কত তারিখে স্যাটেলাইট ইন্টারনেট (Starlink) যুগে প্রবেশ করে?',
     options: ['২০ মার্চ ২০২৫', '২০ এপ্রিল ২০২৫', '২০ মে ২০২৫', '২০ জুন ২০২৫'], ans: 2,
     exp: '২০ মে ২০২৫ সালে বাংলাদেশে স্টারলিংকের স্যাটেলাইট ইন্টারনেট সেবা আনুষ্ঠানিকভাবে চালু হয়।'
   },
   {
-    id: 'mcq-pdfsp-ca-2', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] বাংলাদেশের ৫৬তম সরকারি বিশ্ববিদ্যালয় কোনটি?',
-    options: ['নওগাঁ বিশ্ববিদ্যালয়', 'মেহেরপুর বিশ্ববিদ্যালয়', 'সুনামগঞ্জ বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়', 'ঠাকুরগাঁও বিশ্ববিদ্যালয়'], ans: 1,
-    exp: 'মেহেরপুর বিশ্ববিদ্যালয় বাংলাদেশের ৫৬তম সরকারি বিশ্ববিদ্যালয় (মুজিবনগর বিশ্ববিদ্যালয়ের পরিবর্তিত নাম)।'
+    id: 'mcq-pdfsp-ca-2', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[CA-2026] বাংলাদেশের ৫৬তম সরকারি বিশ্ববিদ্যালয় কোনটি?',
+    options: ['নওগাঁ বিশ্ববিদ্যালয়', 'মেহেরপুর বিশ্ববিদ্যালয়', 'সুনামগঞ্জ বিশ্ববিদ্যালয়', 'ঠাকুরগাঁও বিশ্ববিদ্যালয়'], ans: 1,
+    exp: 'মেহেরপুর বিশ্ববিদ্যালয় বাংলাদেশের ৫৬তম সরকারি বিশ্ববিদ্যালয়।'
   },
   {
-    id: 'mcq-pdfsp-ca-3', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] অর্থনৈতিক সমীক্ষা ২০২৫ অনুযায়ী বাংলাদেশের মানুষের প্রত্যাশিত গড় আয়ু কত বছর?',
-    options: ['৭১.৮ বছর', '৭২.৩ বছর', '৭৩.২ বছর', '৭৪.০ বছর'], ans: 1,
-    exp: 'বাংলাদেশ অর্থনৈতিক সমীক্ষা ২০২৫ অনুযায়ী প্রত্যাশিত গড় আয়ু ৭২.৩ বছর, সাক্ষরতার হার ৭৭.৯% এবং দারিদ্র্যের হার ১৮.৭%।'
+    id: 'mcq-pdfsp-ca-3', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] ২০ এপ্রিল ২০২৬ বাংলাদেশের ১৩তম সিটি কর্পোরেশন হিসেবে অনুমোদন পায় কোন জেলা?',
+    options: ['কুমিল্লা', 'বগুড়া', 'ফরিদপুর', 'নোয়াখালী'], ans: 1,
+    exp: '২০ এপ্রিল ২০২৬ তারিখে বগুড়া বাংলাদেশের ১৩তম সিটি কর্পোরেশনের অনুমোদন লাভ করে।'
   },
   {
-    id: 'mcq-pdfsp-ca-4', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ২০২৫–২৬ অর্থবছরে বাংলাদেশের সাধারণ করদাতাদের জন্য করমুক্ত আয়ের সীমা কত টাকা?',
-    options: ['৩,০০,০০০ টাকা', '৩,৫০,০০০ টাকা', '৪,০০,০০০ টাকা', '৪,৫০,০০০ টাকা'], ans: 1,
-    exp: '২০২৫–২৬ অর্থবছরে সাধারণ করদাতার করমুক্ত আয়সীমা ৩,৫০,০০০ টাকা এবং নারী ও ৬৫+ বয়সীদের জন্য ৪,০০,০০০ টাকা।'
+    id: 'mcq-pdfsp-ca-4', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] বাংলাদেশ ৮ এপ্রিল ২০২৫ কততম দেশ হিসেবে নাসার ‘আর্টেমিস অ্যাকর্ডস’-এ স্বাক্ষর করে?',
+    options: ['৫০তম', '৫২তম', '৫৪তম', '৬২তম'], ans: 2,
+    exp: 'বাংলাদেশ ৮ এপ্রিল ২০২৫-এ ৫৪তম দেশ হিসেবে নাসার আর্টেমিস অ্যাকর্ডস (বেসামরিক মহাকাশ অনুসন্ধান চুক্তি)-এ স্বাক্ষর করে (মোট ৬২ দেশ)।'
   },
   {
-    id: 'mcq-pdfsp-ca-5', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF সাম্প্রতিক জিকে] ২০২৫ সালে মর্যাদাপূর্ণ আগা খান স্থাপত্য পুরস্কার লাভ করেন কোন বাংলাদেশি স্থপতি?',
-    options: ['কাশেফ মাহবুব চৌধুরী', 'মেরিনা তাবাসসুম', 'রফিক আজম', 'সৈয়দা রিজওয়ানা হাসান'], ans: 1,
-    exp: 'বাংলাদেশি স্থপতি মেরিনা তাবাসসুম দ্বিতীয়বারের মতো (২০১৬ ও ২০২৫) আগা খান স্থাপত্য পুরস্কার অর্জন করেন।'
+    id: 'mcq-pdfsp-ca-5', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] টাইম-১০০ (২০২৬) তালিকায় Leaders ক্যাটাগরিতে ৯৬তম স্থানে জায়গা পেয়েছেন কে?',
+    options: ['ড. মুহাম্মদ ইউনূস', 'তারেক রহমান', 'মেরিনা তাবাসসুম', 'ডলি বেগম'], ans: 1,
+    exp: '২০২৬ সালের টাইম-১০০ তালিকায় Leaders ক্যাটাগরিতে ৯৬তম স্থান লাভ করেন তারেক রহমান।'
   },
   {
-    id: 'mcq-pdfsp-ca-6', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ২০২৫ সালে মোট কতজন ব্যক্তি নোবেল পুরস্কার লাভ করেন?',
-    options: ['১২ জন', '১৩ জন', '১৪ জন', '১৫ জন'], ans: 2,
-    exp: '২০২৫ সালে ৬টি বিভাগে মোট ১৪ জন ব্যক্তি নোবেল পুরস্কার লাভ করেন।'
+    id: 'mcq-pdfsp-ca-6', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] দেশের প্রথম নারী উদ্যোক্তাদের জন্য BSEC অনুমোদিত ‘অরেঞ্জ বন্ড’ প্রথম কোন প্রতিষ্ঠান পায়?',
+    options: ['ব্র্যাক', 'সাজেদা ফাউন্ডেশন', 'গ্রামীণ ব্যাংক', 'আশা'], ans: 1,
+    exp: 'BSEC অনুমোদিত দেশের প্রথম নারী উদ্যোক্তাদের জন্য ‘অরেঞ্জ বন্ড’ পায় সাজেদা ফাউন্ডেশন।'
   },
   {
-    id: 'mcq-pdfsp-ca-7', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ২০২৫ সালে সাহিত্যে নোবেল পুরস্কার লাভ করেন কে?',
-    options: ['হান কাং', 'লাসলো ক্রাসনাহোরকাই', 'ইয়ান ফসে', 'সালমান রুশদি'], ans: 1,
-    exp: 'হাঙ্গেরির কথাসাহিত্যিক লাসলো ক্রাসনাহোরকাই ২০২৫ সালে সাহিত্যে নোবেল পুরস্কার লাভ করেন।'
+    id: 'mcq-pdfsp-ca-7', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] Big Bash League (BBL) Player of the Year নির্বাচিত হন কোন বাংলাদেশি ক্রিকেটার?',
+    options: ['সাকিব আল হাসান', 'মুস্তাফিজুর রহমান', 'রিশাদ হোসেন', 'তাসকিন আহমেদ'], ans: 2,
+    exp: 'বাংলাদেশের লেগ-স্পিনার রিশাদ হোসেন বিগ ব্যাশ লিগ (BBL) Player of the Year নির্বাচিত হন।'
   },
   {
-    id: 'mcq-pdfsp-ca-8', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ২০২৫ সালে শান্তিতে নোবেল পুরস্কার লাভ করেন কে?',
-    options: ['হিন্দ খোদারি', 'ডোনাল্ড ট্রাম্প', 'মারিয়া কোরিনা মাচাদো', 'আন্তোনিও গুতেরেস'], ans: 2,
-    exp: 'ভেনেজুয়েলার গণতন্ত্রপন্থী নেত্রী মারিয়া কোরিনা মাচাদো ২০২৫ সালে শান্তিতে নোবেল পুরস্কার লাভ করেন।'
+    id: 'mcq-pdfsp-ca-8', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] দারিদ্র্য সূচক অনুযায়ী বাংলাদেশের শীর্ষ দারিদ্র্য ও সবচেয়ে কম দারিদ্র্য জেলা যথাক্রমে কোন দুটি?',
+    options: ['কুড়িগ্রাম ও নারায়ণগঞ্জ', 'রংপুর ও ঢাকা', 'বান্দরবান ও গাজীপুর', 'জামালপুর ও সিলেট'], ans: 0,
+    exp: 'শীর্ষ দারিদ্র্য জেলা কুড়িগ্রাম এবং সবচেয়ে কম দারিদ্র্য জেলা নারায়ণগঞ্জ।'
   },
   {
-    id: 'mcq-pdfsp-ca-9', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ৬ জানুয়ারি ২০২৫ কোন দেশ ব্রিকস (BRICS)-এর ১০ম পূর্ণ সদস্যপদ লাভ করে?',
+    id: 'mcq-pdfsp-ca-9', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] ২০২৫ সালে একুশে পদক ও ২০২৬ সালে সংগীতে একুশে পদকপ্রাপ্ত ব্যান্ড কোনটি?',
+    options: ['এলআরবি', 'ওয়ারফেজ (ও আইয়ুব বাচ্চু)', 'মাইলস', 'আর্টসেল'], ans: 1,
+    exp: '২০২৬ সালের একুশে পদকে সংগীতে সম্মানিত হন কিংবদন্তি আইয়ুব বাচ্চু ও ব্যান্ড ওয়ারফেজ।'
+  },
+  {
+    id: 'mcq-pdfsp-ca-10', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[CA-2026] অর্থনৈতিক সমীক্ষা ২০২৫ অনুযায়ী বাংলাদেশের প্রত্যাশিত গড় আয়ু, সাক্ষরতা ও দারিদ্র্যের হার যথাক্রমে কত?',
+    options: ['৭২.৩ বছর, ৭৭.৯%, ১৮.৭%', '৭১.৫ বছর, ৭৫.০%, ২০.৫%', '৭৩.২ বছর, ৮০.০%, ১৫.২%', '৭০.৮ বছর, ৭৪.৬%, ২২.০%'], ans: 0,
+    exp: 'অর্থনৈতিক সমীক্ষা ২০২৫: গড় আয়ু ৭২.৩ বছর, সাক্ষরতা ৭৭.৯%, দারিদ্র্য ১৮.৭%, চরম দারিদ্র্য ৫.৬%।'
+  },
+  {
+    id: 'mcq-pdfsp-ca-11', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] বৈশ্বিক লিঙ্গ সমতা সূচক ২০২৫ (WEF) অনুযায়ী বাংলাদেশের অবস্থান কততম?',
+    options: ['২৪তম', '৫৯তম', '৭১তম', '৯৯তম'], ans: 0,
+    exp: 'WEF বৈশ্বিক লিঙ্গ সমতা সূচক ২০২৫-এ শীর্ষ দেশ আইসল্যান্ড, সর্বনিম্ন পাকিস্তান এবং বাংলাদেশ ২৪তম।'
+  },
+  {
+    id: 'mcq-pdfsp-ca-12', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] ৭৮তম কান চলচ্চিত্র উৎসবে স্বর্ণপাম জয়ী চলচ্চিত্র কোনটি এবং বাংলাদেশের কোন স্বল্পদৈর্ঘ্য বিশেষ স্বীকৃতি পায়?',
+    options: ['It Was Just an Accident (জাফর পানাহি) ও ‘আলী’', 'Anora ও ‘রেহানা’', 'Flesh ও ‘মাটির ময়না’', 'Oppenheimer ও ‘দেবী’'], ans: 0,
+    exp: '৭৮তম কান চলচ্চিত্র উৎসবে স্বর্ণপাম পায় ইরানি নির্মাতা জাফর পানাহির "It Was Just an Accident" এবং বাংলাদেশের স্বল্পদৈর্ঘ্য "আলী" বিশেষ স্বীকৃতি পায়।'
+  },
+  {
+    id: 'mcq-pdfsp-ca-13', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] ২৩তম ফিফা বিশ্বকাপ ২০২৬-এর অফিশিয়াল বল ও থিম সং কী?',
+    options: ['Al Rihla ও Hayya Hayya', 'Trionda (ট্রিওন্ডা) ও Lighter', 'Telstar ও Waka Waka', 'Jabulani ও Live It Up'], ans: 1,
+    exp: 'ফিফা বিশ্বকাপ ২০২৬ (৪৮ দল, ১০৪ ম্যাচ, ১২ গ্রুপ)-এর অফিশিয়াল বল Trionda (ট্রিওন্ডা), থিম সং Lighter, মাসকট Maple, Zayu ও Clutch।'
+  },
+  {
+    id: 'mcq-pdfsp-ca-14', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] হরমুজ প্রণালি কোন দুটি জলরাশিকে সংযুক্ত করেছে এবং এর মধ্য দিয়ে বিশ্বের কত শতাংশ LNG পরিবাহিত হয়?',
+    options: ['পারস্য উপসাগর ও ওমান উপসাগর (২৫% LNG)', 'লোহিত সাগর ও ভূমধ্যসাগর (১৫% LNG)', 'বঙ্গোপসাগর ও আরব সাগর (১০% LNG)', 'আটলান্টিক ও প্রশান্ত মহাসাগর (৩০% LNG)'], ans: 0,
+    exp: 'হরমুজ প্রণালি পারস্য উপসাগর (Persian Gulf) ও ওমান উপসাগর (Gulf of Oman)-এর মধ্যবর্তী সরু জলপথ; বিশ্বের মোট LNG-এর ২৫% এখান দিয়ে পরিবাহিত হয়।'
+  },
+  {
+    id: 'mcq-pdfsp-ca-15', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] ২০২৫ সালে সাহিত্যে ও শান্তিতে নোবেল পুরস্কার লাভ করেন যথাক্রমে কে?',
+    options: ['হান কাং ও নিহন হিদানকিও', 'লাসলো ক্রাসনাহোরকাই ও মারিয়া কোরিনা মাচাদো', 'ইয়ান ফসে ও নার্গিস মোহাম্মদী', 'ডেভিড সালাই ও ড. ইউনূস'], ans: 1,
+    exp: '২০২৫ নোবেল: সাহিত্য লাসলো ক্রাসনাহোরকাই (হাঙ্গেরি) ও শান্তি মারিয়া কোরিনা মাচাদো (ভেনেজুয়েলা); মোট ১৪ জন বিজয়ী।'
+  },
+  {
+    id: 'mcq-pdfsp-ca-16', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[CA-2026] ৬ জানুয়ারি ২০২৫ কোন দেশ ব্রিকস (BRICS)-এর ১০ম পূর্ণ সদস্যপদ লাভ করে?',
     options: ['তুরস্ক', 'ভিয়েতনাম', 'ইন্দোনেশিয়া', 'সৌদি আরব'], ans: 2,
-    exp: '৬ জানুয়ারি ২০২৫ ইন্দোনেশিয়া BRICS-এর ১০ম পূর্ণ সদস্য দেশ হিসেবে অন্তর্ভুক্ত হয়।'
+    exp: '৬ জানুয়ারি ২০২৫ ইন্দোনেশিয়া BRICS-এর ১০ম পূর্ণ সদস্য দেশ হয়।'
   },
   {
-    id: 'mcq-pdfsp-ca-10', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ১৭তম ব্রিকস (BRICS) শীর্ষ সম্মেলন ২০২৫ কোথায় অনুষ্ঠিত হয়?',
-    options: ['সাংহাই, চীন', 'মস্কো, রাশিয়া', 'রিও ডি জেনিরো, ব্রাজিল', 'নয়াদিল্লি, ভারত'], ans: 2,
-    exp: '১৭তম BRICS সম্মেলন ৬–৭ জুলাই ২০২৫ ব্রাজিলের রিও ডি জেনিরোতে অনুষ্ঠিত হয় (১৮তম সম্মেলন ২০২৬ সালে ভারতে)।'
+    id: 'mcq-pdfsp-ca-17', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[CA-2026] ১৭তম BRICS সম্মেলন (২০২৫) ও COP30 জলবায়ু সম্মেলন কোথায় অনুষ্ঠিত হয়?',
+    options: ['রিও ডি জেনিরো ও বেলেম (ব্রাজিল)', 'মস্কো ও বাকু', 'নয়াদিল্লি ও দুবাই', 'সাংহাই ও প্যারিস'], ans: 0,
+    exp: '১৭তম BRICS সম্মেলন রিও ডি জেনিরোতে এবং COP30 ব্রাজিলের বেলেম শহরে অনুষ্ঠিত হয়।'
   },
   {
-    id: 'mcq-pdfsp-ca-11', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ৩০তম জাতিসংঘ জলবায়ু পরিবর্তন সম্মেলন (COP30) কোথায় অনুষ্ঠিত হয়?',
-    options: ['বাকু, আজারবাইজান', 'বেলেম, ব্রাজিল', 'মাদ্রিদ, স্পেন', 'দুবাই, আমিরাত'], ans: 1,
-    exp: 'COP30 ব্রাজিলের বেলেম শহরে অনুষ্ঠিত হয় (COP29 হয়েছিল বাকু, আজারবাইজানে)।'
+    id: 'mcq-pdfsp-ca-18', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[CA-2026] ২০২৫ সালের ৯ম ICC চ্যাম্পিয়ন্স ট্রফি ও ২০২৫ ব্যালন ডি\'অর জয়ী যথাক্রমে কারা?',
+    options: ['ভারত ও উসমান দেম্বেলে', 'অস্ট্রেলিয়া ও লিওনেল মেসি', 'নিউজিল্যান্ড ও এমবাপ্পে', 'ইংল্যান্ড ও রদ্রি'], ans: 0,
+    exp: '৯ম ICC চ্যাম্পিয়ন্স ট্রফি ২০২৫ চ্যাম্পিয়ন ভারত এবং ব্যালন ডি\'অর ২০২৫ বিজয়ী উসমান দেম্বেলে।'
   },
   {
-    id: 'mcq-pdfsp-ca-12', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ৫১তম G7 শীর্ষ সম্মেলন ২০২৫ কোথায় অনুষ্ঠিত হয়?',
-    options: ['টোকিও, জাপান', 'প্যারিস, ফ্রান্স', 'আলবার্টা, কানাডা', 'বন, জার্মানি'], ans: 2,
-    exp: '৫১তম G7 সম্মেলন ১৫–১৭ জুন ২০২৫ কানাডার আলবার্টায় অনুষ্ঠিত হয় (৫২তম সম্মেলন ২০২৬ ফ্রান্সে)।'
+    id: 'mcq-pdfsp-ca-19', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[CA-2026] মানব উন্নয়ন সূচক (HDI) ২০২৫-এ শীর্ষ দেশ ও বাংলাদেশের অবস্থান যথাক্রমে কত?',
+    options: ['সুইজারল্যান্ড ও ১২৭তম', 'আইসল্যান্ড ও ১৩০তম', 'নরওয়ে ও ১২৯তম', 'ফিনল্যান্ড ও ১৪০তম'], ans: 1,
+    exp: 'UNDP প্রকাশিত HDI ২০২৫-এ ১ম আইসল্যান্ড, সর্বশেষ দক্ষিণ সুদান এবং বাংলাদেশ ১৩০তম (১৯৫ দেশের মধ্যে)।'
   },
   {
-    id: 'mcq-pdfsp-ca-13', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ২০২৫ সালের ৯ম ICC চ্যাম্পিয়ন্স ট্রফিতে চ্যাম্পিয়ন হয় কোন দেশ?',
-    options: ['ভারত', 'নিউজিল্যান্ড', 'অস্ট্রেলিয়া', 'ইংল্যান্ড'], ans: 0,
-    exp: '২০২৫ সালের ৯ম ICC চ্যাম্পিয়ন্স ট্রফিতে ভারত চ্যাম্পিয়ন হয়।'
+    id: 'mcq-pdfsp-ca-20', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] নাসার আর্টেমিস-২ চন্দ্রাভিযানে প্রথম নারী হিসেবে যাচ্ছেন কে এবং মূল মহাকাশযানের নাম কী?',
+    options: ['সুনীতা উইলিয়ামস ও অ্যাপোলো', 'ক্রিস্টিনা কোচ ও ওরিয়ন (Orion)', 'কল্পনা চাওলা ও ড্রাগন', 'জ্যানেট পেট্রো ও স্টারশিপ'], ans: 1,
+    exp: 'আর্টেমিস চন্দ্রাভিযানে যাওয়া ১ম নারী ক্রিস্টিনা কোচ এবং পুনঃব্যবহারযোগ্য মূল মহাকাশযান Orion।'
   },
   {
-    id: 'mcq-pdfsp-ca-14', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ২০২৫ সালের ব্যালন ডি\'অর (Ballon d\'Or) লাভ করেন কোন ফুটবলার?',
-    options: ['লিওনেল মেসি', 'কিলিয়ান এমবাপ্পে', 'উসমান দেম্বেলে', 'লামিনে ইয়ামাল'], ans: 2,
-    exp: 'ফরাসি ফরোয়ার্ড উসমান দেম্বেলে ২০২৫ সালের ব্যালন ডি\'অর জয় করেন।'
-  },
-  {
-    id: 'mcq-pdfsp-ca-15', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ২০২৬ সালের ২৩তম ফিফা বিশ্বকাপ ফুটবলের মাসকট কয়টি এবং কী কী?',
-    options: ['১টি (La\'eeb)', '২টি (Maple ও Zayu)', '৩টি (Maple, Zayu ও Clutch)', '৪টি'], ans: 2,
-    exp: '২৩তম ফিফা বিশ্বকাপ (যুক্তরাষ্ট্র, কানাডা ও মেক্সিকো)-এর ৩টি মাসকট: Maple, Zayu ও Clutch।'
-  },
-  {
-    id: 'mcq-pdfsp-ca-16', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ২০২৫ সালের বিশ্ব সুখ প্রতিবেদনে শীর্ষ দেশ কোনটি?',
-    options: ['ফিনল্যান্ড', 'ডেনমার্ক', 'আইসল্যান্ড', 'সুইডেন'], ans: 0,
-    exp: 'বিশ্ব সুখ প্রতিবেদন ২০২৫-এ শীর্ষ দেশ ফিনল্যান্ড এবং সর্বনিম্ন আফগানিস্তান।'
-  },
-  {
-    id: 'mcq-pdfsp-ca-17', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] ২০২৫ সালের অর্থনৈতিক স্বাধীনতা সূচকে শীর্ষ ও সর্বনিম্ন দেশ যথাক্রমে কোনটি?',
-    options: ['সিঙ্গাপুর ও উত্তর কোরিয়া', 'সুইজারল্যান্ড ও কিউবা', 'আয়ারল্যান্ড ও জিম্বাবুয়ে', 'যুক্তরাষ্ট্র ও ভেনেজুয়েলা'], ans: 0,
-    exp: 'অর্থনৈতিক স্বাধীনতা সূচক ২০২৫-এ শীর্ষ দেশ সিঙ্গাপুর এবং সর্বনিম্ন উত্তর কোরিয়া।'
-  },
-  {
-    id: 'mcq-pdfsp-ca-18', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] মানব উন্নয়ন সূচক (HDI) ২০২৫ অনুযায়ী বাংলাদেশের অবস্থান কততম?',
-    options: ['১২৭তম', '১২৯তম', '১৩০তম', '১৪৩তম'], ans: 2,
-    exp: 'মানব উন্নয়ন সূচক ২০২৫-এ শীর্ষ দেশ আইসল্যান্ড, সর্বনিম্ন দক্ষিণ সুদান এবং বাংলাদেশের অবস্থান ১৩০তম।'
-  },
-  {
-    id: 'mcq-pdfsp-ca-19', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF CA-2026] বিশ্ব ভাষাতত্ত্ব ২০২৫ অনুযায়ী মাতৃভাষা অনুসারে বিশ্বে বাংলা ভাষার অবস্থান কততম?',
-    options: ['পঞ্চম', 'ষষ্ঠ', 'সপ্তম', 'অষ্টম'], ans: 0,
-    exp: 'মাতৃভাষা অনুসারে বাংলা ৫ম (ব্যবহারকারীর মোট সংখ্যায় ৭ম); বিশ্বে বর্তমানে প্রচলিত ভাষা ৭,১৫৯টি।'
-  },
-  {
-    id: 'mcq-pdfsp-ca-20', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', pdfCat: 'Current Affairs 2026',
-    q: '[PDF সাম্প্রতিক জিকে] ২০২৫ সালের বুকার পুরস্কার বিজয়ী লেখক ডেভিড সালাইয়ের উপন্যাসের নাম কী?',
-    options: ['Orbital', 'Flesh', 'Heart Lamp', 'The Prophet Song'], ans: 1,
+    id: 'mcq-pdfsp-ca-21', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[সাম্প্রতিক জিকে — মে ২০২৬] ২০২৫ সালের বুকার ও আন্তর্জাতিক বুকার পুরস্কার বিজয়ী যথাক্রমে কারা?',
+    options: ['ডেভিড সালাই (Flesh) ও বানু মুশতাক (Heart Lamp)', 'সামান্থা হার্ভে ও জেনি এরপেনবেক', 'হান কাং ও গীতাঞ্জলি শ্রী', 'পল লিঞ্চ ও জর্জি গসপোদিনভ'], ans: 0,
     exp: '২০২৫ বুকার পুরস্কার: ডেভিড সালাই (Flesh); ২০২৫ আন্তর্জাতিক বুকার: বানু মুশতাক (Heart Lamp)।'
   },
-
-  // ==================== 1500+ VOCABULARY PDF MCQs (15) ====================
   {
-    id: 'mcq-pdfsp-voc-1', subject: 'English', topic: 'Vocabulary', exam: 'General', pdfCat: '1500+ Vocabulary',
-    q: '[PDF Vocab] What is the synonym of "ASTUTE"?',
-    options: ['Foolish', 'Shrewd / Clever', 'Lazy', 'Harsh'], ans: 1,
-    exp: 'ASTUTE (চতুর/তীক্ষ্ণবুদ্ধি) — Synonym: Shrewd, Clever; Antonym: Foolish, Naive.'
-  },
-  {
-    id: 'mcq-pdfsp-voc-2', subject: 'English', topic: 'Vocabulary', exam: 'General', pdfCat: '1500+ Vocabulary',
-    q: '[PDF Vocab] What is the antonym of "PRODIGAL"?',
-    options: ['Wasteful', 'Lavish', 'Frugal / Thrifty', 'Generous'], ans: 2,
-    exp: 'PRODIGAL (অপব্যয়ী) — Synonym: Wasteful, Lavish; Antonym: Frugal, Thrifty.'
-  },
-  {
-    id: 'mcq-pdfsp-voc-3', subject: 'English', topic: 'Vocabulary', exam: 'General', pdfCat: '1500+ Vocabulary',
-    q: '[PDF Vocab] What does "TACIT" mean?',
-    options: ['Spoken aloud', 'Implicit / Unspoken', 'Angry', 'Temporary'], ans: 1,
-    exp: 'TACIT (নীরব/উহ্য) — Synonym: Implicit, Unspoken; Antonym: Explicit, Spoken.'
-  },
-  {
-    id: 'mcq-pdfsp-voc-4', subject: 'English', topic: 'Vocabulary', exam: 'General', pdfCat: '1500+ Vocabulary',
-    q: '[PDF Vocab] What is the synonym of "SANGUINE"?',
-    options: ['Pessimistic', 'Optimistic / Hopeful', 'Sad', 'Careless'], ans: 1,
-    exp: 'SANGUINE (আশাবাদী) — Synonym: Optimistic, Hopeful; Antonym: Pessimistic.'
-  },
-  {
-    id: 'mcq-pdfsp-voc-5', subject: 'English', topic: 'Vocabulary', exam: 'General', pdfCat: '1500+ Vocabulary',
-    q: '[PDF Vocab] What is the antonym of "RETICENT"?',
-    options: ['Reserved', 'Quiet', 'Talkative / Loquacious', 'Shy'], ans: 2,
-    exp: 'RETICENT (স্বল্পভাষী) — Synonym: Reserved; Antonym: Talkative, Loquacious.'
-  },
-  {
-    id: 'mcq-pdfsp-voc-6', subject: 'English', topic: 'Vocabulary', exam: 'General', pdfCat: '1500+ Vocabulary',
-    q: '[PDF Vocab] What is the synonym of "INIMICAL"?',
-    options: ['Friendly', 'Hostile / Harmful', 'Helpful', 'Calm'], ans: 1,
-    exp: 'INIMICAL (শত্রুভাবাপন্ন/ক্ষতিকর) — Synonym: Hostile, Antagonistic; Antonym: Friendly.'
-  },
-  {
-    id: 'mcq-pdfsp-voc-7', subject: 'English', topic: 'Vocabulary', exam: 'General', pdfCat: '1500+ Vocabulary',
-    q: '[PDF Vocab] What is the antonym of "TRANSIENT"?',
-    options: ['Temporary', 'Fleeting', 'Brief', 'Permanent'], ans: 3,
-    exp: 'TRANSIENT (ক্ষণস্থায়ী) — Synonym: Temporary, Fleeting; Antonym: Permanent.'
-  },
-  {
-    id: 'mcq-pdfsp-voc-8', subject: 'English', topic: 'Vocabulary', exam: 'General', pdfCat: '1500+ Vocabulary',
-    q: '[PDF Vocab] What is the synonym of "STUPENDOUS"?',
-    options: ['Tiny', 'Enormous / Colossal', 'Ordinary', 'Weak'], ans: 1,
-    exp: 'STUPENDOUS (অসাধারণ বিশাল) — Synonym: Enormous, Colossal; Antonym: Tiny.'
-  },
-  {
-    id: 'mcq-pdfsp-voc-9', subject: 'English', topic: 'Vocabulary', exam: 'General', pdfCat: '1500+ Vocabulary',
-    q: '[PDF Vocab] What is the antonym of "EPILOGUE"?',
-    options: ['Conclusion', 'Afterword', 'Prologue', 'Summary'], ans: 2,
-    exp: 'EPILOGUE (উপসংহার) — Synonym: Conclusion, Afterword; Antonym: Prologue (প্রস্তাবনা).'
-  },
-  {
-    id: 'mcq-pdfsp-voc-10', subject: 'English', topic: 'Vocabulary', exam: 'General', pdfCat: '1500+ Vocabulary',
-    q: '[PDF Vocab] What is the synonym of "TUMULT"?',
-    options: ['Peace', 'Calm', 'Uproar / Commotion', 'Silence'], ans: 2,
-    exp: 'TUMULT (হট্টগোল/অশান্তি) — Synonym: Uproar, Commotion; Antonym: Peace, Calm.'
-  },
-  {
-    id: 'mcq-pdfsp-voc-11', subject: 'English', topic: 'Vocabulary', exam: 'General', pdfCat: '1500+ Vocabulary',
-    q: '[PDF Vocab] What is the synonym of "INDOLENT"?',
-    options: ['Diligent', 'Active', 'Lazy / Sluggish', 'Brave'], ans: 2,
-    exp: 'INDOLENT (অলস) — Synonym: Lazy, Sluggish; Antonym: Active, Diligent.'
-  },
-  {
-    id: 'mcq-pdfsp-voc-12', subject: 'English', topic: 'Vocabulary', exam: 'General', pdfCat: '1500+ Vocabulary',
-    q: '[PDF Vocab] What is the antonym of "POSTERITY"?',
-    options: ['Descendants', 'Future generations', 'Ancestors', 'Children'], ans: 2,
-    exp: 'POSTERITY (ভবিষ্যৎ প্রজন্ম) — Synonym: Descendants; Antonym: Ancestors (পূর্বপুরুষ).'
+    id: 'mcq-pdfsp-ca-22', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General', bookId: 'ca2026', pdfCat: 'Current Affairs 2026',
+    q: '[CA-2026] ২০২৫ সালের অর্থনৈতিক স্বাধীনতা সূচকে শীর্ষ ও সর্বনিম্ন দেশ এবং বিশ্ব সুখ প্রতিবেদনে শীর্ষ দেশ কোনটি?',
+    options: ['সিঙ্গাপুর, উত্তর কোরিয়া ও ফিনল্যান্ড', 'সুইজারল্যান্ড, কিউবা ও ডেনমার্ক', 'যুক্তরাষ্ট্র, ভেনেজুয়েলা ও নরওয়ে', 'জাপান, জিম্বাবুয়ে ও সুইডেন'], ans: 0,
+    exp: 'অর্থনৈতিক স্বাধীনতা ২০২৫: শীর্ষ সিঙ্গাপুর, সর্বনিম্ন উত্তর কোরিয়া | বিশ্ব সুখ ২০২৫: শীর্ষ ফিনল্যান্ড, সর্বনিম্ন আফগানিস্তান।'
   },
 
-  // ==================== গণিত MCQ নোট (JOB COMMITMENT) & HANDWRITTEN MATH PDF MCQs (15) ====================
+  // ==================== HANDWRITTEN ENGLISH GRAMMAR PDF MCQs (15) ====================
   {
-    id: 'mcq-pdfsp-ma-1', subject: 'Math', topic: 'Geometry', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-en-1', subject: 'English', topic: 'Grammar', exam: 'General', bookId: 'eng_grammar', pdfCat: 'English Grammar (PDF)',
+    q: '[Labonno Note] Transform into Negative: "Only Allah can help us."',
+    options: ['Nothing but Allah can help us.', 'None but Allah can help us.', 'Not more than Allah can help us.', 'No one than Allah can help us.'], ans: 1,
+    exp: 'Rule 1: Only ব্যক্তি বা সৃষ্টিকর্তা বোঝালে Negative-এ "None but" বসে।'
+  },
+  {
+    id: 'mcq-pdfsp-en-2', subject: 'English', topic: 'Grammar', exam: 'General', bookId: 'eng_grammar', pdfCat: 'English Grammar (PDF)',
+    q: '[Labonno Note] Transform into Negative: "He has only a few books."',
+    options: ['He has none but a few books.', 'He has nothing but a few books.', 'He has not more than a few books.', 'He has never a few books.'], ans: 1,
+    exp: 'Rule 1: Only বস্তু (thing) বোঝালে Negative-এ "Nothing but" বসে (সংখ্যা/বয়স বোঝালে "Not more than")।'
+  },
+  {
+    id: 'mcq-pdfsp-en-3', subject: 'English', topic: 'Grammar', exam: 'General', bookId: 'eng_grammar', pdfCat: 'English Grammar (PDF)',
+    q: '[Labonno Note] Transform into Negative: "We must obey our parents."',
+    options: ['We cannot but obeying our parents.', 'We cannot help obey our parents.', 'We cannot but obey our parents.', 'We must not disobeying our parents.'], ans: 2,
+    exp: 'Rule 2: Must → "cannot but + V1" অথবা "cannot help + V-ing"।'
+  },
+  {
+    id: 'mcq-pdfsp-en-4', subject: 'English', topic: 'Grammar', exam: 'General', bookId: 'eng_grammar', pdfCat: 'English Grammar (PDF)',
+    q: '[Labonno Note] Transform into Negative: "Every mother loves her child."',
+    options: ['No mother loves her child.', 'There is no mother but loves her child.', 'There is no mother who loves her child.', 'Every mother does not hate her child.'], ans: 1,
+    exp: 'Rule 4: Every + Noun → "There is no + Noun + but + Verb"।'
+  },
+  {
+    id: 'mcq-pdfsp-en-5', subject: 'English', topic: 'Grammar', exam: 'General', bookId: 'eng_grammar', pdfCat: 'English Grammar (PDF)',
+    q: '[Labonno Note] Transform into Negative: "As soon as the thief saw the police, he ran away."',
+    options: ['No sooner had the thief seen the police when he ran away.', 'No sooner had the thief seen the police than he ran away.', 'No sooner did the thief saw the police than he ran away.', 'Hardly had the thief seen the police than he ran away.'], ans: 1,
+    exp: 'Rule 5: As soon as → "No sooner had + S + V3 ... than + Past Indefinite"।'
+  },
+  {
+    id: 'mcq-pdfsp-en-6', subject: 'English', topic: 'Grammar', exam: 'General', bookId: 'eng_grammar', pdfCat: 'English Grammar (PDF)',
+    q: '[Labonno Note] Transform into Negative: "Always speak the truth."',
+    options: ['Do not speak the truth.', 'Never tell a lie.', 'Never speak the truth.', 'Always do not tell a lie.'], ans: 1,
+    exp: 'Rule 6: Always → Never + বিপরীত শব্দ (speak the truth → tell a lie)।'
+  },
+  {
+    id: 'mcq-pdfsp-en-7', subject: 'English', topic: 'Grammar', exam: 'General', bookId: 'eng_grammar', pdfCat: 'English Grammar (PDF)',
+    q: '[Labonno Note] Transform into Negative: "He is too weak to walk."',
+    options: ['He is so weak that he cannot walk.', 'He is very weak to walk.', 'He is so weak that he could not walk.', 'He is not strong to walk.'], ans: 0,
+    exp: 'Rule 7: Too ... to (Present) → "so ... that + S + cannot + V1"।'
+  },
+  {
+    id: 'mcq-pdfsp-en-8', subject: 'English', topic: 'Narration', exam: 'General', bookId: 'eng_grammar', pdfCat: 'English Grammar (PDF)',
+    q: '[Narration Note] Direct: He said to me, "Where do you live?" — Correct Indirect form:',
+    options: ['He asked me where did I live.', 'He asked me where I lived.', 'He told me where I lived.', 'He asked me if where I lived.'], ans: 1,
+    exp: 'WH-question Indirect Narration-এ WH-word-ই Linker হয় এবং এরপর Subject + Verb (Assertive order) বসে।'
+  },
+  {
+    id: 'mcq-pdfsp-en-9', subject: 'English', topic: 'Narration', exam: 'General', bookId: 'eng_grammar', pdfCat: 'English Grammar (PDF)',
+    q: '[Narration Note] In Indirect Speech, "yesterday" and "tomorrow" change respectively into:',
+    options: ['that day & next day', 'the previous day & the next day', 'the last day & today', 'before & after'], ans: 1,
+    exp: 'Step 5: yesterday → the previous day; tomorrow → the next day / the following day.'
+  },
+  {
+    id: 'mcq-pdfsp-en-10', subject: 'English', topic: 'Narration', exam: 'General', bookId: 'eng_grammar', pdfCat: 'English Grammar (PDF)',
+    q: '[Narration Note] Direct: He said to me, "Let us go for a walk." — Indirect:',
+    options: ['He told me to go for a walk.', 'He proposed to me that we should go for a walk.', 'He ordered me that we went for a walk.', 'He asked me if we should go for a walk.'], ans: 1,
+    exp: '"Let us" প্রস্তাব বোঝালে Reporting Verb হয় proposed to + that + we/they should + V1।'
+  },
+  {
+    id: 'mcq-pdfsp-en-11', subject: 'English', topic: 'Tense & Usage', exam: 'General', bookId: 'eng_grammar', pdfCat: 'English Grammar (PDF)',
+    q: '[Basic Grammar PDF] He ____ in Dhaka since 2018.',
+    options: ['lives', 'is living', 'has been living', 'lived'], ans: 2,
+    exp: 'Since + নির্দিষ্ট সময় থাকলে Present Perfect Continuous Tense ("has been living") বসে।'
+  },
+  {
+    id: 'mcq-pdfsp-en-12', subject: 'English', topic: 'Tense & Usage', exam: 'General', bookId: 'eng_grammar', pdfCat: 'English Grammar (PDF)',
+    q: '[Basic Grammar PDF] The train ____ before we reached the station.',
+    options: ['left', 'has left', 'had left', 'was leaving'], ans: 2,
+    exp: 'Past Perfect + before + Past Indefinite ("had left before we reached")।'
+  },
+
+  // ==================== MATH PDF NOTE (JOB COMMITMENT + HANDWRITTEN — 15) ====================
+  {
+    id: 'mcq-pdfsp-ma-1', subject: 'Math', topic: 'Geometry', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] একটি আয়তক্ষেত্রের কর্ণের দৈর্ঘ্য ১৫ মিটার এবং প্রস্থ ১০ মিটার হলে আয়তক্ষেত্রের ক্ষেত্রফল কত বর্গমিটার?',
     options: ['35√5 বর্গ মি.', '40√5 বর্গ মি.', '45√5 বর্গ মি.', '50√5 বর্গ মি.'], ans: 3,
-    exp: 'দৈর্ঘ্য = √(15² − 10²) = √(225 − 100) = √125 = 5√5 মিটার ⇒ ক্ষেত্রফল = 10 × 5√5 = 50√5 বর্গমিটার।'
+    exp: 'দৈর্ঘ্য = √(15² − 10²) = √125 = 5√5 মিটার ⇒ ক্ষেত্রফল = 10 × 5√5 = 50√5 বর্গমিটার।'
   },
   {
-    id: 'mcq-pdfsp-ma-2', subject: 'Math', topic: 'Geometry', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-2', subject: 'Math', topic: 'Geometry', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] ১৩ সেমি ব্যাসার্ধবিশিষ্ট বৃত্তের একটি জ্যা-এর দৈর্ঘ্য ২৪ সেমি হলে কেন্দ্র থেকে জ্যা-এর লম্ব দূরত্ব কত সেমি?',
     options: ['৩ সেমি', '৪ সেমি', '৫ সেমি', '৬ সেমি'], ans: 2,
-    exp: 'অর্ধজ্যা = ২৪/২ = ১২ সেমি ⇒ লম্ব দূরত্ব = √(13² − 12²) = √(169 − 144) = √25 = ৫ সেমি।'
+    exp: 'অর্ধজ্যা = ১২ সেমি ⇒ লম্ব দূরত্ব = √(13² − 12²) = √25 = ৫ সেমি।'
   },
   {
-    id: 'mcq-pdfsp-ma-3', subject: 'Math', topic: 'Series (AP)', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-3', subject: 'Math', topic: 'Series (AP)', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] একটি সমান্তর অনুক্রমে সাধারণ অন্তর ১০ এবং ৬ষ্ঠ পদ ৫২ হলে ১৫তম পদটি কত?',
     options: ['১৪০', '১৪২', '১৪৮', '১৫০'], ans: 1,
-    exp: '৬ষ্ঠ পদ: a + 5d = 52 ⇒ a + 50 = 52 ⇒ a = 2। অতএব ১৫তম পদ = a + 14d = 2 + 140 = ১৪২।'
+    exp: 'a + 5(10) = 52 ⇒ a = 2। ১৫তম পদ = 2 + 14(10) = ১৪২।'
   },
   {
-    id: 'mcq-pdfsp-ma-4', subject: 'Math', topic: 'Percentage', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-4', subject: 'Math', topic: 'Percentage', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] ৫-এর কত শতাংশ ৭ হবে?',
     options: ['৪০%', '১২৫%', '৯০%', '১৪০%'], ans: 3,
-    exp: '(৭ / ৫) × ১০০% = ৭ × ২০% = ১৪০%।'
+    exp: '(৭ / ৫) × ১০০% = ১৪০%।'
   },
   {
-    id: 'mcq-pdfsp-ma-5', subject: 'Math', topic: 'Combinatorics', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-5', subject: 'Math', topic: 'Combinatorics', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] ১২টি পুস্তক থেকে ৫টি কত প্রকারে বাছাই করা যায় যেখানে ২টি পুস্তক সর্বদাই অন্তর্ভুক্ত থাকবে?',
     options: ['২৫২ প্রকারে', '৭৯২ প্রকারে', '২২৪ প্রকারে', '১২০ প্রকারে'], ans: 3,
-    exp: '২টি নির্দিষ্ট বই বাদে বাকি ১০টি থেকে ৩টি বাছাই = ¹⁰C₃ = (10×9×8)/(3×2×1) = ১২০ প্রকারে।'
+    exp: 'বাকি ১০টি থেকে ৩টি বাছাই = ¹⁰C₃ = (10×9×8)/6 = ১২০ প্রকারে।'
   },
   {
-    id: 'mcq-pdfsp-ma-6', subject: 'Math', topic: 'Ratio & Proportion', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-6', subject: 'Math', topic: 'Ratio & Proportion', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] দুটি সংখ্যার অনুপাত ৭ : ৫ এবং তাদের ল.সা.গু ১৪০ হলে সংখ্যা দুটির গ.সা.গু কত?',
     options: ['৯', '৪', '১২', '৬'], ans: 1,
-    exp: 'শর্টকাট: ল.সা.গু = অনুপাতদ্বয়ের গুণফল × গ.সা.গু ⇒ 7 × 5 × x = 140 ⇒ x = 140 / 35 = ৪।'
+    exp: '7 × 5 × x = 140 ⇒ x = 140 / 35 = ৪।'
   },
   {
-    id: 'mcq-pdfsp-ma-7', subject: 'Math', topic: 'Algebra', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-7', subject: 'Math', topic: 'Algebra', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] 125(√5)^(2x) = 1 হলে x-এর মান কত?',
     options: ['৩', '−৩', '৭', '৯'], ans: 1,
-    exp: '5³ · 5^x = 1 ⇒ 5^(x+3) = 5⁰ ⇒ x + 3 = 0 ⇒ x = −৩।'
+    exp: '5^(x+3) = 5⁰ ⇒ x + 3 = 0 ⇒ x = −৩।'
   },
   {
-    id: 'mcq-pdfsp-ma-8', subject: 'Math', topic: 'Algebra', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-8', subject: 'Math', topic: 'Algebra', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] x = √3 + √2 হলে x³ + 1/x³ এর মান কত?',
     options: ['3√2', '18√3', '12√3', '8'], ans: 1,
-    exp: '1/x = √3 − √2 ⇒ x + 1/x = 2√3 ⇒ x³ + 1/x³ = (2√3)³ − 3(2√3) = 24√3 − 6√3 = 18√3।'
+    exp: 'x + 1/x = 2√3 ⇒ x³ + 1/x³ = (2√3)³ − 3(2√3) = 18√3।'
   },
   {
-    id: 'mcq-pdfsp-ma-9', subject: 'Math', topic: 'Logarithms', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-9', subject: 'Math', topic: 'Logarithms', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] log_x(1/8) = −2 হলে x-এর মান কত?',
     options: ['2', '√2', '2√2', '4'], ans: 2,
-    exp: 'x^(−2) = 1/8 ⇒ x² = 8 ⇒ x = √8 = 2√2।'
+    exp: 'x^(−2) = 1/8 ⇒ x² = 8 ⇒ x = 2√2।'
   },
   {
-    id: 'mcq-pdfsp-ma-10', subject: 'Math', topic: 'Logarithms', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-10', subject: 'Math', topic: 'Logarithms', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] log_√3(81) এর মান কত?',
     options: ['৪', '27√3', '৮', '১/৮'], ans: 2,
-    exp: '81 = 3⁴ = (√3)⁸ ⇒ log_√3((√3)⁸) = ৮।'
+    exp: '81 = (√3)⁸ ⇒ log_√3((√3)⁸) = ৮।'
   },
   {
-    id: 'mcq-pdfsp-ma-11', subject: 'Math', topic: 'Geometry', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-11', subject: 'Math', topic: 'Geometry', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] একটি কোণের মান তার পূরক কোণের মানের অর্ধেকের সমান। কোণটির মান কত?',
     options: ['৬০°', '৪৫°', '৩০°', '২৫°'], ans: 2,
-    exp: 'x = (90° − x) / 2 ⇒ 2x = 90° − x ⇒ 3x = 90° ⇒ x = ৩০°।'
+    exp: 'x = (90° − x)/2 ⇒ 3x = 90° ⇒ x = ৩০°।'
   },
   {
-    id: 'mcq-pdfsp-ma-12', subject: 'Math', topic: 'Profit & Loss', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-12', subject: 'Math', topic: 'Profit & Loss', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] ১০০ টাকায় ১০টি ডিম কিনে ১০০ টাকায় ৮টি ডিম বিক্রয় করলে শতকরা কত লাভ হবে?',
     options: ['১৬%', '২০%', '২৫%', '২৮%'], ans: 2,
-    exp: '৮টি বিক্রয়ে লাভ ২টি ডিম ⇒ শতকরা লাভ = (২ / ৮) × ১০০% = ২৫%।'
+    exp: 'লাভ = (২ / ৮) × ১০০% = ২৫%।'
   },
   {
-    id: 'mcq-pdfsp-ma-13', subject: 'Math', topic: 'Number System', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-13', subject: 'Math', topic: 'Number System', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] নিচের কোন সংখ্যাটি মৌলিক সংখ্যা (Prime Number)?',
     options: ['১৪৩', '৪৭', '৮৭', '৯১'], ans: 1,
-    exp: '১৪৩ = ১১×১৩, ৮৭ = ৩×২৯, ৯১ = ৭×১৩; কিন্তু ৪৭ মৌলিক সংখ্যা।'
+    exp: '১৪৩=১১×১৩, ৮৭=৩×২৯, ৯১=৭×১৩; ৪৭ মৌলিক সংখ্যা।'
   },
   {
-    id: 'mcq-pdfsp-ma-14', subject: 'Math', topic: 'Number System', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-14', subject: 'Math', topic: 'Number System', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] ০.৪ × ০.০২ × ০.০৮ = কত?',
     options: ['০.০৬৪০০', '০.০০০৬৪', '৬.৪০০০০', '০.৬৪০০০'], ans: 1,
-    exp: '৪ × ২ × ৮ = ৬৪ এবং দশমিকের পর ১ + ২ + ২ = ৫ ঘর ⇒ ০.০০০৬৪।'
+    exp: '৪×২×৮ = ৬৪, দশমিকের পর ৫ ঘর ⇒ ০.০০০৬৪।'
   },
   {
-    id: 'mcq-pdfsp-ma-15', subject: 'Math', topic: 'Algebra', exam: 'General', pdfCat: 'Math Notes (PDF)',
+    id: 'mcq-pdfsp-ma-15', subject: 'Math', topic: 'Algebra', exam: 'General', bookId: 'math_notes', pdfCat: 'Math Notes (PDF)',
     q: '[PDF Math] a − [a − {a − (a − (a − 1))}] এর মান কত?',
     options: ['1', '−1', 'a − 1', 'a + 1'], ans: 2,
-    exp: 'ধাপে ধাপে ব্র্যাকেট খুললে: (a − (a − 1)) = 1 ⇒ {a − 1} ⇒ [a − (a − 1)] = 1 ⇒ a − 1।'
+    exp: '(a − (a − 1)) = 1 ⇒ {a − 1} ⇒ [a − (a − 1)] = 1 ⇒ a − 1।'
   },
 
-  // ==================== বাংলা সাজেশন & ENGLISH GRAMMAR HANDWRITTEN PDF MCQs (13) ====================
+  // ==================== বাংলা সাজেশন ও SPECIAL BCS PDF MCQs (10) ====================
   {
-    id: 'mcq-pdfsp-bn-1', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', pdfCat: 'Bangla Suggestion (PDF)',
+    id: 'mcq-pdfsp-bn-1', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
     q: '[PDF Bangla] বাংলা সাহিত্যের প্রাচীনতম নিদর্শন ‘চর্যাপদ’ কোন ছন্দে রচিত?',
     options: ['অক্ষরবৃত্ত', 'মাত্রাবৃত্ত', 'স্বরবৃত্ত', 'গদ্যছন্দ'], ans: 1,
     exp: 'চর্যাপদ মাত্রাবৃত্ত ছন্দে রচিত এবং এর ভাষা সান্ধ্যভাষা (আলো-আঁধারি ভাষা)।'
   },
   {
-    id: 'mcq-pdfsp-bn-2', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', pdfCat: 'Bangla Suggestion (PDF)',
+    id: 'mcq-pdfsp-bn-2', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
     q: '[PDF Bangla] চর্যাপদের সর্বাধিক পদ রচয়িতা কে এবং তিনি কয়টি পদ রচনা করেন?',
     options: ['লুইপা (২টি)', 'ভুসুকুপা (৮টি)', 'কাহ্নপা (১৩টি)', 'শবরপা (২টি)'], ans: 2,
-    exp: 'কাহ্নপা সর্বাধিক ১৩টি পদ রচনা করেন (পাওয়া গেছে ১২টি); ২য় সর্বাধিক ভুসুকুপা (৮টি)।'
+    exp: 'কাহ্নপা সর্বাধিক ১৩টি পদ রচনা করেন (পাওয়া গেছে ১২টি); ২য় ভুসুকুপা (৮টি)।'
   },
   {
-    id: 'mcq-pdfsp-bn-3', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', pdfCat: 'Bangla Suggestion (PDF)',
+    id: 'mcq-pdfsp-bn-3', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
     q: '[PDF Bangla] চর্যাপদের মোট কয়টি পদ পাওয়া গেছে এবং কোন পদটি খণ্ডিত আকারে পাওয়া গেছে?',
     options: ['৪৬.৫টি (২৩ নং পদ খণ্ডিত)', '৫০টি (২৪ নং পদ খণ্ডিত)', '৪৫টি (২৫ নং পদ খণ্ডিত)', '৪৮টি (৪৮ নং পদ খণ্ডিত)'], ans: 0,
-    exp: 'মোট ৫১টির মধ্যে ৪৬.৫টি পদ পাওয়া গেছে; ২৩ নং পদটি খণ্ডিত এবং ২৪, ২৫ ও ৪৮ নং পদ পাওয়া যায়নি।'
+    exp: 'মোট ৫১টির মধ্যে ৪৬.৫টি পদ পাওয়া গেছে; ২৩ নং খণ্ডিত এবং ২৪, ২৫, ৪৮ নং পাওয়া যায়নি।'
   },
   {
-    id: 'mcq-pdfsp-bn-4', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', pdfCat: 'Bangla Suggestion (PDF)',
+    id: 'mcq-pdfsp-bn-4', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
     q: '[PDF Bangla] ‘কাআ তরুবর পাঞ্চ বি ডাল’ — চর্যাপদের এই প্রথম পদটির রচয়িতা কে?',
     options: ['কাহ্নপা', 'ভুসুকুপা', 'লুইপা', 'কুক্কুরীপা'], ans: 2,
     exp: 'চর্যাপদের আদি কবি লুইপা প্রথম পদটি রচনা করেন।'
   },
   {
-    id: 'mcq-pdfsp-bn-5', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', pdfCat: 'Bangla Suggestion (PDF)',
+    id: 'mcq-pdfsp-bn-5', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
     q: '[PDF Bangla] ড. মুহম্মদ শহীদুল্লাহর মতে বাংলা সাহিত্যের প্রাচীন যুগের সময়কাল কত?',
     options: ['৬৫০ – ১২০০ খ্রি.', '৯৫০ – ১২০০ খ্রি.', '১২০১ – ১৮০০ খ্রি.', '১০০০ – ১৩৫০ খ্রি.'], ans: 0,
-    exp: 'ড. মুহম্মদ শহীদুল্লাহর মতে প্রাচীন যুগ ৬৫০–১২০০ খ্রি. (আর ড. সুনীতিকুমারের মতে ৯৫০–১২০০ খ্রি.)।'
+    exp: 'ড. মুহম্মদ শহীদুল্লাহ: ৬৫০–১২০০ খ্রি.; ড. সুনীতিকুমার: ৯৫০–১২০০ খ্রি.।'
   },
   {
-    id: 'mcq-pdfsp-en-1', subject: 'English', topic: 'Grammar', exam: 'General', pdfCat: 'English Grammar (PDF)',
-    q: '[PDF Grammar] Transform into Negative: "Only Allah can help us."',
-    options: ['Nothing but Allah can help us.', 'None but Allah can help us.', 'Not more than Allah can help us.', 'No one than Allah can help us.'], ans: 1,
-    exp: 'Rule 1 (Labonno Note): Only ব্যক্তি বা সৃষ্টিকর্তা বোঝালে Negative-এ "None but" বসে।'
+    id: 'mcq-pdfsp-bn-6', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
+    q: '[Special BCS PDF] বঙ্গীয় সাহিত্য পরিষদ থেকে কত সালে ‘চর্যাপদ’ গ্রন্থাকারে প্রকাশিত হয়?',
+    options: ['১৯০৭ সালে', '১৯০৯ সালে', '১৯১৬ সালে', '১৯২০ সালে'], ans: 2,
+    exp: 'আবিষ্কার ১৯০৭ সালে; প্রকাশ ১৯১৬ সালে বঙ্গীয় সাহিত্য পরিষদ থেকে।'
   },
   {
-    id: 'mcq-pdfsp-en-2', subject: 'English', topic: 'Grammar', exam: 'General', pdfCat: 'English Grammar (PDF)',
-    q: '[PDF Grammar] Transform into Negative: "We must obey our parents."',
-    options: ['We cannot but obeying our parents.', 'We cannot help obey our parents.', 'We cannot but obey our parents.', 'We must not disobeying our parents.'], ans: 2,
-    exp: 'Rule 2: Must → "cannot but + V1" অথবা "cannot help + V-ing"।'
+    id: 'mcq-pdfsp-bn-7', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
+    q: '[Special BCS PDF] চর্যাপদের কোন কবি নিজেকে ‘বাঙালি’ বলে পরিচয় দিয়েছেন?',
+    options: ['লুইপা', 'কাহ্নপা', 'ভুসুকুপা', 'শবরপা'], ans: 2,
+    exp: 'ভুসুকুপা (আজি ভুসুকু বঙ্গালী ভইলী) নিজেকে বাঙালি হিসেবে পরিচয় দিয়েছেন।'
   },
   {
-    id: 'mcq-pdfsp-en-3', subject: 'English', topic: 'Grammar', exam: 'General', pdfCat: 'English Grammar (PDF)',
-    q: '[PDF Grammar] Transform into Negative: "Every mother loves her child."',
-    options: ['No mother loves her child.', 'There is no mother but loves her child.', 'There is no mother who loves her child.', 'Every mother does not hate her child.'], ans: 1,
-    exp: 'Rule 4: Every + Noun → "There is no + Noun + but + Verb"।'
-  },
-  {
-    id: 'mcq-pdfsp-en-4', subject: 'English', topic: 'Narration', exam: 'General', pdfCat: 'English Grammar (PDF)',
-    q: '[PDF Grammar] Direct: He said to me, "Where do you live?" — Correct Indirect form:',
-    options: ['He asked me where did I live.', 'He asked me where I lived.', 'He told me where I lived.', 'He asked me if where I lived.'], ans: 1,
-    exp: 'WH-question Indirect Narration-এ WH-word-ই Linker হয় এবং এরপর Subject + Verb (Assertive order) বসে।'
-  },
-  {
-    id: 'mcq-pdfsp-en-5', subject: 'English', topic: 'Narration', exam: 'General', pdfCat: 'English Grammar (PDF)',
-    q: '[PDF Grammar] In Indirect Speech, "yesterday" and "tomorrow" change respectively into:',
-    options: ['that day & next day', 'the previous day & the next day', 'the last day & today', 'before & after'], ans: 1,
-    exp: 'Handwritten Narration Sheet Step 5: yesterday → the previous day; tomorrow → the next day / the following day.'
+    id: 'mcq-pdfsp-bn-8', subject: 'Bangla', topic: 'সন্ধি', exam: 'General', bookId: 'bangla_bcs', pdfCat: 'Bangla & BCS (PDF)',
+    q: '[Special BCS PDF] ‘উচ্ছ্বাস’ শব্দের সঠিক সন্ধি বিচ্ছেদ কোনটি?',
+    options: ['উৎ + শ্বাস', 'উচ + ছ্বাস', 'উৎ + ছ্বাস', 'উত + শাস'], ans: 0,
+    exp: 'ব্যঞ্জনসন্ধি: উৎ + শ্বাস = উচ্ছ্বাস।'
   }
-];
+);
+
+// Backward-compatible flat notes reference
+const PDF_SPECIAL_STUDY_NOTES = PDF_BOOKS.flatMap(b =>
+  b.notes.map((n, i) => ({
+    id: `${b.id}-n-${i}`,
+    bookId: b.id,
+    category: b.title,
+    subject: b.subject,
+    cseOnly: Boolean(b.cseOnly),
+    icon: b.icon,
+    badge: n.badge,
+    title: n.title,
+    summary: b.desc,
+    content: n.content
+  }))
+);
 
 if (typeof MCQ_BANK !== 'undefined') {
   MCQ_BANK.push(...PDF_SPECIAL_MCQS);

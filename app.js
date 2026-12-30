@@ -216,10 +216,10 @@
   let trackOpenPaper = {};
   let trackShownAns = {};
 
-  // PDF Special Hub state
+  // PDF Special Hub state (Clean Book-by-Book Library -> Focused Book Workspace)
+  let activePdfBookId = null; // null = Library Grid; otherwise selected book.id
   let activePdfSubtab = 'study';
-  let pdfNoteCat = 'all';
-  let pdfMcqCat = 'all';
+  let pdfMcqLimit = 20;
   let pdfMcqStudyMode = false;
   let modRulesChapter = 'all';
   let modRulesStatus = 'all';
@@ -1102,10 +1102,10 @@
     }
   }
 
-  // ==================== PDF SPECIAL HUB (STUDY • SPECIAL PRACTICE • DYNAMIC EXAM) ====================
-  function getAllowedPdfNotes() {
-    const all = typeof PDF_SPECIAL_STUDY_NOTES !== 'undefined' ? PDF_SPECIAL_STUDY_NOTES : [];
-    return isNonItOnly() ? all.filter(n => !n.cseOnly) : all;
+  // ==================== PDF SPECIAL HUB (BOOK-BY-BOOK LIBRARY -> STUDY • PRACTICE • DYNAMIC EXAM) ====================
+  function getAllowedPdfBooks() {
+    const all = typeof PDF_BOOKS !== 'undefined' ? PDF_BOOKS : [];
+    return isNonItOnly() ? all.filter(b => !b.cseOnly) : all;
   }
 
   function getAllowedPdfMcqs() {
@@ -1116,73 +1116,104 @@
   function renderPdfSpecialHub() {
     const stage = document.getElementById('pdfSpecialStage');
     if (!stage) return;
-    const notes = getAllowedPdfNotes();
-    const mcqs = getAllowedPdfMcqs();
+    const books = getAllowedPdfBooks();
+    const allMcqs = getAllowedPdfMcqs();
     const badge = document.getElementById('pdfSpecialBadge');
-    if (badge) badge.textContent = String(mcqs.length);
+    if (badge) badge.textContent = String(allMcqs.length);
 
-    document.querySelectorAll('#pdfSpecialSubtabs .subtab-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.pdfSubtab === activePdfSubtab);
-    });
+    if (activePdfBookId && !books.some(b => b.id === activePdfBookId)) {
+      activePdfBookId = null;
+    }
 
-    if (activePdfSubtab === 'study') {
-      const cats = ['all', ...new Set(notes.map(n => n.category))];
-      if (pdfNoteCat !== 'all' && !cats.includes(pdfNoteCat)) pdfNoteCat = 'all';
-      const list = pdfNoteCat === 'all' ? notes : notes.filter(n => n.category === pdfNoteCat);
+    // LEVEL 1: CLEAN PDF BOOK LIBRARY GRID (NO OVERWHELMING MIX!)
+    if (!activePdfBookId) {
       stage.innerHTML = `
-        <div class="card qa-toolbar" style="margin-bottom:14px;">
-          <div class="phase-pills">
-            ${cats.map(c => `<button class="pill ${pdfNoteCat === c ? 'active' : ''}" data-pdf-note-cat="${escapeHtml(c)}">${c === 'all' ? `All PDF Notes (${notes.length})` : escapeHtml(c)}</button>`).join('')}
+        <div class="card module-banner" style="border-left: 4px solid var(--purple); margin-bottom: 18px;">
+          <div>
+            <span class="eyebrow" style="color: var(--purple);">Clean Book-by-Book PDF Library • Printed &amp; Handwritten Digitized</span>
+            <h2>📚 PDF Special Library — Choose a Book to Study, Practice or Test</h2>
+            <p class="muted small">প্রতিটি PDF বই আলাদাভাবে সাজানো — যেকোনো একটি বই বেছে নিয়ে আলাদাভাবে 📖 Study, ❓ Practice অথবা ⏱️ Dynamic Exam দাও!</p>
+          </div>
+          <div>
+            <button class="btn btn-primary" data-pdf-exam="all:40">⏱️ All-PDF Dynamic Mock (40 Qs)</button>
           </div>
         </div>
-        <div class="shortcuts-grid">
-          ${list.map(n => `
-            <article class="shortcut-card" style="border-top: 3px solid var(--purple);">
-              <span class="badge badge-day">${n.icon} ${escapeHtml(n.badge)}</span>
-              <h4>${escapeHtml(n.title)}</h4>
-              <p class="muted small" style="margin: 4px 0 8px;">${escapeHtml(n.summary)}</p>
+        <div class="subject-module-cards">
+          ${books.map(b => {
+            const bMcqs = allMcqs.filter(q => q.bookId === b.id);
+            const bDone = bMcqs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
+            const pct = bMcqs.length ? Math.round((bDone / bMcqs.length) * 100) : 0;
+            return `
+              <div class="subj-mod-card" style="--mod-accent:${b.accent}; text-align:left; cursor:default;">
+                <div class="subj-mod-top">
+                  <div class="subj-mod-icon">${b.icon}</div>
+                  <span class="badge badge-day">${bMcqs.length} MCQs • ${b.notes.length} Notes</span>
+                </div>
+                <h3>${escapeHtml(b.title)}</h3>
+                <p class="muted small">${escapeHtml(b.source)}</p>
+                <p class="muted small" style="margin-top:4px;">${escapeHtml(b.desc)}</p>
+                ${bMcqs.length ? `
+                  <div class="subj-mod-progress" style="margin-top:8px;">
+                    <div class="progress-bar sm"><div class="progress-fill" style="width:${pct}%; background:${b.accent};"></div></div>
+                    <span class="small muted">${pct}%</span>
+                  </div>
+                ` : ''}
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+                  <button class="btn btn-sm btn-primary" data-open-pdf-book="${b.id}:study">📖 Study</button>
+                  ${bMcqs.length ? `<button class="btn btn-sm btn-ghost" data-open-pdf-book="${b.id}:practice">❓ Practice (${bMcqs.length})</button>` : ''}
+                  ${bMcqs.length ? `<button class="btn btn-sm btn-ghost" data-open-pdf-book="${b.id}:exam">⏱️ Exam</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      return;
+    }
+
+    // LEVEL 2: FOCUSED SINGLE-BOOK WORKSPACE (STUDY | PRACTICE | DYNAMIC EXAM)
+    const book = books.find(b => b.id === activePdfBookId);
+    const bMcqs = allMcqs.filter(q => q.bookId === book.id);
+    const correctCnt = bMcqs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
+    const triedCnt = bMcqs.filter(q => state.mcqAnswers[q.id] !== undefined).length;
+    const letters = ['A', 'B', 'C', 'D'];
+
+    let bodyHtml = '';
+    if (activePdfSubtab === 'study') {
+      bodyHtml = `
+        <div class="qa-list">
+          ${book.notes.map(n => `
+            <article class="shortcut-card" style="border-top: 3px solid ${book.accent};">
+              <span class="badge badge-day">${book.icon} ${escapeHtml(n.badge)}</span>
+              <h4 style="margin-top:6px;">${escapeHtml(n.title)}</h4>
               <pre>${escapeHtml(n.content)}</pre>
             </article>
           `).join('')}
         </div>
       `;
     } else if (activePdfSubtab === 'practice') {
-      const cats = ['all', ...new Set(mcqs.map(q => q.pdfCat))];
-      if (pdfMcqCat !== 'all' && !cats.includes(pdfMcqCat)) pdfMcqCat = 'all';
-      const filtered = pdfMcqCat === 'all' ? mcqs : mcqs.filter(q => q.pdfCat === pdfMcqCat);
-      const letters = ['A', 'B', 'C', 'D'];
-      const correctCnt = filtered.filter(q => state.mcqAnswers[q.id] === q.ans).length;
-      const triedCnt = filtered.filter(q => state.mcqAnswers[q.id] !== undefined).length;
-
-      stage.innerHTML = `
+      const visible = bMcqs.slice(0, pdfMcqLimit);
+      bodyHtml = `
         <div class="card qa-toolbar" style="margin-bottom:14px;">
           <div class="qa-controls-row">
-            <div class="phase-pills">
-              ${cats.map(c => {
-                const cnt = c === 'all' ? mcqs.length : mcqs.filter(q => q.pdfCat === c).length;
-                return `<button class="pill ${pdfMcqCat === c ? 'active' : ''}" data-pdf-mcq-cat="${escapeHtml(c)}">${c === 'all' ? `All PDF MCQs (${cnt})` : `${escapeHtml(c)} (${cnt})`}</button>`;
-              }).join('')}
-            </div>
-            <div class="qa-right-controls">
-              <span class="score-pill">Score: ${correctCnt}/${triedCnt}</span>
-              <label class="toggle-inline">
-                <input type="checkbox" id="pdfStudyModeCheck" ${pdfMcqStudyMode ? 'checked' : ''} /> 📖 Show all answers
-              </label>
-            </div>
+            <span class="score-pill">Score: ${correctCnt}/${triedCnt} (Total ${bMcqs.length} MCQs)</span>
+            <label class="toggle-inline">
+              <input type="checkbox" id="pdfStudyModeCheck" ${pdfMcqStudyMode ? 'checked' : ''} /> 📖 Show all answers
+            </label>
           </div>
         </div>
         <div class="qa-list">
-          ${filtered.map((q, idx) => {
+          ${visible.length ? visible.map((q, idx) => {
             const picked = state.mcqAnswers[q.id];
             const revealed = picked !== undefined || pdfMcqStudyMode;
             return `
               <article class="mcq-card">
                 <div class="mcq-head">
                   <div class="badges">
-                    <span class="badge badge-written">📚 ${escapeHtml(q.pdfCat)}</span>
-                    <span class="badge badge-mcq">${escapeHtml(PP_SUBJ_LABEL[q.subject] || q.subject)} • ${escapeHtml(topicLabel(q.topic))}</span>
+                    <span class="badge badge-written">${book.icon} ${escapeHtml(book.title)}</span>
+                    <span class="badge badge-mcq">${escapeHtml(topicLabel(q.topic))}</span>
                   </div>
-                  <span class="muted small">Q#${idx + 1} / ${filtered.length}</span>
+                  <span class="muted small">Q#${idx + 1} / ${bMcqs.length}</span>
                 </div>
                 <div class="mcq-q">${escapeHtml(mcqTextWithoutTag(q))}</div>
                 <div class="mcq-options">
@@ -1198,45 +1229,47 @@
                 ${revealed ? renderMCQFeedback(q, picked, pdfMcqStudyMode && picked === undefined, false) : ''}
               </article>
             `;
-          }).join('')}
+          }).join('') : '<div class="card empty-state"><p>এই বইটির Study Notes উপরের 📖 Study ট্যাবে আছে!</p></div>'}
         </div>
+        ${bMcqs.length > pdfMcqLimit ? `<div class="pp-load-more"><button class="btn btn-primary" id="pdfLoadMoreBtn">⬇ Load 20 More (${bMcqs.length - pdfMcqLimit} remaining)</button></div>` : ''}
       `;
     } else {
-      stage.innerHTML = `
+      bodyHtml = `
         <div class="preset-exam-grid">
           <div class="preset-card">
             <div class="badges"><span class="badge badge-written">Dynamic Shuffled</span><span class="badge badge-high">-0.25 Neg</span></div>
-            <h4>🔥 Full PDF Special Dynamic Mock (${Math.min(40, mcqs.length)} Qs)</h4>
-            <p class="muted small">Randomized questions &amp; shuffled A/B/C/D options from ALL your PDFs (CA 2026 + Vocab + Grammar + Math + Bangla) • 30 Min.</p>
-            <button class="btn btn-primary" data-pdf-exam="full">▶ Start Full PDF Mock</button>
+            <h4>${book.icon} Full ${escapeHtml(book.title)} Test (${Math.min(30, bMcqs.length)} Qs)</h4>
+            <p class="muted small">Randomized question order &amp; shuffled A/B/C/D options every attempt • ${Math.max(10, Math.min(25, bMcqs.length))} Min.</p>
+            <button class="btn btn-primary" data-pdf-exam="${book.id}:${Math.min(30, bMcqs.length)}">▶ Start Book Mock</button>
           </div>
           <div class="preset-card">
-            <div class="badges"><span class="badge badge-nondept">Current Affairs 2026</span><span class="badge badge-high">-0.25 Neg</span></div>
-            <h4>📰 Current Affairs 2025–2026 Dynamic Test (20 Qs)</h4>
-            <p class="muted small">Latest Bangladesh &amp; World GK, Nobel 2025, BRICS, G7, G20, Sports &amp; Budget • 15 Min.</p>
-            <button class="btn btn-primary" data-pdf-exam="ca">▶ Start CA 2026 Test</button>
-          </div>
-          <div class="preset-card">
-            <div class="badges"><span class="badge badge-dept">Vocab + Grammar</span><span class="badge badge-high">-0.25 Neg</span></div>
-            <h4>📚 Vocabulary &amp; English Grammar Test (17 Qs)</h4>
-            <p class="muted small">1500+ Vocab PDF + Handwritten Narration &amp; Transformation Rules • 15 Min.</p>
-            <button class="btn btn-primary" data-pdf-exam="eng">▶ Start English PDF Test</button>
-          </div>
-          <div class="preset-card">
-            <div class="badges"><span class="badge badge-dept">Math PDF Note</span><span class="badge badge-high">-0.25 Neg</span></div>
-            <h4>🧮 Math PDF Special Dynamic Test (15 Qs)</h4>
-            <p class="muted small">Job Commitment Math MCQ + Handwritten Shortcut Problems • 15 Min.</p>
-            <button class="btn btn-primary" data-pdf-exam="math">▶ Start Math PDF Test</button>
-          </div>
-          <div class="preset-card">
-            <div class="badges"><span class="badge badge-written">Rapid Speed</span><span class="badge badge-high">-0.25 Neg</span></div>
-            <h4>⚡ 10-Min Dynamic PDF Speed Blitz (15 Qs)</h4>
-            <p class="muted small">Fresh dynamic mix of 15 randomized questions every single attempt!</p>
-            <button class="btn btn-primary" data-pdf-exam="blitz">▶ Start 10-Min Blitz</button>
+            <div class="badges"><span class="badge badge-nondept">Rapid Speed</span><span class="badge badge-high">-0.25 Neg</span></div>
+            <h4>⚡ Quick 15-Q Dynamic Drill</h4>
+            <p class="muted small">15 fresh randomized questions from this book • 10 Minutes.</p>
+            <button class="btn btn-primary" data-pdf-exam="${book.id}:15">▶ Start 15-Q Drill</button>
           </div>
         </div>
       `;
     }
+
+    stage.innerHTML = `
+      <div class="card module-banner" style="border-left: 4px solid ${book.accent}; margin-bottom: 14px;">
+        <div>
+          <button class="btn btn-sm btn-ghost" id="pdfBackToLibBtn" style="margin-bottom:8px;">← All PDF Books</button>
+          <h2>${book.icon} ${escapeHtml(book.title)}</h2>
+          <p class="muted small">${escapeHtml(book.source)}</p>
+        </div>
+        ${bMcqs.length ? `<button class="btn btn-primary" data-pdf-exam="${book.id}:${Math.min(25, bMcqs.length)}">⏱️ Start Dynamic Test</button>` : ''}
+      </div>
+
+      <div class="module-subtabs" style="margin-bottom:14px;">
+        <button class="subtab-btn ${activePdfSubtab === 'study' ? 'active' : ''}" data-pdf-subtab="study">📖 Study Notes (${book.notes.length})</button>
+        <button class="subtab-btn ${activePdfSubtab === 'practice' ? 'active' : ''}" data-pdf-subtab="practice">❓ Practice MCQs (${bMcqs.length})</button>
+        <button class="subtab-btn ${activePdfSubtab === 'exam' ? 'active' : ''}" data-pdf-subtab="exam">⏱️ Dynamic Exam</button>
+      </div>
+
+      ${bodyHtml}
+    `;
   }
 
   // ==================== HOME DASHBOARD & ANALYSIS ====================
@@ -4258,25 +4291,34 @@
       });
     }
 
-    // PDF Special Hub Events
+    // PDF Special Hub Events (Book Library -> Focused Book Study/Practice/Exam)
     const pdfSection = document.getElementById('tab-pdfspecial');
     if (pdfSection) {
       pdfSection.addEventListener('click', e => {
+        if (e.target.id === 'pdfBackToLibBtn') {
+          activePdfBookId = null;
+          renderPdfSpecialHub();
+          return;
+        }
+        const openBook = e.target.closest('[data-open-pdf-book]');
+        if (openBook) {
+          const [bid, sub] = openBook.dataset.openPdfBook.split(':');
+          activePdfBookId = bid;
+          activePdfSubtab = sub || 'study';
+          pdfMcqLimit = 20;
+          renderPdfSpecialHub();
+          window.scrollTo({ top: 120, behavior: 'smooth' });
+          return;
+        }
         const subBtn = e.target.closest('[data-pdf-subtab]');
         if (subBtn) {
           activePdfSubtab = subBtn.dataset.pdfSubtab;
+          pdfMcqLimit = 20;
           renderPdfSpecialHub();
           return;
         }
-        const nCat = e.target.closest('[data-pdf-note-cat]');
-        if (nCat) {
-          pdfNoteCat = nCat.dataset.pdfNoteCat;
-          renderPdfSpecialHub();
-          return;
-        }
-        const mCat = e.target.closest('[data-pdf-mcq-cat]');
-        if (mCat) {
-          pdfMcqCat = mCat.dataset.pdfMcqCat;
+        if (e.target.id === 'pdfLoadMoreBtn') {
+          pdfMcqLimit += 20;
           renderPdfSpecialHub();
           return;
         }
@@ -4298,29 +4340,16 @@
         }
         const exBtn = e.target.closest('[data-pdf-exam]');
         if (exBtn) {
-          const mode = exBtn.dataset.pdfExam;
+          const [bid, cntStr] = exBtn.dataset.pdfExam.split(':');
+          const count = Number(cntStr) || 25;
           const allPdf = getAllowedPdfMcqs();
-          let pool = allPdf;
-          let title = '🔥 Full PDF Special Dynamic Mock';
-          let count = 40;
-          let mins = 30;
-          if (mode === 'ca') {
-            pool = allPdf.filter(q => q.pdfCat === 'Current Affairs 2026');
-            title = '📰 Current Affairs 2026 Special Test';
-            count = 20; mins = 15;
-          } else if (mode === 'eng') {
-            pool = allPdf.filter(q => q.subject === 'English');
-            title = '📚 Vocabulary & Grammar PDF Special Test';
-            count = 20; mins = 15;
-          } else if (mode === 'math') {
-            pool = allPdf.filter(q => q.subject === 'Math');
-            title = '🧮 Math PDF Special Dynamic Test';
-            count = 15; mins = 15;
-          } else if (mode === 'blitz') {
-            title = '⚡ 10-Min Dynamic PDF Speed Blitz';
-            count = 15; mins = 10;
-          }
+          const pool = bid === 'all' ? allPdf : allPdf.filter(q => q.bookId === bid);
+          const bookObj = getAllowedPdfBooks().find(b => b.id === bid);
+          const title = bid === 'all'
+            ? '📚 All-PDF Special Dynamic Mock'
+            : `${bookObj ? `${bookObj.icon} ${bookObj.title}` : '📚 PDF Book'} Dynamic Test`;
           const picked = pickDynamicQuestions(pool, count);
+          const mins = Math.max(10, Math.round(picked.length * 0.75));
           switchTab('exam');
           startTimedExam({
             title: `${title} (${picked.length} Qs)`,
