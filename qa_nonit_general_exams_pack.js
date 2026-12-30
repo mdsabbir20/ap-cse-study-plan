@@ -7,6 +7,55 @@
 
 const NONIT_PAST_PAPERS_ARCHIVE = [
   {
+    id: 'npp-2025-nsi-ad', year: 2025, category: 'NSI',
+    org: 'NSI Assistant Director (AD) — Latest Recruitment Exam (2024–2025)',
+    authority: 'NSI / IBA-DU Pattern • 100 Marks MCQ • 60 Minutes (-0.25 Negative)',
+    questions: [
+      { type: 'Bangla', q: '‘অক্ষির সমীপে’ এর সংক্ষেপণ কী? এবং ‘কৃষ্টি’ শব্দের প্রকৃতি-প্রত্যয় কী?', a: '‘অক্ষির সমীপে’ = সমক্ষ। কৃষ্টি = √কৃষ্ + তি।' },
+      { type: 'Bangla', q: 'বাংলা সাহিত্যের প্রথম মহাকাব্য কোনটি এবং ‘বিষাদ-সিন্ধু’ কোন ধরনের রচনা?', a: 'প্রথম মহাকাব্য: ‘মেঘনাদবধ কাব্য’ (১৮৬১, মাইকেল মধুসূদন দত্ত)। ‘বিষাদ-সিন্ধু’ ইতিহাস-আশ্রয়ী উপন্যাস (মীর মশাররফ হোসেন)।' },
+      { type: 'English', q: 'Correct: "Hardly had the officer entered the room ____ the alarm rang." & Synonym of "Clandestine"?', a: '1) "when" (Hardly had ... when). 2) Clandestine = Secret / Covert.' },
+      { type: 'Math', q: 'একটি সংখ্যা ৫৬০ থেকে যত কম, ৩৮০ থেকে তার ৩.৫ গুণ বেশি। সংখ্যাটি কত? (অথবা: x + y = 12, xy = 32 হলে x² + y² = ?)', a: 'x² + y² = (x+y)² − 2xy = 144 − 64 = ৮০।' },
+      { type: 'GK (NSI)', q: 'NSI (জাতীয় নিরাপত্তা গোয়েন্দা সংস্থা) কবে প্রতিষ্ঠিত হয় এবং এটি কোন কার্যালয়ের অধীনে পরিচালিত হয়?', a: 'প্রতিষ্ঠিত হয় ২৯ ডিসেম্বর ১৯৭২ সালে। এটি প্রধানমন্ত্রীর/প্রধান উপদেষ্টার কার্যালয়ের অধীনে পরিচালিত হয় (সদর দপ্তর: সেগুনবাগিচা, ঢাকা)।' },
+      { type: 'GK (Recent)', q: 'বাংলাদেশের বর্তমান প্রধান নির্বাচন কমিশনার ও ২০২৫–২৬ সালের বিশ্ব শান্তি ও নিরাপত্তা সংস্থা UNSC-এর স্থায়ী সদস্য কয়টি?', a: 'UNSC-এর স্থায়ী সদস্য ৫টি (USA, UK, France, Russia, China — ভেটো ক্ষমতাসম্পন্ন) এবং অস্থায়ী সদস্য ১০টি।' }
+    ]
+  },
+  {
+    id: 'npp-2023-nsi-fo', year: 2023, category: 'NSI',
+    org: 'NSI Field Officer (FO) Recruitment Examination',
+    authority: 'NSI • 100 Marks MCQ • 60 Minutes (-0.25 Negative)',
+    questions: [
+      { type: 'Bangla', q: '‘মনমাঝি’ কোন সমাস? এবং ‘রবীন্দ্র’ এর সন্ধি বিচ্ছেদ কী?', a: 'মন রূপ মাঝি = মনমাঝি (রূপক কর্মধারয় সমাস)। রবি + ইন্দ্র = রবীন্দ্র।' },
+      { type: 'English', q: 'Choose correct preposition: "He was accused ____ theft" & "She is proficient ____ English."', a: '1) "of" (accused of). 2) "in" (proficient in).' },
+      { type: 'Math', q: 'কোনো পরীক্ষায় ৮০% ছাত্র বাংলায়, ৭০% গণিতে এবং ৬০% উভয় বিষয়ে পাস করলে শতকরা কতজন উভয় বিষয়ে ফেল করেছে?', a: 'কমপক্ষে এক বিষয়ে পাস = ৮০ + ৭০ − ৬০ = ৯০% ⇒ উভয় বিষয়ে ফেল = ১০%।' },
+      { type: 'Math', q: '৬ জন লোক একটি কাজ ১২ দিনে করলে, ৪ জন লোক ওই কাজ কত দিনে করতে পারবে?', a: 'M₁D₁ = M₂D₂ ⇒ 6 × 12 = 4 × D₂ ⇒ D₂ = ৭২ / ৪ = ১৮ দিন।' },
+      { type: 'GK', q: 'বাংলাদেশের সীমান্তবর্তী ভারতের রাজ্য কয়টি এবং কোন জেলার সাথে ভারত ও মিয়ানমার উভয়ের সীমান্ত রয়েছে?', a: 'ভারতের ৫টি রাজ্য (পশ্চিমবঙ্গ, আসাম, মেঘালয়, ত্রিপুরা, মিজোরাম)। রাঙ্গামাটি জেলার সাথে ভারত ও মিয়ানমার উভয়ের সীমান্ত আছে।' },
+      { type: 'GK', q: 'ইন্টারপোল (INTERPOL)-এর সদর দপ্তর কোথায় এবং বাংলাদেশ কবে এর সদস্যপদ পায়?', a: 'সদর দপ্তর: লিঁও, ফ্রান্স। বাংলাদেশ সদস্যপদ লাভ করে ১৪ অক্টোবর ১৯৭৬।' }
+    ]
+  },
+  {
+    id: 'npp-2021-nsi-jfo', year: 2021, category: 'NSI',
+    org: 'NSI Junior Field Officer (JFO) Recruitment Examination',
+    authority: 'NSI • 100 Marks MCQ • 60 Minutes',
+    questions: [
+      { type: 'Bangla', q: '‘তাসের ঘর’ বাগধারাটির অর্থ কী? এবং ‘সংশয়’ শব্দের বিপরীত শব্দ কী?', a: '‘তাসের ঘর’ = ক্ষণস্থায়ী বস্তু। ‘সংশয়’ এর বিপরীত ‘প্রত্যয়’।' },
+      { type: 'English', q: 'What is the passive of "Let him do the work" and meaning of "In black and white"?', a: '1) Let the work be done by him. 2) In black and white = In writing.' },
+      { type: 'Math', q: 'টাকায় ৩টি করে লেবু কিনে টাকায় ২টি করে বিক্রয় করলে শতকরা কত লাভ হবে?', a: 'ক্রয়মূল্য ১/৩, বিক্রয়মূল্য ১/২ ⇒ লাভ = (১/২ − ১/৩)/(১/৩) × ১০০% = ৫০%।' },
+      { type: 'GK', q: 'বাংলাদেশের একমাত্র পাহাড়ি দ্বীপ কোনটি এবং বাংলাদেশের বৃহত্তম ব-দ্বীপ কোনটি?', a: 'একমাত্র পাহাড়ি দ্বীপ: মহেশখালী (কক্সবাজার)। পৃথিবীর বৃহত্তম ব-দ্বীপ বাংলাদেশ (সুন্দরবন অঞ্চল)।' },
+      { type: 'GK', q: 'মুক্তিযুদ্ধের সময় ঢাকা কত নং সেক্টরের অধীনে ছিল এবং সেক্টর কমান্ডার কে ছিলেন?', a: 'ঢাকা ২ নং সেক্টরের অধীনে ছিল; সেক্টর কমান্ডার: মেজর খালেদ মোশাররফ ও পরে মেজর এ টি এম হায়দার।' }
+    ]
+  },
+  {
+    id: 'npp-2023-nsi-wc', year: 2023, category: 'NSI',
+    org: 'NSI Watcher Constable & Office Assistant (2019–2023 Combined)',
+    authority: 'NSI • 80–100 Marks MCQ • General Recruitment',
+    questions: [
+      { type: 'Bangla', q: '‘কাকনিদ্রা’ বাগধারার অর্থ কী এবং ‘বিদ্বান’ এর স্ত্রীলিঙ্গ কী?', a: '‘কাকনিদ্রা’ = অগভীর সতর্ক নিদ্রা। ‘বিদ্বান’ এর স্ত্রীলিঙ্গ ‘বিদুষী’।' },
+      { type: 'English', q: 'Fill in: "He has been ill ____ Monday last." & Antonym of "Transparent"?', a: '1) "since" (point of time). 2) Antonym of Transparent = Opaque.' },
+      { type: 'Math', q: 'একটি গাড়ি ঘণ্টায় ৬০ কিমি বেগে ৩ ঘণ্টা ৩০ মিনিটে কত কিলোমিটার যাবে?', a: 'দূরত্ব = বেগ × সময় = ৬০ × ৩.৫ = ২১০ কিলোমিটার।' },
+      { type: 'GK', q: 'বাংলাদেশের জাতীয় সংসদ ভবনের স্থপতি কে এবং বাংলাদেশের প্রথম প্রধানমন্ত্রী কে ছিলেন?', a: 'স্থপতি: লুই আই কান (যুক্তরাষ্ট্র)। প্রথম প্রধানমন্ত্রী: তাজউদ্দীন আহমদ।' }
+    ]
+  },
+  {
     id: 'npp-2024-bcs46', year: 2024, category: 'BCS',
     org: '46th BCS Preliminary Examination',
     authority: 'BPSC • 200 Marks • 2 Hours (-0.50 Negative Marking)',
@@ -739,6 +788,375 @@ if (typeof MCQ_BANK !== 'undefined') {
       q: '[Bank 2024] আয়তনে পৃথিবীর বৃহত্তম দেশ কোনটি?',
       options: ['কানাডা', 'চীন', 'রাশিয়া', 'যুক্তরাষ্ট্র'], ans: 2,
       exp: 'আয়তনে পৃথিবীর বৃহত্তম দেশ রাশিয়া এবং ক্ষুদ্রতম দেশ ভ্যাটিকান সিটি।'
+    },
+
+    // ==================== NSI (AD, FO, JFO, WATCHER CONSTABLE) LATEST & PREVIOUS BANGLA (15) ====================
+    {
+      id: 'mcq-ppgen-nsi-bn-1', subject: 'Bangla', topic: 'সন্ধি', exam: 'General',
+      q: '[NSI AD 2024] ‘প্রত্যুষ’ শব্দের সঠিক সন্ধি বিচ্ছেদ কোনটি?',
+      options: ['প্রতি + উষ', 'প্রতি + ঊষ', 'প্রত্য + উষ', 'প্রত + ঊষ'], ans: 1,
+      exp: 'ই-কারের পর ঊ-কার থাকলে য-ফলা হয়: প্রতি + ঊষ = প্রত্যুষ।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-2', subject: 'Bangla', topic: 'সন্ধি', exam: 'General',
+      q: '[NSI FO 2023] ‘রবীন্দ্র’ শব্দের সঠিক সন্ধি বিচ্ছেদ কোনটি?',
+      options: ['রবী + ইন্দ্র', 'রবি + ইন্দ্র', 'রবি + ঈন্দ্র', 'রবী + ঈন্দ্র'], ans: 1,
+      exp: 'ই + ই = ঈ ⇒ রবি + ইন্দ্র = রবীন্দ্র।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-3', subject: 'Bangla', topic: 'সমাস', exam: 'General',
+      q: '[NSI FO 2023] ‘মনমাঝি’ কোন সমাসের উদাহরণ?',
+      options: ['উপমান কর্মধারয়', 'উপমিত কর্মধারয়', 'রূপক কর্মধারয়', 'মধ্যপদলোপী কর্মধারয়'], ans: 2,
+      exp: 'মন রূপ মাঝি = মনমাঝি (অভিন্ন কল্পনা বোঝালে রূপক কর্মধারয় সমাস)।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-4', subject: 'Bangla', topic: 'সমাস', exam: 'General',
+      q: '[NSI JFO 2021] ‘আশীবিষ’ কোন সমাস?',
+      options: ['কর্মধারয়', 'তৎপুরুষ', 'বহুব্রীহি', 'দ্বন্দ্ব'], ans: 2,
+      exp: 'আশীতে (দাঁতে) বিষ যার = আশীবিষ (সাপ) — ভিন্ন অর্থ বোঝানোয় বহুব্রীহি সমাস।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-5', subject: 'Bangla', topic: 'কারক', exam: 'General',
+      q: '[NSI AD 2025] ‘ভিক্ষুককে ভিক্ষা দাও’ — এখানে ‘ভিক্ষুককে’ কোন কারকে কোন বিভক্তি?',
+      options: ['কর্মে ২য়া', 'সম্প্রদানে ৪র্থী', 'করণে ২য়া', 'অপাদানে ৪র্থী'], ans: 1,
+      exp: 'স্বত্ব ত্যাগ করে দান বোঝালে সম্প্রদান কারকে ৪র্থী বিভক্তি হয়।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-6', subject: 'Bangla', topic: 'কারক', exam: 'General',
+      q: '[NSI Watcher 2023] ‘বাঘে-মহিষে এক ঘাটে জল খায়’ — ‘বাঘে-মহিষে’ কোন কর্তা?',
+      options: ['প্রযোজক কর্তা', 'প্রযোজ্য কর্তা', 'ব্যতিহার কর্তা', 'কর্মবাচ্যের কর্তা'], ans: 2,
+      exp: 'দুটি কর্তা একত্রে একই ক্রিয়া সম্পাদন করলে ব্যতিহার কর্তা হয়।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-7', subject: 'Bangla', topic: 'বাগধারা', exam: 'General',
+      q: '[NSI Watcher 2023] ‘কাকনিদ্রা’ বাগধারাটির সঠিক অর্থ কী?',
+      options: ['গভীর ঘুম', 'অগভীর সতর্ক নিদ্রা', 'দিবানিদ্রা', 'অলস সময়'], ans: 1,
+      exp: '‘কাকনিদ্রা’ অর্থ অগভীর ও সতর্ক নিদ্রা।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-8', subject: 'Bangla', topic: 'বাগধারা', exam: 'General',
+      q: '[NSI JFO 2021] ‘তাসের ঘর’ বাগধারাটির অর্থ কী?',
+      options: ['জুয়ার আড্ডা', 'ক্ষণস্থায়ী বস্তু', 'সুন্দর বাড়ি', 'গোপন আস্তানা'], ans: 1,
+      exp: '‘তাসের ঘর’ অর্থ ক্ষণস্থায়ী বা ভঙ্গুর বস্তু।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-9', subject: 'Bangla', topic: 'এককথায় প্রকাশ', exam: 'General',
+      q: '[NSI AD 2024] ‘অক্ষির সমীপে’ — এককথায় কী বলে?',
+      options: ['প্রত্যক্ষ', 'সমক্ষ', 'পরোক্ষ', 'নিরপেক্ষ'], ans: 1,
+      exp: 'অক্ষির সমীপে = সমক্ষ; অক্ষির সম্মুখে = প্রত্যক্ষ; অক্ষির অগোচরে = পরোক্ষ।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-10', subject: 'Bangla', topic: 'বিপরীত শব্দ', exam: 'General',
+      q: '[NSI JFO 2021] ‘সংশয়’ শব্দের বিপরীত শব্দ কোনটি?',
+      options: ['ভয়', 'প্রত্যয়', 'সন্দেহ', 'বিস্ময়'], ans: 1,
+      exp: '‘সংশয়’ (সন্দেহ) এর বিপরীত শব্দ ‘প্রত্যয়’ (বিশ্বাস/নিশ্চয়তা)।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-11', subject: 'Bangla', topic: 'বানান শুদ্ধি', exam: 'General',
+      q: '[NSI FO 2023] নিচের কোন বানানটি শুদ্ধ?',
+      options: ['সান্তনা', 'সান্ত্বনা', 'শান্ত্বনা', 'শান্তনা'], ans: 1,
+      exp: 'সঠিক বানান: সান্ত্বনা (দন্ত্য স + ন্ত্ব)।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-12', subject: 'Bangla', topic: 'প্রত্যয়', exam: 'General',
+      q: '[NSI AD 2025] ‘কৃষ্টি’ শব্দের সঠিক প্রকৃতি-প্রত্যয় কোনটি?',
+      options: ['কৃ + তি', '√কৃষ্ + তি', 'কৃষ + টি', 'কৃশ্ + তি'], ans: 1,
+      exp: '√কৃষ্ + তি = কৃষ্টি (কৃৎ প্রত্যয়)।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-13', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General',
+      q: '[NSI AD 2024] বাংলা সাহিত্যের প্রথম সার্থক মহাকাব্য ‘মেঘনাদবধ কাব্য’ কত সালে প্রকাশিত হয়?',
+      options: ['১৮৫৮', '১৮৬১', '১৮৬৫', '১৮৭২'], ans: 1,
+      exp: 'মাইকেল মধুসূদন দত্ত রচিত ‘মেঘনাদবধ কাব্য’ ১৮৬১ সালে (৯ সর্গে) প্রকাশিত হয়।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-14', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General',
+      q: '[NSI FO 2023] ‘সাত সাগরের মাঝি’ কাব্যগ্রন্থের রচয়িতা কে?',
+      options: ['কাজী নজরুল ইসলাম', 'ফররুখ আহমদ', 'জসীমউদ্‌দীন', 'সুকান্ত ভট্টাচার্য'], ans: 1,
+      exp: '‘সাত সাগরের মাঝি’ (১৯৪৪) মুসলিম রেনেসাঁর কবি ফররুখ আহমদের বিখ্যাত কাব্যগ্রন্থ।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-bn-15', subject: 'Bangla', topic: 'বাংলা সাহিত্য', exam: 'General',
+      q: '[NSI Watcher 2023] ‘বিদ্বান’ শব্দের সঠিক স্ত্রীলিঙ্গ কোনটি?',
+      options: ['বিদ্বানী', 'বিদুষী', 'বিদ্বানিনী', 'বিদ্যবতী'], ans: 1,
+      exp: '‘বিদ্বান’ এর শুদ্ধ স্ত্রীবাচক রূপ ‘বিদুষী’।'
+    },
+
+    // ==================== NSI (AD, FO, JFO, WATCHER) LATEST & PREVIOUS ENGLISH (15) ====================
+    {
+      id: 'mcq-ppgen-nsi-en-1', subject: 'English', topic: 'Vocabulary', exam: 'General',
+      q: '[NSI AD 2025] What is the synonym of "Clandestine"?',
+      options: ['Open', 'Covert / Secret', 'Public', 'Legal'], ans: 1,
+      exp: 'Clandestine means kept secret or done secretively (Covert/Secret) — a classic intelligence/NSI vocabulary word.'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-2', subject: 'English', topic: 'Vocabulary', exam: 'General',
+      q: '[NSI AD 2024] What is the antonym of "Vigilant"?',
+      options: ['Watchful', 'Alert', 'Careless / Negligent', 'Cautious'], ans: 2,
+      exp: 'Vigilant means keeping careful watch for danger; its antonym is Careless / Negligent.'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-3', subject: 'English', topic: 'Vocabulary', exam: 'General',
+      q: '[NSI Watcher 2023] What is the antonym of "Transparent"?',
+      options: ['Clear', 'Lucid', 'Opaque', 'Visible'], ans: 2,
+      exp: 'Transparent (allowing light through) ↔ Opaque (not transparent).'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-4', subject: 'English', topic: 'Prepositions', exam: 'General',
+      q: '[NSI FO 2023] The suspect was accused ____ espionage.',
+      options: ['for', 'with', 'of', 'by'], ans: 2,
+      exp: '"Accused" always takes the preposition "of" (accused of a crime).'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-5', subject: 'English', topic: 'Prepositions', exam: 'General',
+      q: '[NSI FO 2023] She is proficient ____ foreign languages.',
+      options: ['at', 'in', 'on', 'with'], ans: 1,
+      exp: '"Proficient in" (whereas "good at").'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-6', subject: 'English', topic: 'Prepositions', exam: 'General',
+      q: '[NSI Watcher 2023] He has been absent ____ Monday last.',
+      options: ['for', 'from', 'since', 'by'], ans: 2,
+      exp: 'Present Perfect Continuous / Perfect tense uses "since" for a specific starting point ("Monday last") and "for" for duration.'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-7', subject: 'English', topic: 'Tense & Usage', exam: 'General',
+      q: '[NSI AD 2024] Hardly had the officer entered the room ____ the alarm went off.',
+      options: ['than', 'then', 'when', 'while'], ans: 2,
+      exp: '"Hardly / Scarcely had ... when"; "No sooner had ... than".'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-8', subject: 'English', topic: 'Subject-Verb Agreement', exam: 'General',
+      q: '[NSI AD 2025] The Director, along with his deputies, ____ attending the briefing.',
+      options: ['are', 'were', 'is', 'have been'], ans: 2,
+      exp: 'With "along with / as well as / together with", the verb agrees with the FIRST subject ("The Director" — singular) → "is".'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-9', subject: 'English', topic: 'Voice Change', exam: 'General',
+      q: '[NSI JFO 2021] Choose the correct passive form of: "Let him do the work."',
+      options: ['Let the work done by him.', 'Let the work be done by him.', 'The work is done by him.', 'Let him be done the work.'], ans: 1,
+      exp: 'Imperative with "Let + obj1 + V1 + obj2" → "Let + obj2 + be + V3 + by + obj1".'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-10', subject: 'English', topic: 'Idioms', exam: 'General',
+      q: '[NSI JFO 2021] The phrase "In black and white" means:',
+      options: ['In secret', 'In writing', 'In confusion', 'In contrast'], ans: 1,
+      exp: '"In black and white" means written or printed officially (in writing).'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-11', subject: 'English', topic: 'Idioms', exam: 'General',
+      q: '[NSI AD 2024] "To smell a rat" means:',
+      options: ['To smell something bad', 'To suspect trickery or foul play', 'To catch a thief', 'To be afraid'], ans: 1,
+      exp: '"Smell a rat" means to suspect that something is wrong or deceptive.'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-12', subject: 'English', topic: 'Spelling', exam: 'General',
+      q: '[NSI FO 2023] Identify the correctly spelled word:',
+      options: ['Surveilance', 'Surveillance', 'Survelliance', 'Surveliance'], ans: 1,
+      exp: 'Correct spelling: Surveillance (Sur-veil-lance — double l).'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-13', subject: 'English', topic: 'Spelling', exam: 'General',
+      q: '[NSI AD 2025] Choose the correctly spelled word:',
+      options: ['Liaison', 'Liason', 'Liasion', 'Leaison'], ans: 0,
+      exp: 'Correct spelling: Liaison (L-i-a-i-s-o-n).'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-14', subject: 'English', topic: 'Subjunctive', exam: 'General',
+      q: '[NSI AD 2024] The chief insisted that every agent ____ the report before noon.',
+      options: ['submits', 'submitted', 'submit', 'submitting'], ans: 2,
+      exp: 'Subjunctive verbs (insist, demand, recommend, suggest + that + S) take the bare infinitive → "submit".'
+    },
+    {
+      id: 'mcq-ppgen-nsi-en-15', subject: 'English', topic: 'Phrasal Verbs', exam: 'General',
+      q: '[NSI FO 2023] The intelligence unit will ____ the matter thoroughly.',
+      options: ['look after', 'look into', 'look up', 'look down'], ans: 1,
+      exp: '"Look into" = investigate; "look after" = take care of; "look up" = search in a dictionary/list.'
+    },
+
+    // ==================== NSI (AD, FO, JFO, WATCHER) LATEST & PREVIOUS MATH (15) ====================
+    {
+      id: 'mcq-ppgen-nsi-ma-1', subject: 'Math', topic: 'Profit & Loss', exam: 'General',
+      q: '[NSI JFO 2021] টাকায় ৩টি করে লেবু কিনে টাকায় ২টি করে বিক্রয় করলে শতকরা কত লাভ হবে?',
+      options: ['২৫%', '৩৩.৩৩%', '৫০%', '৬০%'], ans: 2,
+      exp: '১টির ক্রয়মূল্য = ১/৩ টাকা, বিক্রয়মূল্য = ১/২ টাকা ⇒ লাভ = (১/২ − ১/৩) / (১/৩) × ১০০% = ৫০%।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-2', subject: 'Math', topic: 'Time & Work', exam: 'General',
+      q: '[NSI FO 2023] ৬ জন লোক একটি কাজ ১২ দিনে করতে পারে। ৪ জন লোক ওই কাজটি কত দিনে করতে পারবে?',
+      options: ['৮ দিন', '১৫ দিন', '১৮ দিন', '২০ দিন'], ans: 2,
+      exp: 'M₁D₁ = M₂D₂ ⇒ ৬ × ১২ = ৪ × D₂ ⇒ D₂ = ৭২ / ৪ = ১৮ দিন।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-3', subject: 'Math', topic: 'Venn Diagram', exam: 'General',
+      q: '[NSI FO 2023] কোনো পরীক্ষায় ৮০% ছাত্র বাংলায়, ৭০% গণিতে এবং ৬০% উভয় বিষয়ে পাস করলে শতকরা কতজন উভয় বিষয়ে ফেল করেছে?',
+      options: ['৫%', '১০%', '১৫%', '২০%'], ans: 1,
+      exp: 'কমপক্ষে এক বিষয়ে পাস = ৮০ + ৭০ − ৬০ = ৯০% ⇒ উভয় বিষয়ে ফেল = ১০০ − ৯০ = ১০%।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-4', subject: 'Math', topic: 'Speed & Distance', exam: 'General',
+      q: '[NSI Watcher 2023] একটি গাড়ি ঘণ্টায় ৬০ কিমি বেগে ৩ ঘণ্টা ৩০ মিনিটে কত কিলোমিটার পথ অতিক্রম করবে?',
+      options: ['১৮০ কিমি', '২০০ কিমি', '২১০ কিমি', '২২০ কিমি'], ans: 2,
+      exp: 'দূরত্ব = বেগ × সময় = ৬০ × ৩.৫ = ২১০ কিলোমিটার।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-5', subject: 'Math', topic: 'Algebra', exam: 'General',
+      q: '[NSI AD 2024] x + y = 12 এবং xy = 32 হলে x² + y² এর মান কত?',
+      options: ['৬৪', '৮০', '৯৬', '১১২'], ans: 1,
+      exp: 'x² + y² = (x + y)² − 2xy = 12² − 2(32) = 144 − 64 = ৮০।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-6', subject: 'Math', topic: 'Percentage', exam: 'General',
+      q: '[NSI AD 2025] কোনো সংখ্যার ৪০% এর সাথে ৪২ যোগ করলে ফলাফল হয় ওই সংখ্যাটিই। সংখ্যাটি কত?',
+      options: ['৬০', '৭০', '৮০', '৯০'], ans: 1,
+      exp: '৬০% = ৪২ ⇒ ১০০% = (৪২ / ৬০) × ১০০ = ৭০।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-7', subject: 'Math', topic: 'Ratio & Proportion', exam: 'General',
+      q: '[NSI AD 2024] একটি ত্রিভুজের তিন বাহুর অনুপাত ৩:৪:৫ এবং পরিসীমা ৩৬ সেমি হলে বৃহত্তম বাহুর দৈর্ঘ্য কত?',
+      options: ['১২ সেমি', '১৫ সেমি', '১৮ সেমি', '২০ সেমি'], ans: 1,
+      exp: '৩ + ৪ + ৫ = ১২ একক = ৩৬ সেমি ⇒ ১ একক = ৩ সেমি ⇒ বৃহত্তম বাহু = ৫ × ৩ = ১৫ সেমি।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-8', subject: 'Math', topic: 'Compound Interest', exam: 'General',
+      q: '[NSI AD 2025] বার্ষিক ১০% হারে ১০০০ টাকার ২ বছরের চক্রবৃদ্ধি সুদ ও সরল সুদের পার্থক্য কত?',
+      options: ['৫ টাকা', '১০ টাকা', '১৫ টাকা', '২০ টাকা'], ans: 1,
+      exp: '২ বছরের CI − SI শর্টকাট: P(R/100)² = 1000 × (10/100)² = 1000 × 0.01 = ১০ টাকা।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-9', subject: 'Math', topic: 'Average', exam: 'General',
+      q: '[NSI JFO 2021] ১১টি সংখ্যার গড় ৩০। প্রথম ৫টির গড় ২৫ এবং শেষ ৫টির গড় ২৮ হলে ৬ষ্ঠ সংখ্যাটি কত?',
+      options: ['৫৫', '৬০', '৬৫', '৭০'], ans: 2,
+      exp: 'মোট = ১১×৩০ = ৩৩০; প্রথম ৫টি = ১২৫, শেষ ৫টি = ১৪০ ⇒ ৬ষ্ঠ সংখ্যা = ৩৩০ − (১২৫ + ১৪০) = ৬৫।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-10', subject: 'Math', topic: 'Speed & Distance', exam: 'General',
+      q: '[NSI AD 2024] ১০০ মিটার দীর্ঘ একটি ট্রেন ঘণ্টায় ৩৬ কিমি বেগে একটি বৈদ্যুতিক খুঁটি অতিক্রম করতে কত সেকেন্ড সময় নেবে?',
+      options: ['৮ সেকেন্ড', '১০ সেকেন্ড', '১২ সেকেন্ড', '১৫ সেকেন্ড'], ans: 1,
+      exp: 'বেগ = ৩৬ × (৫/১৮) = ১০ মি/সে ⇒ সময় = ১০০ / ১০ = ১০ সেকেন্ড।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-11', subject: 'Math', topic: 'Analytical (Direction)', exam: 'General',
+      q: '[NSI FO 2023] একজন ব্যক্তি উত্তর দিকে ৪ কিমি গিয়ে ডানদিকে ঘুরে ৩ কিমি গেলেন। শুরুর স্থান থেকে তার সরাসরি দূরত্ব কত?',
+      options: ['৫ কিমি', '৬ কিমি', '৭ কিমি', '৮ কিমি'], ans: 0,
+      exp: 'পিথাগোরাস সূত্র: √(4² + 3²) = √(16 + 9) = √25 = ৫ কিমি।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-12', subject: 'Math', topic: 'Series (AP)', exam: 'General',
+      q: '[NSI AD 2025] ২, ৬, ১২, ২০, ৩০, ____ ধারাটির পরবর্তী সংখ্যা কত?',
+      options: ['৩৮', '৪০', '৪২', '৪৪'], ans: 2,
+      exp: 'পার্থক্যগুলো: +৪, +৬, +৮, +১০, +১২ ⇒ ৩০ + ১২ = ৪২।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-13', subject: 'Math', topic: 'Number System', exam: 'General',
+      q: '[NSI Watcher 2023] কোন ক্ষুদ্রতম সংখ্যাকে ৩, ৫ ও ৬ দ্বারা ভাগ করলে প্রতিবার ভাগশেষ ১ থাকে?',
+      options: ['১৯', '২৯', '৩১', '৬১'], ans: 2,
+      exp: '৩, ৫, ৬ এর ল.সা.গু = ৩০ ⇒ নির্ণেয় সংখ্যা = ৩০ + ১ = ৩১।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-14', subject: 'Math', topic: 'Geometry', exam: 'General',
+      q: '[NSI JFO 2021] একটি রম্বসের কর্ণদ্বয় যথাক্রমে ৮ সেমি ও ৬ সেমি হলে এর ক্ষেত্রফল কত বর্গ সেমি?',
+      options: ['১২', '২৪', '৩৬', '৪৮'], ans: 1,
+      exp: 'রম্বসের ক্ষেত্রফল = ½ × (কর্ণদ্বয়ের গুণফল) = ½ × ৮ × ৬ = ২৪ বর্গ সেমি।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-ma-15', subject: 'Math', topic: 'Analytical (Clock)', exam: 'General',
+      q: '[NSI AD 2024] আয়নায় কোনো ঘড়িতে ৩:২০ দেখালে প্রকৃত সময় কত?',
+      options: ['৮:৪০', '৮:২০', '৯:৪০', '৭:৪০'], ans: 0,
+      exp: 'আয়নার সময় শর্টকাট: ১১:৬০ − ৩:২০ = ৮:৪০।'
+    },
+
+    // ==================== NSI (AD, FO, JFO, WATCHER) LATEST & PREVIOUS GK (15) ====================
+    {
+      id: 'mcq-ppgen-nsi-gk-1', subject: 'GK', topic: 'MP3 Bangladesh Digest', exam: 'General',
+      q: '[NSI AD 2025] জাতীয় নিরাপত্তা গোয়েন্দা সংস্থা (NSI) কবে প্রতিষ্ঠিত হয়?',
+      options: ['১৬ ডিসেম্বর ১৯৭১', '২৬ মার্চ ১৯৭২', '২৯ ডিসেম্বর ১৯৭২', '১ জানুয়ারি ১৯৭৩'], ans: 2,
+      exp: 'NSI (National Security Intelligence) ২৯ ডিসেম্বর ১৯৭২ সালে প্রতিষ্ঠিত হয়; সদর দপ্তর সেগুনবাগিচা, ঢাকা।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-2', subject: 'GK', topic: 'MP3 Bangladesh Digest', exam: 'General',
+      q: '[NSI AD 2024] NSI (জাতীয় নিরাপত্তা গোয়েন্দা সংস্থা) কোন কার্যালয়ের অধীনে পরিচালিত হয়?',
+      options: ['স্বরাষ্ট্র মন্ত্রণালয়', 'প্রতিরক্ষা মন্ত্রণালয়', 'প্রধানমন্ত্রীর / প্রধান উপদেষ্টার কার্যালয়', 'পররাষ্ট্র মন্ত্রণালয়'], ans: 2,
+      exp: 'NSI সরাসরি প্রধানমন্ত্রীর (বা অন্তর্বর্তীকালীন সরকারের প্রধান উপদেষ্টার) কার্যালয়ের অধীনে পরিচালিত হয়।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-3', subject: 'GK', topic: 'MP3 Bangladesh Digest', exam: 'General',
+      q: '[NSI FO 2023] বাংলাদেশের কোন জেলার সাথে ভারত ও মিয়ানমার উভয় দেশের সীমান্ত রয়েছে?',
+      options: ['বান্দরবান', 'রাঙ্গামাটি', 'কক্সবাজার', 'খাগড়াছড়ি'], ans: 1,
+      exp: 'রাঙ্গামাটি বাংলাদেশের একমাত্র জেলা যার সাথে ভারত ও মিয়ানমার উভয়ের সীমান্ত রয়েছে।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-4', subject: 'GK', topic: 'MP3 Bangladesh Digest', exam: 'General',
+      q: '[NSI FO 2023] বাংলাদেশের সাথে ভারতের কতটি রাজ্যের সীমান্ত সংযুক্ত আছে?',
+      options: ['৪টি', '৫টি', '৬টি', '৭টি'], ans: 1,
+      exp: 'ভারতের ৫টি রাজ্য: পশ্চিমবঙ্গ, আসাম, মেঘালয়, ত্রিপুরা ও মিজোরাম।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-5', subject: 'GK', topic: 'International', exam: 'General',
+      q: '[NSI FO 2023] আন্তর্জাতিক পুলিশ সংস্থা INTERPOL-এর সদর দপ্তর কোথায় অবস্থিত?',
+      options: ['জেনেভা, সুইজারল্যান্ড', 'লিঁও, ফ্রান্স', 'ভিয়েনা, অস্ট্রিয়া', 'হেগ, নেদারল্যান্ডস'], ans: 1,
+      exp: 'INTERPOL-এর সদর দপ্তর ফ্রান্সের লিঁও (Lyon) শহরে। বাংলাদেশ ১৪ অক্টোবর ১৯৭৬ এর সদস্য হয়।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-6', subject: 'GK', topic: 'International', exam: 'General',
+      q: '[NSI AD 2025] আন্তর্জাতিক বিচার আদালত (ICJ)-এর সদর দপ্তর কোথায় অবস্থিত?',
+      options: ['নিউইয়র্ক', 'জেনেভা', 'দ্য হেগ (নেদারল্যান্ডস)', 'প্যারিস'], ans: 2,
+      exp: 'ICJ (International Court of Justice)-এর সদর দপ্তর নেদারল্যান্ডসের দ্য হেগ শহরের পিস প্যালেসে।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-7', subject: 'GK', topic: 'International', exam: 'General',
+      q: '[NSI AD 2024] জাতিসংঘ নিরাপত্তা পরিষদের (UNSC) স্থায়ী সদস্য রাষ্ট্র কয়টি?',
+      options: ['৪টি', '৫টি', '১০টি', '১৫টি'], ans: 1,
+      exp: 'মোট ১৫ সদস্য: ৫টি স্থায়ী (USA, UK, France, Russia, China — ভেটো ক্ষমতা) ও ১০টি অস্থায়ী সদস্য।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-8', subject: 'GK', topic: 'International', exam: 'General',
+      q: '[NSI AD 2025] বিখ্যাত গোয়েন্দা সংস্থা ‘মোসাদ’ (Mossad) কোন দেশের এবং ‘MI6’ কোন দেশের?',
+      options: ['ইসরায়েল ও যুক্তরাজ্য', 'যুক্তরাষ্ট্র ও রাশিয়া', 'ফ্রান্স ও জার্মানি', 'ইসরায়েল ও যুক্তরাষ্ট্র'], ans: 0,
+      exp: 'Mossad = ইসরায়েল, MI6 = যুক্তরাজ্য, CIA = যুক্তরাষ্ট্র, FSB = রাশিয়া, RAW = ভারত, ISI = পাকিস্তান।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-9', subject: 'GK', topic: 'Liberation War', exam: 'General',
+      q: '[NSI JFO 2021] ১৯৭১ সালের মুক্তিযুদ্ধে ঢাকা শহর কত নম্বর সেক্টরের অধীনে ছিল?',
+      options: ['১ নং সেক্টর', '২ নং সেক্টর', '৩ নং সেক্টর', '৪ নং সেক্টর'], ans: 1,
+      exp: 'ঢাকা ২ নং সেক্টরের অধীনে ছিল (সেক্টর কমান্ডার: মেজর খালেদ মোশাররফ ও পরে মেজর এ টি এম হায়দার)।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-10', subject: 'GK', topic: 'MP3 Bangladesh Digest', exam: 'General',
+      q: '[NSI JFO 2021] বাংলাদেশের একমাত্র পাহাড়ি দ্বীপ কোনটি?',
+      options: ['সেন্টমার্টিন', 'মহেশখালী', 'হাতিয়া', 'সন্দ্বীপ'], ans: 1,
+      exp: 'কক্সবাজার জেলার মহেশখালী বাংলাদেশের একমাত্র পাহাড়ি দ্বীপ।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-11', subject: 'GK', topic: 'MP3 Bangladesh Digest', exam: 'General',
+      q: '[NSI Watcher 2023] বাংলাদেশের জাতীয় সংসদ ভবনের স্থপতি কে?',
+      options: ['মাজহারুল ইসলাম', 'লুই আই কান', 'এফ আর খান', 'হামিদুর রহমান'], ans: 1,
+      exp: 'জাতীয় সংসদ ভবনের স্থপতি যুক্তরাষ্ট্রের লুই আই কান (উদ্বোধন: ২৮ জানুয়ারি ১৯৮২)।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-12', subject: 'GK', topic: 'Constitution', exam: 'General',
+      q: '[NSI AD 2024] বাংলাদেশের সংবিধানের কোন অনুচ্ছেদে ‘চলাফেরার স্বাধীনতা’ ও ‘বাক-স্বাধীনতা’র কথা বলা আছে?',
+      options: ['অনুচ্ছেদ ৩৬ ও ৩৯', 'অনুচ্ছেদ ২৭ ও ২৮', 'অনুচ্ছেদ ৩১ ও ৩২', 'অনুচ্ছেদ ৪০ ও ৪১'], ans: 0,
+      exp: 'অনুচ্ছেদ ৩৬ = চলাফেরার স্বাধীনতা; অনুচ্ছেদ ৩৯ = চিন্তা, বিবেক ও বাক্-স্বাধীনতা।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-13', subject: 'GK', topic: 'International', exam: 'General',
+      q: '[NSI AD 2025] বিমসটেক (BIMSTEC)-এর স্থায়ী সচিবালয় কোথায় অবস্থিত?',
+      options: ['কাঠমান্ডু', 'নয়াদিল্লি', 'ঢাকা', 'ব্যাংকক'], ans: 2,
+      exp: 'BIMSTEC-এর স্থায়ী সচিবালয় বাংলাদেশের ঢাকায় অবস্থিত (সদস্য রাষ্ট্র ৭টি)।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-14', subject: 'GK', topic: 'Recent BD GK (2024-26)', exam: 'General',
+      q: '[NSI Latest 2025] বাংলাদেশের স্বল্পোন্নত দেশ (LDC) থেকে উত্তরণের সর্বশেষ সময়সীমা কোনটি?',
+      options: ['২৪ নভেম্বর ২০২৬', '২৪ নভেম্বর ২০২৮', '২৪ নভেম্বর ২০২৯', '১ জানুয়ারি ২০৩০'], ans: 2,
+      exp: 'বাংলাদেশের LDC উত্তরণের সময়সীমা ৩ বছর পিছিয়ে ২৪ নভেম্বর ২০২৯ নির্ধারণ করা হয়েছে।'
+    },
+    {
+      id: 'mcq-ppgen-nsi-gk-15', subject: 'GK', topic: 'Recent World GK (2024-26)', exam: 'General',
+      q: '[NSI Latest 2025] ২০২৫ সালে ব্রিকস (BRICS)-এর সর্বশেষ পূর্ণ সদস্য হিসেবে কোন দেশ যোগদান করে?',
+      options: ['তুরস্ক', 'ইন্দোনেশিয়া', 'সৌদি আরব', 'মালয়েশিয়া'], ans: 1,
+      exp: '২০২৫ সালের জানুয়ারিতে ইন্দোনেশিয়া BRICS-এর সর্বশেষ পূর্ণ সদস্য রাষ্ট্র হিসেবে অন্তর্ভুক্ত হয়।'
     }
   );
 }
+

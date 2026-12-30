@@ -490,8 +490,21 @@
     if (ppHeroSub) {
       if (!ppHeroSub.dataset.defaultText) ppHeroSub.dataset.defaultText = ppHeroSub.textContent;
       ppHeroSub.textContent = nonIt
-        ? 'BCS (40th–46th), Primary Assistant Teacher, NTRCA, Bank, Ministry & General Govt Exams — বাংলা, English, Math & GK প্রশ্ন ও সমাধান।'
+        ? 'NSI (AD, FO, JFO, Watcher), BCS (40th–46th), Primary Assistant Teacher, NTRCA, Bank & Ministry — বাংলা, English, Math & GK প্রশ্ন ও সমাধান।'
         : ppHeroSub.dataset.defaultText;
+    }
+    const planRmSub = document.getElementById('planRoadmapSub');
+    if (planRmSub) {
+      if (!planRmSub.dataset.defaultText) planRmSub.dataset.defaultText = planRmSub.textContent;
+      planRmSub.textContent = nonIt
+        ? 'Day 1 complete korlei Day 2 unlock hobe — protiti dine 4 Subjects (বাংলা, English, Math, GK) split kore deya ache!'
+        : planRmSub.dataset.defaultText;
+    }
+    const sylSearch = document.getElementById('searchInput');
+    if (sylSearch) {
+      sylSearch.placeholder = nonIt
+        ? 'Search topic, কারক, সন্ধি, Grammar, Profit & Loss, GK...'
+        : 'Search topic, SQL, Subnetting, কারক, Pointers, K-Map...';
     }
     const qSearch = document.getElementById('homeQuickSearch');
     if (qSearch && nonIt) {
@@ -594,6 +607,7 @@
     populateCustomExamTopics();
     renderExamHistory();
     renderVivaPractical();
+    renderResources();
     showToast(customToastMsg || (acc
       ? `✅ Welcome back, ${acc.displayName}!${acc.nonItOnly ? ' (Non-IT Mode: Bangla, English, Math, GK)' : ' Auto-logout active (20 min idle).'}`
       : '👤 Signed out to Guest Mode.'));
@@ -1458,7 +1472,7 @@
               <div class="written-q">Q${idx + 1}. ${escapeHtml(w.q)}</div>
               <div class="written-pad-wrap">
                 <label class="small muted">✍️ <strong>Your Handwritten / Code Practice Pad</strong> (auto-saved):</label>
-                <textarea class="written-pad" rows="4" data-written-draft="${w.id}" placeholder="Draft your SQL query, C code, calculation steps, or short note here BEFORE revealing the model answer...">${escapeHtml(draftVal)}</textarea>
+                <textarea class="written-pad" rows="4" data-written-draft="${w.id}" placeholder="${isNonItOnly() ? 'Draft your calculation steps, grammar solution, or short note here BEFORE revealing the model answer...' : 'Draft your SQL query, C code, calculation steps, or short note here BEFORE revealing the model answer...'}">${escapeHtml(draftVal)}</textarea>
               </div>
               ${isOpen ? `<div class="written-ans-box"><pre>${escapeHtml(w.ans)}</pre></div>` : ''}
             </article>
@@ -1570,6 +1584,7 @@
   ];
   const NONIT_PP_SOURCES = [
     { id: 'all', label: 'All General Exams', re: null },
+    { id: 'nsi', label: '🕵️ NSI (AD/FO/JFO/Watcher)', re: /nsi/i },
     { id: 'bcs', label: '🏛️ BCS (40th–46th)', re: /bcs|bpsc/i },
     { id: 'primary', label: '🏫 Primary Teacher', re: /primary/i },
     { id: 'ntrca', label: '🎓 NTRCA', re: /ntrca/i },
@@ -1734,7 +1749,7 @@
     const archive = getActivePastPapersArchive();
     const cats = isNonItOnly()
       ? [
-          ['all', 'All Papers'], ['BCS', '🏛️ BCS'], ['Primary', '🏫 Primary Teacher'],
+          ['all', 'All Papers'], ['NSI', '🕵️ NSI'], ['BCS', '🏛️ BCS'], ['Primary', '🏫 Primary Teacher'],
           ['NTRCA', '🎓 NTRCA'], ['Bank', '🏦 Bank'], ['Ministry/Govt', '📋 Ministry / Govt']
         ]
       : [
@@ -1769,7 +1784,7 @@
           <option value="pending" ${ppPaperStatus === 'pending' ? 'selected' : ''}>Pending</option>
           <option value="done" ${ppPaperStatus === 'done' ? 'selected' : ''}>✅ Completed</option>
         </select>
-        <input type="search" id="ppSearchInput" class="search-input" value="${escapeHtml(ppSearch)}" placeholder="🔍 Search year, SQL, Titas..." />
+        <input type="search" id="ppSearchInput" class="search-input" value="${escapeHtml(ppSearch)}" placeholder="${isNonItOnly() ? '🔍 Search NSI, BCS, Primary, NTRCA, Bank...' : '🔍 Search year, SQL, Titas...'}" />
       </div>
       <div class="pp-result-line">প্রতিটা paper-এ click করে খোলো → প্রশ্ন পড়ে নিজে উত্তর ভাবো → "👁 Show Answer" চাপো।</div>
     `;
@@ -2036,7 +2051,7 @@
           <div class="wrong-prev-tag">
             Previously answered wrong: <strong>(${prevLetter}) ${escapeHtml(prevText)}</strong> — Try solving it again below!
           </div>
-          <div class="mcq-q">${escapeHtml(q.q)}</div>
+          <div class="mcq-q">${escapeHtml(formatQuestionText(q.q))}</div>
           <div class="mcq-options">
             ${q.options.map((opt, optIdx) => {
               let cls = 'mcq-opt';
@@ -2286,7 +2301,7 @@
                   <div class="badges"><span class="badge badge-mcq">${escapeHtml(topicLabel(q.topic))}</span></div>
                   <span class="muted small">Q#${idx + 1} / ${slotMcqs.length}</span>
                 </div>
-                <div class="mcq-q">${escapeHtml(q.q)}</div>
+                <div class="mcq-q">${escapeHtml(formatQuestionText(q.q))}</div>
                 <div class="mcq-options">
                   ${q.options.map((opt, oi) => {
                     let cls = 'mcq-opt';
@@ -2648,6 +2663,19 @@
   function buildPresetQuestions(type) {
     const allowed = getAllowedMcqs();
     const bySubj = (s, n) => pickDynamicQuestions(allowed.filter(q => q.subject === s), n);
+    if (type === 'nonit_nsi') {
+      return {
+        title: '🕵️ NSI Job Preparation Full Mock (100 Qs)',
+        minutes: 60,
+        negMark: 0.25,
+        questions: shuffleArr([
+          ...bySubj('Bangla', 25),
+          ...bySubj('English', 25),
+          ...bySubj('Math', 25),
+          ...bySubj('GK', 25)
+        ])
+      };
+    }
     if (type === 'nonit_full') {
       return {
         title: '🏛️ BCS Preliminary Pattern Mock (80 Qs)',
@@ -2814,7 +2842,7 @@
         </div>
         <button class="btn btn-sm btn-ghost" id="flagExamQBtn">${isFlagged ? '🚩 Flagged' : '🏳 Flag for Review'}</button>
       </div>
-      <div class="mcq-q" style="font-size: 1.02rem; margin-top: 8px;">${escapeHtml(q.q)}</div>
+      <div class="mcq-q" style="font-size: 1.02rem; margin-top: 8px;">${escapeHtml(formatQuestionText(q.q))}</div>
       <div class="mcq-options">
         ${q.options.map((opt, idx) => `
           <button class="mcq-opt ${picked === idx ? 'selected' : ''}" data-exam-opt="${idx}">
@@ -2986,7 +3014,7 @@
             <div class="badges">${statusBadge}<span class="badge badge-dept">${escapeHtml(q.subject)}</span><span class="badge badge-mcq">${escapeHtml(q.topic)}</span></div>
             <span class="muted small">#${idx + 1}</span>
           </div>
-          <div class="mcq-q">${escapeHtml(q.q)}</div>
+          <div class="mcq-q">${escapeHtml(formatQuestionText(q.q))}</div>
           <div class="mcq-options">
             ${q.options.map((opt, optIdx) => {
               let cls = 'mcq-opt';
@@ -3091,7 +3119,14 @@
 
   // ==================== STRATEGY & RESOURCES ====================
   function renderResources() {
-    document.getElementById('booksList').innerHTML = RESOURCES.books.map(b => `
+    const books = isNonItOnly()
+      ? RESOURCES.books.filter(b => !/cse|computer|programming|sql|network|os|dbms|petrobangla|kuet/i.test(`${b.category} ${b.name} ${b.desc}`))
+      : RESOURCES.books;
+    const tips = isNonItOnly()
+      ? RESOURCES.tips.filter(tip => !/cse|sql|subnet|petrobangla|kuet|coding|viva/i.test(`${tip.title} ${tip.text}`))
+      : RESOURCES.tips;
+
+    document.getElementById('booksList').innerHTML = books.map(b => `
       <div class="resource-item">
         <span class="eyebrow">${escapeHtml(b.category)}</span>
         <strong>${escapeHtml(b.name)}</strong>
@@ -3099,7 +3134,7 @@
       </div>
     `).join('');
 
-    document.getElementById('tipsList').innerHTML = RESOURCES.tips.map(tip => `
+    document.getElementById('tipsList').innerHTML = tips.map(tip => `
       <div class="tip-box">
         <strong>${escapeHtml(tip.title)}</strong>
         <p class="muted small">${escapeHtml(tip.text)}</p>
@@ -4364,6 +4399,7 @@
     populateCustomExamTopics();
     renderExamHistory();
     renderVivaPractical();
+    renderResources();
     renderResources();
     bindEvents();
   }

@@ -1,4 +1,8 @@
 /* ==================== THEME VARIABLES ==================== */
+[hidden] {
+  display: none !important;
+}
+
 :root {
   --bg: #f4f6fb;
   --surface: #ffffff;
