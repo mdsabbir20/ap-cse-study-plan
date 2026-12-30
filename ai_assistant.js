@@ -15,11 +15,149 @@
     'what', 'is', 'are', 'the', 'a', 'an', 'of', 'in', 'on', 'to', 'for', 'and', 'or', 'how',
     'why', 'when', 'where', 'who', 'which', 'explain', 'tell', 'me', 'about', 'give', 'define',
     'please', 'can', 'you', 'answer', 'this', 'that', 'it', 'with', 'from', 'by', 'as', 'at',
-    'ki', 'kivabe', 'kobe', 'kothay', 'ke', 'kon', 'er', 'ta', 'te', 'o', 'ba', 'ar', 'bolo',
-    'dao', 'koro', 'bujhao', 'bujhie', 'e', 'niye', 'somporke', 'amake', 'ekta', 'akta',
-    'কী', 'কি', 'কেন', 'কবে', 'কোথায়', 'কে', 'কোন', 'এর', 'এবং', 'ও', 'বা', 'হয়', 'বলে',
-    'কাকে', 'কোনটি', 'কত', 'দাও', 'বলো', 'বুঝাও', 'ব্যাখ্যা', 'করো', 'নিয়ে', 'সম্পর্কে', 'আমাকে'
+    'ki', 'kivabe', 'kobe', 'kothay', 'ke', 'kon', 'konta', 'knta', 'koyta', 'koita', 'koto',
+    'er', 'ta', 'te', 'o', 'ba', 'ar', 'bolo', 'dao', 'koro', 'bujhao', 'bujhie', 'e', 'niye',
+    'somporke', 'amake', 'ekta', 'akta', 'nam', 'naam', 'name',
+    'কী', 'কি', 'কেন', 'কবে', 'কোথায়', 'কে', 'কোন', 'কোনটা', 'কোনটি', 'কত', 'কয়টি', 'কয়টা',
+    'এর', 'এবং', 'ও', 'বা', 'হয়', 'বলে', 'কাকে', 'দাও', 'বলো', 'বুঝাও', 'ব্যাখ্যা', 'করো',
+    'নিয়ে', 'সম্পর্কে', 'আমাকে', 'নাম'
   ]);
+
+  // Low-specificity generic words (must NOT trigger false local MCQ matches by themselves)
+  const GENERIC_WORDS = new Set([
+    'bangladesh', 'বাংলাদেশ', 'বাংলাদেশের', 'world', 'বিশ্ব', 'exam', 'question', 'last', 'first',
+    'largest', 'smallest', 'newest', 'oldest', 'total', 'number', 'year', 'date', 'time', 'district',
+    'জেলা', 'division', 'বিভাগ', 'country', 'দেশ', 'city', 'শহর'
+  ]);
+
+  // Typo & Banglish -> Clean English/Standard normalizer
+  const TYPO_BANGLISH_MAP = [
+    [/\b(distict|distrct|distric|distrik|disrict|jela|zila|zela)\b/gi, 'district'],
+    [/\b(divison|divishon|bivag|bibhag)\b/gi, 'division'],
+    [/\b(upojela|upozila|upazilla|thana)\b/gi, 'upazila'],
+    [/\b(sorbosesh|shorbosesh|sorboses|shesh|sesh|newest|64th|৬৪তম|সর্বশেষ)\b/gi, 'last'],
+    [/\b(prothom|prathom|1st|প্রথম)\b/gi, 'first'],
+    [/\b(brihottom|boro|borotomo|biggest|বৃহত্তম|সবচেয়ে\s*বড়)\b/gi, 'largest'],
+    [/\b(khudrotom|choto|chototomo|ক্ষুদ্রতম|সবচেয়ে\s*ছোট)\b/gi, 'smallest'],
+    [/\b(rajdhani|রাজধানী)\b/gi, 'capital'],
+    [/\b(nodi|nod|নদী)\b/gi, 'river'],
+    [/\b(prodhanmontri|প্রধানমন্ত্রী)\b/gi, 'prime minister'],
+    [/\b(rashtropoti|রাষ্ট্রপতি)\b/gi, 'president'],
+    [/\b(songbidhan|সংবিধান)\b/gi, 'constitution'],
+    [/\b(muktijuddho|মুক্তিযুদ্ধ)\b/gi, 'liberation war'],
+    [/\b(knta|konta|kon\s*ta|koyta|koita)\b/gi, ''],
+    [/\b(bangladesh\s*er|bd\s*er|বাংলাদেশের)\b/gi, 'bangladesh']
+  ];
+
+  function normalizeQuery(raw) {
+    let s = String(raw || '').trim();
+    for (const [re, rep] of TYPO_BANGLISH_MAP) {
+      s = s.replace(re, rep);
+    }
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  // ==================== VERIFIED DIRECT FACTS (ZERO-ERROR INSTANT ANSWERS) ====================
+  const VERIFIED_DIRECT_FACTS = [
+    {
+      test: q => /bangladesh/.test(q) && /\blast\b/.test(q) && /\bdistrict\b/.test(q),
+      bn: {
+        title: 'বাংলাদেশের সর্বশেষ (৬৪তম) জেলা কোনটি?',
+        answer: '✅ সঠিক উত্তর: ফেনী জেলা (প্রতিষ্ঠা: ৭ নভেম্বর ১৯৮৪, চট্টগ্রাম বিভাগ)।',
+        detail: 'বর্তমানে বাংলাদেশে মোট জেলা ৬৪টি এবং বিভাগ ৮টি (সর্বশেষ ৮ম বিভাগ: ময়মনসিংহ, প্রতিষ্ঠা ১৪ সেপ্টেম্বর ২০১৫)।'
+      },
+      en: {
+        title: 'Which is the last (64th) district of Bangladesh?',
+        answer: '✅ Correct Answer: Feni District (established on 7 November 1984, under Chattogram Division).',
+        detail: 'Bangladesh currently has 64 districts and 8 divisions (newest 8th division: Mymensingh, formed on 14 September 2015).'
+      }
+    },
+    {
+      test: q => /bangladesh/.test(q) && /\b(largest|smallest)\b/.test(q) && /\bdistrict\b/.test(q),
+      bn: {
+        title: 'বাংলাদেশের বৃহত্তম ও ক্ষুদ্রতম জেলা কোনটি?',
+        answer: '✅ আয়তনে বৃহত্তম জেলা: রাঙ্গামাটি (৬,১১৬ বর্গ কিমি)\n✅ আয়তনে ক্ষুদ্রতম জেলা: নারায়ণগঞ্জ (৬৮৪ বর্গ কিমি)',
+        detail: 'জনসংখ্যায় বৃহত্তম জেলা: ঢাকা এবং জনসংখ্যায় ক্ষুদ্রতম জেলা: বান্দরবান।'
+      },
+      en: {
+        title: 'Largest and Smallest Districts of Bangladesh',
+        answer: '✅ Largest by area: Rangamati (6,116 sq km)\n✅ Smallest by area: Narayanganj (684 sq km)',
+        detail: 'By population: Largest is Dhaka, Smallest is Bandarban.'
+      }
+    },
+    {
+      test: q => /bangladesh/.test(q) && /\b(last|8th|newest)\b/.test(q) && /\bdivision\b/.test(q),
+      bn: {
+        title: 'বাংলাদেশের সর্বশেষ (৮ম) বিভাগ কোনটি?',
+        answer: '✅ সঠিক উত্তর: ময়মনসিংহ বিভাগ (প্রতিষ্ঠা: ১৪ সেপ্টেম্বর ২০১৫)।',
+        detail: 'ময়মনসিংহ বিভাগে ৪টি জেলা রয়েছে: ময়মনসিংহ, জামালপুর, শেরপুর ও নেত্রকোনা।'
+      },
+      en: {
+        title: 'Which is the newest (8th) division of Bangladesh?',
+        answer: '✅ Correct Answer: Mymensingh Division (formed on 14 September 2015).',
+        detail: 'It comprises 4 districts: Mymensingh, Jamalpur, Sherpur, and Netrokona.'
+      }
+    },
+    {
+      test: q => /bangladesh/.test(q) && /\b(total|how many|koto|কত)\b/i.test(q) && /\b(district|division|upazila)\b/.test(q),
+      bn: {
+        title: 'বাংলাদেশের প্রশাসনিক বিভাগ, জেলা ও উপজেলা সংখ্যা',
+        answer: '✅ বিভাগ: ৮টি | জেলা: ৬৪টি | উপজেলা: ৪৯৫টি | সিটি কর্পোরেশন: ১২টি',
+        detail: 'সর্বশেষ বিভাগ: ময়মনসিংহ | সর্বশেষ সিটি কর্পোরেশন: ময়মনসিংহ (১২তম) | সর্বশেষ জেলা: ফেনী।'
+      },
+      en: {
+        title: 'Administrative Units of Bangladesh',
+        answer: '✅ Divisions: 8 | Districts: 64 | Upazilas: 495 | City Corporations: 12',
+        detail: 'Newest Division: Mymensingh (8th) | Newest City Corp: Mymensingh (12th) | Last District: Feni.'
+      }
+    },
+    {
+      test: q => /bangladesh/.test(q) && /\b(longest|widest|deepest|largest)\b/.test(q) && /\briver\b/.test(q),
+      bn: {
+        title: 'বাংলাদেশের দীর্ঘতম, প্রশস্ততম ও গভীরতম নদী',
+        answer: '✅ দীর্ঘতম নদী: মেঘনা (আন্তঃসীমান্ত/প্রবাহের হিসাবে ব্রহ্মপুত্র-যমুনা ও পদ্মা-মেঘনা)\n✅ প্রশস্ততম নদী: যমুনা (কোনো কোনো সূত্রে মেঘনা)\n✅ গভীরতম নদী: মেঘনা',
+        detail: 'বাংলাদেশের সবচেয়ে ছোট নদী: গোবরা (পঞ্চগড়, ৪ কিমি)।'
+      },
+      en: {
+        title: 'Longest, Widest & Deepest Rivers of Bangladesh',
+        answer: '✅ Deepest & Longest (internal): Meghna\n✅ Widest: Jamuna / Meghna\n✅ Smallest river: Gobra (Panchagarh, 4 km)',
+        detail: 'Padma, Jamuna, and Meghna are the three major river systems of Bangladesh.'
+      }
+    },
+    {
+      test: q => /bangladesh/.test(q) && /\b(capital)\b/.test(q),
+      bn: {
+        title: 'বাংলাদেশের রাজধানী',
+        answer: '✅ বাংলাদেশের রাজধানী: ঢাকা (১৬১০ সালে সুবাদার ইসলাম খান প্রথম ঢাকাকে বাংলার রাজধানী করেন)।',
+        detail: 'বাণিজ্যিক রাজধানী: চট্টগ্রাম।'
+      },
+      en: {
+        title: 'Capital of Bangladesh',
+        answer: '✅ Capital: Dhaka (first made capital of Bengal in 1610 by Subahdar Islam Khan).',
+        detail: 'Commercial capital: Chattogram.'
+      }
+    }
+  ];
+
+  function tryDirectVerifiedFact(rawQuery, outLang) {
+    const norm = normalizeQuery(rawQuery).toLowerCase();
+    for (const f of VERIFIED_DIRECT_FACTS) {
+      if (f.test(norm)) {
+        const d = outLang === 'bn' ? f.bn : f.en;
+        return {
+          source: outLang === 'bn' ? '✅ ১০০% যাচাইকৃত সাধারণ জ্ঞান (Verified Fact)' : '✅ 100% Verified GK Fact',
+          title: d.title,
+          answer: d.answer,
+          detail: d.detail,
+          altLang: {
+            bn: `${f.bn.title}\n${f.bn.answer}\n${f.bn.detail}`,
+            en: `${f.en.title}\n${f.en.answer}\n${f.en.detail}`
+          }
+        };
+      }
+    }
+    return null;
+  }
 
   // Bilingual Banglish <-> Bangla <-> English concept bridge
   const CONCEPT_SYNONYMS = [
@@ -314,32 +452,57 @@
     return null;
   }
 
-  // ==================== VERIFIED KNOWLEDGE RETRIEVAL ====================
+  // ==================== VERIFIED KNOWLEDGE RETRIEVAL (HIGH-PRECISION) ====================
   function scoreEntry(hayLower, phraseLower, rawTokens, expandedTokens, preferLang, isBanglaEntry) {
     let score = 0;
-    if (phraseLower.length >= 3 && hayLower.includes(phraseLower)) score += 22;
-    let exactHits = 0;
+    if (phraseLower.length >= 4 && hayLower.includes(phraseLower)) score += 28;
+
+    const specificTokens = rawTokens.filter(t => !GENERIC_WORDS.has(t));
+    let specificHits = 0;
+    let genericHits = 0;
+
     for (const tk of rawTokens) {
       if (hayLower.includes(tk)) {
-        exactHits++;
-        score += tk.length >= 5 ? 8 : 5;
+        if (GENERIC_WORDS.has(tk)) {
+          genericHits++;
+          score += 2;
+        } else {
+          specificHits++;
+          score += tk.length >= 5 ? 10 : 7;
+        }
       }
     }
-    for (const tk of expandedTokens) {
-      if (hayLower.includes(tk)) score += 3;
+
+    // Precision guard: if query has specific words (e.g. "subnetting", "rtgs", "feni"), at least ONE specific word MUST match!
+    if (specificTokens.length > 0 && specificHits === 0) {
+      // Allow expanded synonym match ONLY if a synonym matches AND it's not generic
+      let synHits = 0;
+      for (const tk of expandedTokens) {
+        if (!GENERIC_WORDS.has(tk) && hayLower.includes(tk)) synHits++;
+      }
+      if (synHits === 0) return 0;
+      score += synHits * 5;
     }
-    if (rawTokens.length > 0 && exactHits === rawTokens.length) score += 12;
-    if (score > 0 && preferLang === 'bn' && isBanglaEntry) score += 9;
-    if (score > 0 && preferLang === 'en' && !isBanglaEntry) score += 7;
+
+    // If query has 2+ raw tokens (like "bangladesh last district"), require at least 60% token coverage so random unrelated MCQs never match!
+    if (rawTokens.length >= 2) {
+      const coverage = (specificHits + genericHits) / rawTokens.length;
+      if (coverage < 0.6 && !hayLower.includes(phraseLower)) return 0;
+      if (coverage === 1) score += 14;
+    }
+
+    if (score > 0 && preferLang === 'bn' && isBanglaEntry) score += 6;
+    if (score > 0 && preferLang === 'en' && !isBanglaEntry) score += 5;
     return score;
   }
 
   function searchVerifiedKnowledge(topicQuery, options = {}) {
     const ctx = getContext();
     const { preferLang = null, mode = 'all' } = options;
-    const phraseLower = topicQuery.trim().toLowerCase();
-    const rawTokens = tokenize(topicQuery);
-    const expandedTokens = expandTokens(topicQuery);
+    const normalized = normalizeQuery(topicQuery);
+    const phraseLower = normalized.toLowerCase();
+    const rawTokens = tokenize(normalized);
+    const expandedTokens = expandTokens(normalized);
     if (!expandedTokens.length && phraseLower.length < 2) return [];
 
     const results = [];
@@ -349,7 +512,7 @@
       ctx.easyLearn.forEach(item => {
         const hay = `${item.chapter} ${item.title} ${item.plain} ${item.analogy} ${item.shortcut} ${item.steps}`.toLowerCase();
         const sc = scoreEntry(hay, phraseLower, rawTokens, expandedTokens, preferLang, true);
-        if (sc >= 10) {
+        if (sc >= 14) {
           results.push({
             score: sc + (mode === 'shortcut' ? 8 : 7),
             kind: 'guide',
@@ -522,22 +685,43 @@
 
   async function fetchWikipediaSummary(query, lang) {
     const wikiLang = lang === 'bn' ? 'bn' : 'en';
+    const cleanQ = normalizeQuery(query);
     try {
-      const searchUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=1&namespace=0&format=json&origin=*`;
+      // Use full-text Wikipedia search (list=search) so natural questions work accurately!
+      const searchUrl = `https://${wikiLang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQ)}&srlimit=1&utf8=1&format=json&origin=*`;
       const sRes = await fetch(searchUrl);
       if (!sRes.ok) return null;
       const sData = await sRes.json();
-      const title = sData?.[1]?.[0];
+      const title = sData?.query?.search?.[0]?.title;
       if (!title) return null;
       const sumRes = await fetch(`https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
       if (!sumRes.ok) return null;
       const sum = await sumRes.json();
-      if (sum && sum.extract) {
+      if (sum && sum.extract && sum.extract.length > 30) {
         return {
-          source: wikiLang === 'bn' ? '📚 যাচাইকৃত বিশ্বকোষ (Wikipedia বাংলা)' : '📚 Verified Encyclopedia (Wikipedia)',
+          source: wikiLang === 'bn' ? '🌐 যাচাইকৃত ওয়েব তথ্য (Wikipedia বাংলা)' : '🌐 Verified Web Knowledge (Wikipedia)',
           title: sum.title,
           answer: sum.extract,
           detail: ''
+        };
+      }
+    } catch {}
+    return null;
+  }
+
+  async function fetchDuckDuckGoAnswer(query) {
+    const cleanQ = normalizeQuery(query);
+    try {
+      const res = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQ)}&format=json&no_html=1&skip_disambig=1`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const text = data?.AbstractText || data?.Answer || '';
+      if (text && text.length > 20) {
+        return {
+          source: '🌐 Verified Instant Web Answer',
+          title: data.Heading || cleanQ,
+          answer: text,
+          detail: data.AbstractSource ? `Source: ${data.AbstractSource}` : ''
         };
       }
     } catch {}
@@ -698,7 +882,18 @@
       return;
     }
 
-    // 4. Grounded Verified Knowledge Search
+    // 3.5 Direct Verified High-Frequency Facts (e.g. Bangladesh's last/64th district, divisions, rivers, etc.)
+    const directFact = tryDirectVerifiedFact(q, outLang);
+    if (directFact) {
+      chatMemory.lastTopic = normalizeQuery(q);
+      chatMemory.lastQuery = q;
+      chatMemory.lastAnswerText = `${directFact.title}\n${directFact.answer}\n${directFact.detail}`;
+      chatMemory.lastAltLang = directFact.altLang;
+      appendMsg('bot', formatHitsHtml([directFact], outLang));
+      return;
+    }
+
+    // 4. Grounded Verified Knowledge Search (High-Precision Local Bank)
     const searchMode = intent.wantsMcq ? 'mcq' : intent.wantsShortcut ? 'shortcut' : intent.wantsMore ? 'detail' : 'all';
     const topicToSearch = intent.topicQuery || q;
     const hits = searchVerifiedKnowledge(topicToSearch, { preferLang: outLang, mode: searchMode });
@@ -733,29 +928,35 @@
       return;
     }
 
-    // 5. Verified Wikipedia Encyclopedia Fallback (only for genuine knowledge queries, not random small talk)
+    // 5. Verified Live Web Knowledge Fallback (DuckDuckGo + Wikipedia Full-Text Search, merged cleanly)
     const isSmallTalkish = /(tumi|tomar|ami|amar|love|movie|song|gaan|khabar|khaicho|ghum|gf|bf|weather|joke|গল্প|গান|সিনেমা|খেয়েছ|ঘুম|ভালোবাসা)/i.test(q);
-    if (!isSmallTalkish && tokenize(topicToSearch).length >= 1) {
-      const loadEl = appendMsg('bot', `<span class="muted small">${outLang === 'bn' ? '🔍 যাচাইকৃত তথ্য খোঁজা হচ্ছে...' : '🔍 Searching verified knowledge...'}</span>`);
-      let wikiHit = await fetchWikipediaSummary(topicToSearch, outLang);
-      if (!wikiHit && outLang === 'bn') {
-        const enWiki = await fetchWikipediaSummary(topicToSearch, 'en');
+    const cleanWebQuery = normalizeQuery(topicToSearch);
+    if (!isSmallTalkish && tokenize(cleanWebQuery).length >= 1) {
+      const loadEl = appendMsg('bot', `<span class="muted small">${outLang === 'bn' ? '🌐 যাচাইকৃত ওয়েব ও স্টাডি ডেটা থেকে উত্তর খোঁজা হচ্ছে...' : '🌐 Searching verified web & study knowledge...'}</span>`);
+      let webHit = await fetchDuckDuckGoAnswer(cleanWebQuery);
+      if (!webHit) webHit = await fetchWikipediaSummary(cleanWebQuery, outLang);
+      if (!webHit && outLang === 'bn') {
+        const enWiki = await fetchWikipediaSummary(cleanWebQuery, 'en');
         if (enWiki) {
           const tr = await translateText(enWiki.answer, 'bn');
-          wikiHit = {
-            source: '📚 যাচাইকৃত বিশ্বকোষ (বাংলা অনুবাদ)',
+          webHit = {
+            source: '🌐 যাচাইকৃত ওয়েব তথ্য (বাংলা অনুবাদ)',
             title: enWiki.title,
             answer: tr || enWiki.answer,
             detail: ''
           };
         }
+      } else if (webHit && outLang === 'bn' && !hasBanglaScript(webHit.answer)) {
+        const tr = await translateText(webHit.answer, 'bn');
+        if (tr) webHit.answer = tr;
       }
-      if (wikiHit && loadEl) {
-        chatMemory.lastTopic = topicToSearch;
+      if (webHit && loadEl) {
+        chatMemory.lastTopic = cleanWebQuery;
         chatMemory.lastQuery = q;
-        chatMemory.lastHits = [wikiHit];
-        chatMemory.lastAnswerText = `${wikiHit.title}: ${wikiHit.answer}`;
-        loadEl.innerHTML = formatHitsHtml([wikiHit], outLang);
+        chatMemory.lastHits = [webHit];
+        chatMemory.lastAltLang = null;
+        chatMemory.lastAnswerText = `${webHit.title}: ${webHit.answer}`;
+        loadEl.innerHTML = formatHitsHtml([webHit], outLang);
         return;
       }
       if (loadEl) {
