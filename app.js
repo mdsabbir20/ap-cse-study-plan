@@ -464,6 +464,7 @@
   function applyRoleAccessUI() {
     const nonIt = isNonItOnly();
     const isBn = state.lang === 'bn';
+    document.documentElement.setAttribute('data-role', nonIt ? 'nonit' : 'full');
     document.querySelectorAll('[data-cse-only]').forEach(el => {
       el.hidden = nonIt;
     });
