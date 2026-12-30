@@ -904,22 +904,20 @@
     return picked;
   }
 
-  function pickDynamicQuestions(pool, count) {
+  function pickDynamicQuestions(pool, count, fallbackPool = null) {
     const uniquePool = dedupQuestionPool(pool);
     const recentIds = new Set(getRecentExamIds());
     const recentTexts = new Set(getRecentExamTexts());
     const lastIds = new Set(getLastExamIds());
 
-    // 1. Strictly unseen questions (never seen in previous attempts)
+    // 1. Strictly unseen questions from primary pool (never seen in previous attempts)
     const unseen = uniquePool.filter(q => !recentIds.has(q.id) && !recentTexts.has(normalizeQuestionKey(q)));
-    // Split unseen into handcrafted (real exam/past paper Qs) vs template-generated Qs for maximum variety
     const unseenReal = unseen.filter(q => !String(q.id || '').includes('15k'));
     const unseenGen = unseen.filter(q => String(q.id || '').includes('15k'));
 
     const usedStems = new Set();
     const chosen = [];
 
-    // Take ~75% diverse handcrafted + ~25% diverse generated (or whatever is available) so every exam feels fresh & realistic
     const realTarget = Math.min(unseenReal.length, Math.ceil(count * 0.75));
     chosen.push(...pickDiverseFromList(unseenReal, realTarget, usedStems));
     if (chosen.length < count) {
@@ -931,7 +929,31 @@
       chosen.push(...pickDiverseFromList(remUnseen, count - chosen.length, usedStems));
     }
 
-    // 2. Only if the entire pool has been exhausted, recycle oldest-seen while STILL avoiding the immediately previous exam!
+    // 2. If primary pool has no more unseen questions, seamlessly expand to fresh unseen questions from fallbackPool (same subject / full bank) so NO question repeats!
+    if (chosen.length < count && Array.isArray(fallbackPool) && fallbackPool.length) {
+      const chosenIds = new Set(chosen.map(q => q.id));
+      const chosenTexts = new Set(chosen.map(normalizeQuestionKey));
+      const fbUnseen = dedupQuestionPool(fallbackPool).filter(q =>
+        !chosenIds.has(q.id) &&
+        !recentIds.has(q.id) &&
+        !recentTexts.has(normalizeQuestionKey(q)) &&
+        !chosenTexts.has(normalizeQuestionKey(q))
+      );
+      const fbReal = fbUnseen.filter(q => !String(q.id || '').includes('15k'));
+      const fbGen = fbUnseen.filter(q => String(q.id || '').includes('15k'));
+      const need = count - chosen.length;
+      const fbRealTarget = Math.min(fbReal.length, Math.ceil(need * 0.75));
+      chosen.push(...pickDiverseFromList(fbReal, fbRealTarget, usedStems));
+      if (chosen.length < count) {
+        chosen.push(...pickDiverseFromList(fbGen, count - chosen.length, usedStems));
+      }
+      if (chosen.length < count) {
+        const cIds = new Set(chosen.map(q => q.id));
+        chosen.push(...pickDiverseFromList(fbUnseen.filter(q => !cIds.has(q.id)), count - chosen.length, usedStems));
+      }
+    }
+
+    // 3. Only if BOTH primary and fallback unseen pools are 100% exhausted, recycle while STILL avoiding the immediately previous exam!
     if (chosen.length < count) {
       const chosenIds = new Set(chosen.map(q => q.id));
       const notInLast = uniquePool.filter(q => !chosenIds.has(q.id) && !lastIds.has(q.id));
@@ -4712,7 +4734,8 @@
           const tr = NONIT_TRACK_STUDY_GUIDES[drillBtn.dataset.trackDrill];
           if (!tr) return;
           const launch = () => {
-            const pool = pickDynamicQuestions(getAllowedMcqs().filter(q => tr.sourceRe.test(q.q)), 25);
+            const allAllowed = getAllowedMcqs();
+            const pool = pickDynamicQuestions(allAllowed.filter(q => tr.sourceRe.test(q.q)), 25, allAllowed);
             startTimedExam({
               title: `${tr.icon} ${tr.shortTitle} Dedicated Drill (${pool.length} Qs)`,
               questions: pool,
@@ -4937,8 +4960,9 @@
     if (startPpMockBtn) {
       startPpMockBtn.addEventListener('click', () => {
         const launch = () => {
+          const allAllowed = getAllowedMcqs();
           const pastPool = getPastMcqs();
-          const picked = pickDynamicQuestions(pastPool.length >= 40 ? pastPool : getAllowedMcqs(), 40);
+          const picked = pickDynamicQuestions(pastPool, 40, allAllowed);
           startTimedExam({ title: `📜 20-Yr Past Papers Timed Mock (${picked.length} Qs)`, questions: picked, minutes: 30, negMark: 0.25, retryFn: launch });
         };
         switchTab('exam');
@@ -5271,7 +5295,8 @@
           const topKey = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
           const [subj, topic] = topKey.split('::');
           const launch = () => {
-            const pool = pickDynamicQuestions(allowedMcqs.filter(q => q.subject === subj && q.topic === topic), 10);
+            const subjPool = allowedMcqs.filter(q => q.subject === subj);
+            const pool = pickDynamicQuestions(subjPool.filter(q => q.topic === topic), 10, subjPool);
             startTimedExam({ title: `🎯 Weak-Chapter Recovery: ${topic} (${pool.length} Qs)`, questions: pool, minutes: 8, negMark: 0.25, retryFn: launch });
           };
           switchTab('exam');
@@ -5470,20 +5495,9 @@
       if (!dayObj || !dayObj.slots[slotIdx]) return;
       const slot = dayObj.slots[slotIdx];
       const launch = () => {
-        const chPool = getAllowedMcqs().filter(q => q.subject === slot.subj && q.topic === slot.topic);
         const subjPool = getAllowedMcqs().filter(q => q.subject === slot.subj);
-        const recentIds = new Set(getRecentExamIds());
-        const recentTexts = new Set(getRecentExamTexts());
-        const freshCh = dedupQuestionPool(chPool).filter(q => !recentIds.has(q.id) && !recentTexts.has(normalizeQuestionKey(q)));
-        let picked;
-        if (freshCh.length >= 10) {
-          picked = freshCh.slice(0, 10);
-        } else {
-          const pickedIds = new Set(freshCh.map(q => q.id));
-          const extraPool = chPool.length >= 20 ? chPool : subjPool;
-          const extra = pickDynamicQuestions(extraPool.filter(q => !pickedIds.has(q.id)), 10 - freshCh.length);
-          picked = shuffleArr([...freshCh, ...extra]);
-        }
+        const chPool = subjPool.filter(q => q.topic === slot.topic);
+        const picked = pickDynamicQuestions(chPool, 10, subjPool);
         startTimedExam({
           title: `🚀 Day ${dayNum} Mini-Test: ${slot.topic} (${picked.length} Qs)`,
           questions: picked,
@@ -5519,10 +5533,13 @@
         if (!dayObj) return;
         const launch = () => {
           const qs = [];
+          const usedIds = new Set();
           const visibleSlots = dayObj.slots.filter(s => isSubjectAllowed(s.subj));
           visibleSlots.forEach(s => {
-            const chPool = getAllowedMcqs().filter(q => q.subject === s.subj && q.topic === s.topic);
-            qs.push(...pickDynamicQuestions(chPool.length >= 5 ? chPool : getAllowedMcqs().filter(q => q.subject === s.subj), 5));
+            const subjPool = getAllowedMcqs().filter(q => q.subject === s.subj && !usedIds.has(q.id));
+            const chPool = subjPool.filter(q => q.topic === s.topic);
+            const slotPicked = pickDynamicQuestions(chPool, 5, subjPool);
+            slotPicked.forEach(q => { usedIds.add(q.id); qs.push(q); });
           });
           startTimedExam({
             title: `🚀 Day ${dayNum} Combined Test — ${visibleSlots.length} Subjects (${qs.length} Qs)`,
@@ -5743,8 +5760,10 @@
       const minutes = Number(document.getElementById('examCustomTime').value);
       const negMark = Number(document.getElementById('examCustomNeg').value);
       const launch = () => {
-        const pool = getAllowedMcqs().filter(q => (subj === 'all' || q.subject === subj) && (topic === 'all' || q.topic === topic));
-        const picked = pickDynamicQuestions(pool, count);
+        const allAllowed = getAllowedMcqs();
+        const subjPool = subj === 'all' ? allAllowed : allAllowed.filter(q => q.subject === subj);
+        const pool = topic === 'all' ? subjPool : subjPool.filter(q => q.topic === topic);
+        const picked = pickDynamicQuestions(pool, count, subjPool);
         const label = topic !== 'all' ? `🎯 Chapter Exam: ${topic}` : (subj === 'all' ? '🎯 Custom Mixed Exam' : `🎯 Custom ${subj} Exam`);
         startTimedExam({ title: `${label} (${picked.length} Qs)`, questions: picked, minutes, negMark, retryFn: launch });
       };
