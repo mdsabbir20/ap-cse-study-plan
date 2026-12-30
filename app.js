@@ -830,10 +830,13 @@
   }
 
   function getRecentExamKey() {
-    return `ap_cse_recent_exam_qids_${currentUser}_v2`;
+    return `ap_cse_recent_exam_qids_${currentUser}_v3`;
   }
   function getRecentExamTextKey() {
-    return `ap_cse_recent_exam_qtxt_${currentUser}_v2`;
+    return `ap_cse_recent_exam_qtxt_${currentUser}_v3`;
+  }
+  function getLastExamIdsKey() {
+    return `ap_cse_last_exam_qids_${currentUser}_v3`;
   }
   function normalizeQuestionKey(q) {
     return String((q && q.q) || '')
@@ -842,20 +845,30 @@
       .trim()
       .toLowerCase();
   }
+  function getQuestionStem(q) {
+    return normalizeQuestionKey(q)
+      .replace(/[0-9০-৯]+(?:\.[0-9০-৯]+)?/g, '#')
+      .replace(/"[^"]*"|'[^']*'|‘[^’]*’/g, '"*"')
+      .slice(0, 48);
+  }
   function getRecentExamIds() {
     try { return JSON.parse(localStorage.getItem(getRecentExamKey()) || '[]'); } catch { return []; }
   }
   function getRecentExamTexts() {
     try { return JSON.parse(localStorage.getItem(getRecentExamTextKey()) || '[]'); } catch { return []; }
   }
+  function getLastExamIds() {
+    try { return JSON.parse(localStorage.getItem(getLastExamIdsKey()) || '[]'); } catch { return []; }
+  }
   function rememberExamQuestions(qs) {
     try {
       const ids = qs.map(q => q.id).filter(Boolean);
       const texts = qs.map(normalizeQuestionKey).filter(Boolean);
-      const mergedIds = [...new Set([...ids, ...getRecentExamIds()])].slice(0, 2000);
-      const mergedTexts = [...new Set([...texts, ...getRecentExamTexts()])].slice(0, 2000);
+      const mergedIds = [...new Set([...ids, ...getRecentExamIds()])].slice(0, 16000);
+      const mergedTexts = [...new Set([...texts, ...getRecentExamTexts()])].slice(0, 16000);
       localStorage.setItem(getRecentExamKey(), JSON.stringify(mergedIds));
       localStorage.setItem(getRecentExamTextKey(), JSON.stringify(mergedTexts));
+      localStorage.setItem(getLastExamIdsKey(), JSON.stringify(ids));
     } catch {}
   }
 
@@ -871,13 +884,66 @@
     return unique;
   }
 
+  function pickDiverseFromList(list, count, usedStems) {
+    const picked = [];
+    const overflow = [];
+    for (const q of shuffleArr(list)) {
+      if (picked.length >= count) break;
+      const stem = getQuestionStem(q);
+      if (!usedStems.has(stem)) {
+        usedStems.add(stem);
+        picked.push(q);
+      } else {
+        overflow.push(q);
+      }
+    }
+    for (const q of overflow) {
+      if (picked.length >= count) break;
+      picked.push(q);
+    }
+    return picked;
+  }
+
   function pickDynamicQuestions(pool, count) {
     const uniquePool = dedupQuestionPool(pool);
     const recentIds = new Set(getRecentExamIds());
     const recentTexts = new Set(getRecentExamTexts());
-    const fresh = shuffleArr(uniquePool.filter(q => !recentIds.has(q.id) && !recentTexts.has(normalizeQuestionKey(q))));
-    const seen = shuffleArr(uniquePool.filter(q => recentIds.has(q.id) || recentTexts.has(normalizeQuestionKey(q))));
-    return shuffleArr([...fresh, ...seen].slice(0, count));
+    const lastIds = new Set(getLastExamIds());
+
+    // 1. Strictly unseen questions (never seen in previous attempts)
+    const unseen = uniquePool.filter(q => !recentIds.has(q.id) && !recentTexts.has(normalizeQuestionKey(q)));
+    // Split unseen into handcrafted (real exam/past paper Qs) vs template-generated Qs for maximum variety
+    const unseenReal = unseen.filter(q => !String(q.id || '').includes('15k'));
+    const unseenGen = unseen.filter(q => String(q.id || '').includes('15k'));
+
+    const usedStems = new Set();
+    const chosen = [];
+
+    // Take ~75% diverse handcrafted + ~25% diverse generated (or whatever is available) so every exam feels fresh & realistic
+    const realTarget = Math.min(unseenReal.length, Math.ceil(count * 0.75));
+    chosen.push(...pickDiverseFromList(unseenReal, realTarget, usedStems));
+    if (chosen.length < count) {
+      chosen.push(...pickDiverseFromList(unseenGen, count - chosen.length, usedStems));
+    }
+    if (chosen.length < count) {
+      const chosenIds = new Set(chosen.map(q => q.id));
+      const remUnseen = unseen.filter(q => !chosenIds.has(q.id));
+      chosen.push(...pickDiverseFromList(remUnseen, count - chosen.length, usedStems));
+    }
+
+    // 2. Only if the entire pool has been exhausted, recycle oldest-seen while STILL avoiding the immediately previous exam!
+    if (chosen.length < count) {
+      const chosenIds = new Set(chosen.map(q => q.id));
+      const notInLast = uniquePool.filter(q => !chosenIds.has(q.id) && !lastIds.has(q.id));
+      chosen.push(...pickDiverseFromList(notInLast, count - chosen.length, usedStems));
+    }
+    if (chosen.length < count) {
+      const chosenIds = new Set(chosen.map(q => q.id));
+      const rest = uniquePool.filter(q => !chosenIds.has(q.id));
+      chosen.push(...shuffleArr(rest).slice(0, count - chosen.length));
+    }
+
+    return shuffleArr(chosen).slice(0, count);
   }
 
   function randomizeExamQuestion(q) {
