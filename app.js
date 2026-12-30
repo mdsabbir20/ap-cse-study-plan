@@ -4847,15 +4847,41 @@
           const count = Number(cntStr) || 25;
           const launch = () => {
             const allPdf = getAllowedPdfMcqs();
-            const pool = bid === 'all' ? allPdf : allPdf.filter(q => q.bookId === bid);
+            const bookPool = bid === 'all' ? allPdf : allPdf.filter(q => q.bookId === bid);
             const bookObj = getAllowedPdfBooks().find(b => b.id === bid);
-            const title = bid === 'all'
+            const baseTitle = bid === 'all'
               ? '📚 All-PDF Special Dynamic Mock'
               : `${bookObj ? `${bookObj.icon} ${bookObj.title}` : '📚 PDF Book'} Dynamic Test`;
-            const picked = pickDynamicQuestions(pool, count);
+
+            // Check how many UNSEEN questions remain in this book; if exhausted, seamlessly draw fresh unseen Qs from the same subject's 3,000+ bank so NO question repeats!
+            const recentIds = new Set(getRecentExamIds());
+            const recentTexts = new Set(getRecentExamTexts());
+            const unseenBook = dedupQuestionPool(bookPool).filter(q => !recentIds.has(q.id) && !recentTexts.has(normalizeQuestionKey(q)));
+            let picked;
+            let expanded = false;
+            if (unseenBook.length >= count) {
+              picked = pickDynamicQuestions(bookPool, count);
+            } else {
+              const fromBook = unseenBook;
+              const need = count - fromBook.length;
+              const fromIds = new Set(fromBook.map(q => q.id));
+              let subjectPool;
+              if (bid === 'all') {
+                subjectPool = getAllowedMcqs();
+              } else if (bookObj && bookObj.cseOnly) {
+                subjectPool = getAllowedMcqs().filter(q => q.exam === 'Petrobangla' || q.exam === 'Both' || q.subject === bookObj.subject);
+              } else if (bookObj && bookObj.subject) {
+                subjectPool = getAllowedMcqs().filter(q => q.subject === bookObj.subject);
+              } else {
+                subjectPool = getAllowedMcqs();
+              }
+              const extra = pickDynamicQuestions(subjectPool.filter(q => !fromIds.has(q.id)), need);
+              picked = shuffleArr([...fromBook, ...extra]);
+              expanded = extra.length > 0;
+            }
             const mins = Math.max(10, Math.round(picked.length * 0.75));
             startTimedExam({
-              title: `${title} (${picked.length} Qs)`,
+              title: `${baseTitle}${expanded ? ' • Fresh Bank' : ''} (${picked.length} Qs)`,
               questions: picked,
               minutes: mins,
               negMark: 0.25,

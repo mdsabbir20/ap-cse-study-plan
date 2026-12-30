@@ -3195,6 +3195,19 @@ h1, h2, h3, h4, p {
   font-size: 0.88rem;
 }
 
+.exam-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.exam-hud > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
 .exam-kbd-hint {
   margin-top: 10px;
   font-size: 0.76rem;
@@ -3227,7 +3240,20 @@ h1, h2, h3, h4, p {
     width: 100%;
     justify-content: space-between;
   }
-  .exam-kbd-hint {
+  .exam-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.exam-hud > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.exam-kbd-hint {
     display: none;
   }
   .pdf-note-card {
