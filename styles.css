@@ -2914,6 +2914,99 @@ h1, h2, h3, h4, p {
   }
 }
 
+/* Guided Inline Roadmap Study & Practice Workspace */
+.rm-slot-left-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rm-step-pills {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.rm-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.rm-step-pill.done {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.rm-day-footer {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rm-ws-header {
+  margin-bottom: 16px;
+  border-left: 4px solid var(--primary);
+}
+
+.rm-ws-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.rm-ws-nav-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rm-ws-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rm-ws-mode-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rm-ws-practice-bar,
+.rm-ws-complete-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+
+.rm-ws-complete-bar {
+  border-left: 4px solid var(--green);
+  background: var(--green-soft);
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1050px) {
   .subject-module-cards,

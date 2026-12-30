@@ -26,6 +26,8 @@
     completedDays: {},
     roadmap30Done: {},
     roadmap30Slots: {},
+    roadmap30Study: {},
+    roadmap30Test: {},
     completedPapers: {},
     collapsedPapers: {},
     completedRules: {},
@@ -50,6 +52,7 @@
   let state = loadState();
   let activePhase = 'all';
   let activeRmWeek = 'all';
+  let activeRmSession = null; // { day, slotIdx, mode: 'study' | 'practice', limit: 15 }
   let activePlanView = 'roadmap30'; // 'roadmap30' | 'schedule' | 'syllabus'
   let activeNoteTopicId = null;
 
@@ -1713,10 +1716,193 @@
     return !!doneMap[dayNum - 1];
   }
 
+  function checkAndAutoUnlockDay(dayNum) {
+    if (typeof THIRTY_DAY_ROADMAP === 'undefined') return false;
+    const dayObj = THIRTY_DAY_ROADMAP.find(x => x.day === dayNum);
+    if (!dayObj) return false;
+    const stMap = state.roadmap30Study || {};
+    const tsMap = state.roadmap30Test || {};
+    const allComplete = dayObj.slots.every((_, idx) => stMap[`${dayNum}-${idx}`] && tsMap[`${dayNum}-${idx}`]);
+    state.roadmap30Done = state.roadmap30Done || {};
+    if (allComplete && !state.roadmap30Done[dayNum]) {
+      state.roadmap30Done[dayNum] = true;
+      showToast(dayNum < 30 ? `🎉 Day ${dayNum} 100% Complete! Day ${dayNum + 1} is now UNLOCKED 🔓` : '🏆 Incredible! All 30 Days Completed!');
+      return true;
+    }
+    return false;
+  }
+
+  function renderRoadmapWorkspace() {
+    const ws = document.getElementById('rmWorkspaceView');
+    const ov = document.getElementById('rmOverviewView');
+    if (!ws || !ov) return;
+    if (!activeRmSession || typeof THIRTY_DAY_ROADMAP === 'undefined') {
+      ws.hidden = true;
+      ov.hidden = false;
+      return;
+    }
+    ov.hidden = true;
+    ws.hidden = false;
+
+    const { day, slotIdx, mode, limit } = activeRmSession;
+    const dayObj = THIRTY_DAY_ROADMAP.find(d => d.day === day);
+    if (!dayObj || !dayObj.slots[slotIdx]) { activeRmSession = null; ws.hidden = true; ov.hidden = false; return; }
+    const slot = dayObj.slots[slotIdx];
+    const sk = `${day}-${slotIdx}`;
+    const stDone = !!(state.roadmap30Study || {})[sk];
+    const tsDone = !!(state.roadmap30Test || {})[sk];
+
+    const matchingRules = (typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : []).filter(
+      r => r.subject === slot.subj && r.chapter === slot.topic
+    );
+    const fallbackRules = matchingRules.length ? matchingRules : (typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : []).filter(r => r.subject === slot.subj).slice(0, 3);
+    const slotMcqs = MCQ_BANK.filter(q => q.subject === slot.subj && q.topic === slot.topic);
+    const slotFlash = FAST_FLASHCARDS.filter(c => c.subject === slot.subj && (c.topic === slot.topic || c.topic.toLowerCase().includes(slot.topic.toLowerCase()))).slice(0, 6);
+    const letters = ['A', 'B', 'C', 'D'];
+    const hasNext = slotIdx < dayObj.slots.length - 1;
+    const nextSlot = hasNext ? dayObj.slots[slotIdx + 1] : null;
+
+    ws.innerHTML = `
+      <div class="card rm-ws-header">
+        <div class="rm-ws-top">
+          <button class="btn btn-sm btn-ghost" id="rmWsBackBtn">← Back to Day ${day} Roadmap</button>
+          <div class="rm-ws-nav-pills">
+            ${dayObj.slots.map((s, i) => {
+              const k = `${day}-${i}`;
+              const bothDone = !!(state.roadmap30Study || {})[k] && !!(state.roadmap30Test || {})[k];
+              return `<button class="pill ${i === slotIdx ? 'active' : ''}" data-rm-ws-slot="${i}">${bothDone ? '✅ ' : ''}${escapeHtml(subjLabel(s.subj))}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="rm-ws-title-row">
+          <div>
+            <span class="eyebrow">Day ${day} • ${escapeHtml(subjLabel(slot.subj))} Slot (${slotIdx + 1}/5)</span>
+            <h2>${escapeHtml(topicLabel(slot.topic))}</h2>
+            <p class="muted small">${escapeHtml(slot.task)}</p>
+          </div>
+          <div class="rm-ws-mode-btns">
+            <button class="btn btn-sm ${mode === 'study' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="study">📖 1. Study ${stDone ? '✅' : ''}</button>
+            <button class="btn btn-sm ${mode === 'practice' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="practice">❓ 2. Practice (${slotMcqs.length}) ${tsDone ? '✅' : ''}</button>
+            <button class="btn btn-sm btn-ghost" data-rm-slot-test="${day}:${slotIdx}">⏱️ Mini-Test (10 Qs)</button>
+          </div>
+        </div>
+      </div>
+
+      ${mode === 'study' ? `
+        <div class="rules-list">
+          ${fallbackRules.map((r, idx) => `
+            <article class="rule-card">
+              <div class="rule-card-head">
+                <div>
+                  <div class="badges">
+                    <span class="badge badge-dept">Study Rule #${idx + 1}</span>
+                    <span class="badge badge-written">${escapeHtml(topicLabel(r.chapter))}</span>
+                  </div>
+                  <h3>${escapeHtml(r.title)}</h3>
+                </div>
+              </div>
+              <div class="rule-body-box">${escapeHtml(r.rule)}</div>
+              ${(r.examples && r.examples.length) ? `
+                <div class="rule-examples-wrap">
+                  <h4>💡 Worked Examples (${r.examples.length})</h4>
+                  <ul class="rule-examples-list">
+                    ${r.examples.map((ex, i) => `<li><strong>Ex ${i + 1}:</strong> ${escapeHtml(ex)}</li>`).join('')}
+                  </ul>
+                </div>
+              ` : ''}
+              <div class="rule-callouts">
+                ${r.trap ? `<div class="rule-trap-box"><strong>⚠️ Exam Trap:</strong> ${escapeHtml(r.trap)}</div>` : ''}
+                ${r.shortcut ? `<div class="rule-shortcut-box"><strong>⚡ Fast Shortcut:</strong> ${escapeHtml(r.shortcut)}</div>` : ''}
+              </div>
+            </article>
+          `).join('')}
+        </div>
+
+        ${slotFlash.length ? `
+          <div class="card" style="margin-top:14px;">
+            <h4>⚡ Quick Memory Highlights for ${escapeHtml(topicLabel(slot.topic))}</h4>
+            <ul class="rule-examples-list" style="margin-top:8px;">
+              ${slotFlash.map(fc => `<li><strong>${escapeHtml(fc.front)}</strong> → ${escapeHtml(fc.back)}</li>`).join('')}
+            </ul>
+          </div>
+        ` : ''}
+
+        <div class="card rm-ws-complete-bar">
+          <div>
+            <strong>${stDone ? '✅ Study Completed for this topic!' : 'Finished reading the Rules & Examples?'}</strong>
+            <p class="muted small">Mark Study Done, then jump directly to Practice / Mini-Test!</p>
+          </div>
+          <div class="rm-slot-btns">
+            <button class="btn btn-primary" id="rmWsMarkStudyBtn">${stDone ? '✅ Study Done — Go to Practice →' : '✅ Mark Study Done & Go to Practice →'}</button>
+          </div>
+        </div>
+      ` : `
+        <div class="card rm-ws-practice-bar">
+          <div>
+            <strong>❓ Interactive Practice: ${escapeHtml(topicLabel(slot.topic))}</strong>
+            <span class="muted small" style="margin-left:8px;">Showing ${Math.min(limit, slotMcqs.length)} of ${slotMcqs.length} MCQs • Wrong answers auto-save to Wrong Vault!</span>
+          </div>
+          <button class="btn btn-sm btn-primary" data-rm-slot-test="${day}:${slotIdx}">⏱️ Take 10-Q Timed Mini-Test</button>
+        </div>
+
+        <div class="qa-list">
+          ${slotMcqs.slice(0, limit).map((q, idx) => {
+            const picked = state.mcqAnswers[q.id];
+            const revealed = picked !== undefined;
+            return `
+              <article class="mcq-card">
+                <div class="mcq-head">
+                  <div class="badges"><span class="badge badge-mcq">${escapeHtml(topicLabel(q.topic))}</span></div>
+                  <span class="muted small">Q#${idx + 1} / ${slotMcqs.length}</span>
+                </div>
+                <div class="mcq-q">${escapeHtml(q.q)}</div>
+                <div class="mcq-options">
+                  ${q.options.map((opt, oi) => {
+                    let cls = 'mcq-opt';
+                    if (revealed) {
+                      if (oi === q.ans) cls += ' correct';
+                      else if (picked === oi) cls += ' wrong';
+                    }
+                    return `<button class="${cls}" data-rm-ws-mcq="${q.id}" data-opt-idx="${oi}"><strong>${letters[oi]}.</strong> ${escapeHtml(opt)}</button>`;
+                  }).join('')}
+                </div>
+                ${revealed ? renderMCQFeedback(q, picked, false, false) : ''}
+              </article>
+            `;
+          }).join('')}
+        </div>
+
+        ${slotMcqs.length > limit ? `<div class="pp-load-more"><button class="btn btn-ghost" id="rmWsLoadMoreBtn">⬇ Load 15 More MCQs (${slotMcqs.length - limit} remaining)</button></div>` : ''}
+
+        <div class="card rm-ws-complete-bar">
+          <div>
+            <strong>${tsDone ? '✅ Practice / Test Completed for this slot!' : 'Done practicing MCQs or finished the Mini-Test?'}</strong>
+            <p class="muted small">Mark Practice Done to complete this subject slot${hasNext ? ` and move to ${subjLabel(nextSlot.subj)}` : ` and unlock Day ${Math.min(30, day + 1)}`}!</p>
+          </div>
+          <div class="rm-slot-btns">
+            <button class="btn btn-primary" id="rmWsMarkTestBtn">
+              ${hasNext ? `✅ Mark Practice Done → Next (${escapeHtml(subjLabel(nextSlot.subj))})` : `✅ Mark Practice Done & Finish Day ${day}`}
+            </button>
+          </div>
+        </div>
+      `}
+    `;
+  }
+
   function renderRoadmap30() {
     if (typeof THIRTY_DAY_ROADMAP === 'undefined') return;
+    if (activeRmSession) {
+      renderRoadmapWorkspace();
+      return;
+    }
+    const ws = document.getElementById('rmWorkspaceView');
+    const ov = document.getElementById('rmOverviewView');
+    if (ws) ws.hidden = true;
+    if (ov) ov.hidden = false;
+
     const doneMap = state.roadmap30Done || {};
-    const slotsMap = state.roadmap30Slots || {};
+    const stMap = state.roadmap30Study || {};
+    const tsMap = state.roadmap30Test || {};
     const doneCount = THIRTY_DAY_ROADMAP.filter(d => doneMap[d.day]).length;
     const pct = Math.round((doneCount / THIRTY_DAY_ROADMAP.length) * 100);
     const activeDayObj = THIRTY_DAY_ROADMAP.find(d => !doneMap[d.day]) || THIRTY_DAY_ROADMAP[THIRTY_DAY_ROADMAP.length - 1];
@@ -1729,9 +1915,9 @@
       hero.innerHTML = `
         <div class="rm-hero-top">
           <div>
-            <span class="eyebrow">Progressive Day-by-Day Unlock System</span>
+            <span class="eyebrow">All-in-One Guided Study &amp; Test Roadmap • Zero Searching</span>
             <h3>${doneCount === 30 ? '🏆 Congratulations! All 30 Days Completed!' : `🔓 Active Today: Day ${activeDayObj.day} — ${escapeHtml(activeDayObj.title)}`}</h3>
-            <p class="muted small">Complete all 5 subject slots of Day ${activeDayObj.day} to unlock Day ${Math.min(30, activeDayObj.day + 1)} automatically!</p>
+            <p class="muted small">Protiti subject-er <strong>📖 Study</strong> + <strong>❓ Practice / ⏱️ Test</strong> complete kore mark korlei <strong>Day ${Math.min(30, activeDayObj.day + 1)}</strong> automatic unlock hobe!</p>
           </div>
           <div class="rm-hero-badges">
             <span class="score-pill">${doneCount} / 30 Days (${pct}%)</span>
@@ -1766,8 +1952,10 @@
     document.getElementById('roadmap30List').innerHTML = days.map(d => {
       const isDone = !!doneMap[d.day];
       const unlocked = isRoadmapDayUnlocked(d.day);
-      const slotsDone = d.slots.filter((_, i) => slotsMap[`${d.day}-${i}`]).length;
-      const allSlotsDone = slotsDone === d.slots.length;
+      const studyCnt = d.slots.filter((_, i) => stMap[`${d.day}-${i}`]).length;
+      const testCnt = d.slots.filter((_, i) => tsMap[`${d.day}-${i}`]).length;
+      const stepsDone = studyCnt + testCnt;
+      const readyToUnlock = stepsDone === d.slots.length * 2;
 
       if (!unlocked) {
         return `
@@ -1777,7 +1965,7 @@
                 <span class="rm-day-badge locked">🔒 Day ${d.day}</span>
                 <div>
                   <h3>${escapeHtml(d.title)}</h3>
-                  <p class="muted small">${escapeHtml(d.phase)} • Complete <strong>Day ${d.day - 1}</strong> first to unlock!</p>
+                  <p class="muted small">${escapeHtml(d.phase)} • Complete <strong>Day ${d.day - 1}</strong> (Study + Practice/Test) to unlock!</p>
                 </div>
               </div>
               <span class="badge badge-day">🔒 Locked</span>
@@ -1797,40 +1985,62 @@
               <div>
                 <div class="badges" style="margin-bottom:4px;">
                   <span class="badge badge-mcq">${escapeHtml(d.phase)}</span>
-                  <span class="badge badge-dept">${slotsDone}/5 Subjects Done</span>
+                  <span class="badge badge-dept">📖 Study ${studyCnt}/5</span>
+                  <span class="badge badge-written">🎯 Test/Practice ${testCnt}/5</span>
                 </div>
                 <h3>${escapeHtml(d.title)}</h3>
               </div>
             </div>
             <div class="rm-day-actions">
-              ${isDone
-                ? `<button class="btn btn-sm btn-ghost" data-rm-uncomplete="${d.day}">↺ Reopen Day ${d.day}</button>`
-                : `<button class="btn btn-sm btn-primary" data-rm-complete="${d.day}">${allSlotsDone ? `✅ Complete Day ${d.day} & Unlock Day ${Math.min(30, d.day + 1)}` : `✅ Mark Day ${d.day} Complete`}</button>`}
+              <button class="btn btn-sm btn-primary" data-rm-day-test="${d.day}">⏱️ Day ${d.day} Combined Test (25 Qs)</button>
             </div>
           </div>
 
           <div class="rm-slots-grid">
             ${d.slots.map((s, idx) => {
               const sk = `${d.day}-${idx}`;
-              const checked = !!slotsMap[sk];
+              const stOk = !!stMap[sk];
+              const tsOk = !!tsMap[sk];
+              const bothOk = stOk && tsOk;
               const st = subjStyle[s.subj];
               return `
-                <div class="rm-slot-row ${checked ? 'slot-done' : ''}" style="--slot-color:${st.color};">
-                  <label class="rm-slot-check">
-                    <input type="checkbox" data-rm-slot="${sk}" data-rm-day="${d.day}" ${checked ? 'checked' : ''} />
+                <div class="rm-slot-row ${bothOk ? 'slot-done' : ''}" style="--slot-color:${st.color};">
+                  <div class="rm-slot-left-meta">
                     <span class="rm-slot-subj">${st.icon} ${escapeHtml(subjLabel(s.subj))}</span>
-                  </label>
+                    <div class="rm-step-pills">
+                      <label class="rm-step-pill ${stOk ? 'done' : ''}">
+                        <input type="checkbox" data-rm-study-check="${sk}" data-rm-day="${d.day}" ${stOk ? 'checked' : ''} /> Study
+                      </label>
+                      <label class="rm-step-pill ${tsOk ? 'done' : ''}">
+                        <input type="checkbox" data-rm-test-check="${sk}" data-rm-day="${d.day}" ${tsOk ? 'checked' : ''} /> Test
+                      </label>
+                    </div>
+                  </div>
                   <div class="rm-slot-body">
                     <strong>${escapeHtml(topicLabel(s.topic))}</strong>
                     <p class="muted small">${escapeHtml(s.task)}</p>
                   </div>
                   <div class="rm-slot-btns">
-                    <button class="btn btn-sm btn-ghost" data-rm-open-rules="${s.subj}" data-rm-topic="${escapeHtml(s.topic)}">📖 Rules</button>
-                    <button class="btn btn-sm btn-primary" data-rm-open-mcq="${s.subj}" data-rm-topic="${escapeHtml(s.topic)}">❓ MCQs</button>
+                    <button class="btn btn-sm btn-primary" data-rm-launch="${d.day}:${idx}:study">📖 Study</button>
+                    <button class="btn btn-sm btn-ghost" data-rm-launch="${d.day}:${idx}:practice">❓ Practice</button>
+                    <button class="btn btn-sm btn-ghost" data-rm-slot-test="${d.day}:${idx}">⏱️ Test</button>
                   </div>
                 </div>
               `;
             }).join('')}
+          </div>
+
+          <div class="rm-day-footer">
+            <span class="small ${isDone ? '' : 'muted'}">
+              ${isDone
+                ? `✅ Day ${d.day} Completed! ${d.day < 30 ? `Day ${d.day + 1} is UNLOCKED 🔓` : 'All 30 Days Mastered 🏆'}`
+                : readyToUnlock
+                  ? `🎉 All 10/10 steps done! Click unlock to proceed:`
+                  : `🔒 Complete all 5 Study + 5 Practice/Test marks (${stepsDone}/10 done) to unlock Day ${Math.min(30, d.day + 1)}.`}
+            </span>
+            ${isDone
+              ? `<button class="btn btn-sm btn-ghost" data-rm-uncomplete="${d.day}">↺ Reopen Day ${d.day}</button>`
+              : (readyToUnlock ? `<button class="btn btn-sm btn-primary" data-rm-complete="${d.day}">🔓 Unlock Day ${Math.min(30, d.day + 1)} →</button>` : '')}
           </div>
         </article>
       `;
@@ -2036,7 +2246,7 @@
     };
   }
 
-  function startTimedExam({ title, questions, minutes, negMark }) {
+  function startTimedExam({ title, questions, minutes, negMark, rmMeta = null }) {
     if (!questions.length) {
       alert('No questions available in this filter!');
       return;
@@ -2048,6 +2258,7 @@
       answers: {},
       flagged: {},
       negMark,
+      rmMeta,
       totalSec: minutes * 60,
       secLeft: minutes * 60,
       currentIdx: 0,
@@ -2182,6 +2393,18 @@
       { date: new Date().toLocaleDateString(), title, netScore, total: questions.length, pct, timeUsedStr },
       ...(state.examHistory || [])
     ].slice(0, 20);
+    // Auto-mark Roadmap Test progress if launched from 30-Day Roadmap
+    if (activeExam.rmMeta) {
+      state.roadmap30Test = state.roadmap30Test || {};
+      const { day, slotKey, allSlots } = activeExam.rmMeta;
+      if (allSlots) {
+        for (let i = 0; i < 5; i++) state.roadmap30Test[`${day}-${i}`] = true;
+      } else if (slotKey) {
+        state.roadmap30Test[slotKey] = true;
+      }
+      checkAndAutoUnlockDay(day);
+      renderRoadmap30();
+    }
     saveState();
 
     activeExam = null;
@@ -3126,35 +3349,78 @@
     });
 
     document.getElementById('roadmap30List').addEventListener('change', e => {
-      const cb = e.target.closest('[data-rm-slot]');
-      if (!cb) return;
-      state.roadmap30Slots = state.roadmap30Slots || {};
-      state.roadmap30Done = state.roadmap30Done || {};
-      state.roadmap30Slots[cb.dataset.rmSlot] = cb.checked;
-      const dayNum = Number(cb.dataset.rmDay);
-      const dayObj = THIRTY_DAY_ROADMAP.find(x => x.day === dayNum);
-      if (dayObj && dayObj.slots.every((_, idx) => state.roadmap30Slots[`${dayNum}-${idx}`])) {
-        if (!state.roadmap30Done[dayNum]) {
-          state.roadmap30Done[dayNum] = true;
-          showToast(dayNum < 30 ? `🎉 Day ${dayNum} Completed! Day ${dayNum + 1} is now UNLOCKED 🔓` : '🏆 Amazing! All 30 Days Completed!');
-        }
-      }
+      const stCb = e.target.closest('[data-rm-study-check]');
+      const tsCb = e.target.closest('[data-rm-test-check]');
+      if (!stCb && !tsCb) return;
+      state.roadmap30Study = state.roadmap30Study || {};
+      state.roadmap30Test = state.roadmap30Test || {};
+      const dayNum = Number((stCb || tsCb).dataset.rmDay);
+      if (stCb) state.roadmap30Study[stCb.dataset.rmStudyCheck] = stCb.checked;
+      if (tsCb) state.roadmap30Test[tsCb.dataset.rmTestCheck] = tsCb.checked;
+      checkAndAutoUnlockDay(dayNum);
       saveState();
       renderRoadmap30();
     });
 
+    function launchRmSlotTest(dayNum, slotIdx) {
+      const dayObj = THIRTY_DAY_ROADMAP.find(d => d.day === dayNum);
+      if (!dayObj || !dayObj.slots[slotIdx]) return;
+      const slot = dayObj.slots[slotIdx];
+      const pool = shuffleArr(MCQ_BANK.filter(q => q.subject === slot.subj && q.topic === slot.topic));
+      const picked = (pool.length >= 10 ? pool : shuffleArr(MCQ_BANK.filter(q => q.subject === slot.subj))).slice(0, 10);
+      switchTab('exam');
+      startTimedExam({
+        title: `🚀 Day ${dayNum} Mini-Test: ${slot.topic} (${picked.length} Qs)`,
+        questions: picked,
+        minutes: 8,
+        negMark: 0.25,
+        rmMeta: { day: dayNum, slotKey: `${dayNum}-${slotIdx}` }
+      });
+    }
+
     document.getElementById('roadmap30List').addEventListener('click', e => {
+      const launchBtn = e.target.closest('[data-rm-launch]');
+      if (launchBtn) {
+        const [dStr, sStr, mode] = launchBtn.dataset.rmLaunch.split(':');
+        activeRmSession = { day: Number(dStr), slotIdx: Number(sStr), mode, limit: 15 };
+        renderRoadmapWorkspace();
+        window.scrollTo({ top: 120, behavior: 'smooth' });
+        return;
+      }
+      const slotTestBtn = e.target.closest('[data-rm-slot-test]');
+      if (slotTestBtn) {
+        const [dStr, sStr] = slotTestBtn.dataset.rmSlotTest.split(':');
+        launchRmSlotTest(Number(dStr), Number(sStr));
+        return;
+      }
+      const dayTestBtn = e.target.closest('[data-rm-day-test]');
+      if (dayTestBtn) {
+        const dayNum = Number(dayTestBtn.dataset.rmDayTest);
+        const dayObj = THIRTY_DAY_ROADMAP.find(d => d.day === dayNum);
+        if (!dayObj) return;
+        const qs = [];
+        dayObj.slots.forEach(s => {
+          const pool = shuffleArr(MCQ_BANK.filter(q => q.subject === s.subj && q.topic === s.topic));
+          qs.push(...pool.slice(0, 5));
+        });
+        switchTab('exam');
+        startTimedExam({
+          title: `🚀 Day ${dayNum} Combined Test — All 5 Subjects (${qs.length} Qs)`,
+          questions: shuffleArr(qs),
+          minutes: 15,
+          negMark: 0.25,
+          rmMeta: { day: dayNum, allSlots: true }
+        });
+        return;
+      }
       const compBtn = e.target.closest('[data-rm-complete]');
       if (compBtn) {
         const dayNum = Number(compBtn.dataset.rmComplete);
         state.roadmap30Done = state.roadmap30Done || {};
-        state.roadmap30Slots = state.roadmap30Slots || {};
-        const dayObj = THIRTY_DAY_ROADMAP.find(x => x.day === dayNum);
-        if (dayObj) dayObj.slots.forEach((_, idx) => { state.roadmap30Slots[`${dayNum}-${idx}`] = true; });
         state.roadmap30Done[dayNum] = true;
         saveState();
         renderRoadmap30();
-        showToast(dayNum < 30 ? `🎉 Day ${dayNum} Completed! Day ${dayNum + 1} is now UNLOCKED 🔓` : '🏆 Amazing! All 30 Days Completed!');
+        showToast(dayNum < 30 ? `🎉 Day ${dayNum} Completed! Day ${dayNum + 1} is now UNLOCKED 🔓` : '🏆 All 30 Days Completed!');
         return;
       }
       const uncompBtn = e.target.closest('[data-rm-uncomplete]');
@@ -3164,20 +3430,86 @@
         delete state.roadmap30Done[dayNum];
         saveState();
         renderRoadmap30();
+      }
+    });
+
+    // Inline Guided Roadmap Workspace Events
+    document.getElementById('rmWorkspaceView').addEventListener('click', e => {
+      if (!activeRmSession) return;
+      if (e.target.id === 'rmWsBackBtn') {
+        activeRmSession = null;
+        renderRoadmap30();
         return;
       }
-      const rulesBtn = e.target.closest('[data-rm-open-rules]');
-      if (rulesBtn) {
-        openSubjectModule(rulesBtn.dataset.rmOpenRules, 'rules');
-        modRulesChapter = rulesBtn.dataset.rmTopic;
-        renderSubjectModuleWorkspace();
+      const slotTab = e.target.closest('[data-rm-ws-slot]');
+      if (slotTab) {
+        activeRmSession.slotIdx = Number(slotTab.dataset.rmWsSlot);
+        activeRmSession.mode = 'study';
+        activeRmSession.limit = 15;
+        renderRoadmapWorkspace();
         return;
       }
-      const mcqBtn = e.target.closest('[data-rm-open-mcq]');
-      if (mcqBtn) {
-        openSubjectModule(mcqBtn.dataset.rmOpenMcq, 'mcq');
-        modMcqTopic = mcqBtn.dataset.rmTopic;
-        renderSubjectModuleWorkspace();
+      const modeBtn = e.target.closest('[data-rm-ws-mode]');
+      if (modeBtn) {
+        activeRmSession.mode = modeBtn.dataset.rmWsMode;
+        renderRoadmapWorkspace();
+        return;
+      }
+      const slotTestBtn = e.target.closest('[data-rm-slot-test]');
+      if (slotTestBtn) {
+        const [dStr, sStr] = slotTestBtn.dataset.rmSlotTest.split(':');
+        launchRmSlotTest(Number(dStr), Number(sStr));
+        return;
+      }
+      if (e.target.id === 'rmWsMarkStudyBtn') {
+        const sk = `${activeRmSession.day}-${activeRmSession.slotIdx}`;
+        state.roadmap30Study = state.roadmap30Study || {};
+        state.roadmap30Study[sk] = true;
+        checkAndAutoUnlockDay(activeRmSession.day);
+        saveState();
+        activeRmSession.mode = 'practice';
+        renderRoadmapWorkspace();
+        window.scrollTo({ top: 120, behavior: 'smooth' });
+        showToast('✅ Study Marked Done! Now practice MCQs or take the Mini-Test.');
+        return;
+      }
+      if (e.target.id === 'rmWsMarkTestBtn') {
+        const sk = `${activeRmSession.day}-${activeRmSession.slotIdx}`;
+        state.roadmap30Test = state.roadmap30Test || {};
+        state.roadmap30Test[sk] = true;
+        const unlockedNext = checkAndAutoUnlockDay(activeRmSession.day);
+        saveState();
+        if (activeRmSession.slotIdx < 4) {
+          activeRmSession.slotIdx += 1;
+          activeRmSession.mode = 'study';
+          activeRmSession.limit = 15;
+          renderRoadmapWorkspace();
+          window.scrollTo({ top: 120, behavior: 'smooth' });
+          if (!unlockedNext) showToast('✅ Slot Done! Moving to next subject slot →');
+        } else {
+          activeRmSession = null;
+          renderRoadmap30();
+          window.scrollTo({ top: 120, behavior: 'smooth' });
+        }
+        return;
+      }
+      if (e.target.id === 'rmWsLoadMoreBtn') {
+        activeRmSession.limit += 15;
+        renderRoadmapWorkspace();
+        return;
+      }
+      const optBtn = e.target.closest('[data-rm-ws-mcq]');
+      if (optBtn) {
+        const qId = optBtn.dataset.rmWsMcq;
+        const optIdx = Number(optBtn.dataset.optIdx);
+        const q = MCQ_BANK.find(item => item.id === qId);
+        state.mcqAnswers[qId] = optIdx;
+        if (q && optIdx !== q.ans) recordWrongAnswer(qId, optIdx);
+        saveState();
+        renderRoadmapWorkspace();
+        renderDashboard();
+        renderWrongVault();
+        renderCompletedArchive();
       }
     });
 

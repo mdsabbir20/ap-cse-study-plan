@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Petrobangla &amp; KUET — Assistant Programmer (CSE) Complete Prep Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20261230a" />
+  <link rel="stylesheet" href="styles.css?v=20261230b" />
 </head>
 <body>
   <!-- Top Header -->
@@ -494,15 +494,21 @@
 
       <!-- 30-Day Progressive Unlock Roadmap Block -->
       <div id="roadmap30Block">
-        <div class="card rm-progress-card" id="roadmap30Hero"></div>
-        <div class="phase-pills" id="rmWeekFilterPills" style="margin-bottom: 14px;">
-          <button class="pill active" data-rm-week="all">All 30 Days</button>
-          <button class="pill" data-rm-week="1">Week 1: Foundation (1–8)</button>
-          <button class="pill" data-rm-week="2">Week 2: Systems &amp; High-Yield (9–16)</button>
-          <button class="pill" data-rm-week="3">Week 3: Advanced &amp; Past Papers (17–24)</button>
-          <button class="pill" data-rm-week="4">Week 4: Mocks, Written &amp; Viva (25–30)</button>
+        <!-- Distraction-Free Guided Day Study/Practice Workspace (opens inline on click!) -->
+        <div id="rmWorkspaceView" hidden></div>
+
+        <!-- Roadmap List View -->
+        <div id="rmOverviewView">
+          <div class="card rm-progress-card" id="roadmap30Hero"></div>
+          <div class="phase-pills" id="rmWeekFilterPills" style="margin-bottom: 14px;">
+            <button class="pill active" data-rm-week="all">All 30 Days</button>
+            <button class="pill" data-rm-week="1">Week 1: Foundation (1–8)</button>
+            <button class="pill" data-rm-week="2">Week 2: Systems &amp; High-Yield (9–16)</button>
+            <button class="pill" data-rm-week="3">Week 3: Advanced &amp; Past Papers (17–24)</button>
+            <button class="pill" data-rm-week="4">Week 4: Mocks, Written &amp; Viva (25–30)</button>
+          </div>
+          <div id="roadmap30List" class="rm-list"></div>
         </div>
-        <div id="roadmap30List" class="rm-list"></div>
       </div>
 
       <!-- 60-Day Schedule Block -->
@@ -726,6 +732,6 @@
   <script src="rules_and_gaps_complete.js?v=20261230a"></script>
   <script src="roadmap_30_days.js?v=20261230a"></script>
   <script src="i18n.js?v=20261230a"></script>
-  <script src="app.js?v=20261230a"></script>
+  <script src="app.js?v=20261230b"></script>
 </body>
 </html>
