@@ -3082,6 +3082,107 @@ h1, h2, h3, h4, p {
   border-top: 1px solid var(--border);
 }
 
+/* Streak Pill, Written Practice Pad & Printable Master Cheat Sheet */
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+
+.written-pad-wrap {
+  margin: 10px 0;
+  display: grid;
+  gap: 6px;
+}
+
+.written-pad {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  resize: vertical;
+}
+
+.written-pad:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.cheat-modal {
+  max-width: 980px;
+  width: 95vw;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.cheat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.cheat-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.cheat-box-wide {
+  grid-column: 1 / -1;
+}
+
+.cheat-box h4 {
+  margin-bottom: 8px;
+  color: var(--primary);
+  font-size: 0.94rem;
+}
+
+.cheat-box ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 780px) {
+  .cheat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .topbar, .main-content, .footer, .back-to-top, .auth-toast {
+    display: none !important;
+  }
+  #cheatSheetModal {
+    position: static !important;
+    background: #fff !important;
+    padding: 0 !important;
+  }
+  .cheat-modal {
+    max-width: 100% !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 1050px) {
   .subject-module-cards,

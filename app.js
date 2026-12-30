@@ -28,6 +28,8 @@
     roadmap30Slots: {},
     roadmap30Study: {},
     roadmap30Test: {},
+    writtenDrafts: {},
+    streak: { count: 0, lastDate: '' },
     completedPapers: {},
     collapsedPapers: {},
     completedRules: {},
@@ -287,6 +289,26 @@
     el.hidden = false;
     clearTimeout(el._t);
     el._t = setTimeout(() => { el.hidden = true; }, 3500);
+  }
+
+  function touchStudyStreak() {
+    const today = new Date().toISOString().slice(0, 10);
+    const s = state.streak || { count: 0, lastDate: '' };
+    if (s.lastDate === today) return;
+    const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    state.streak = {
+      count: s.lastDate === yest ? (s.count || 0) + 1 : 1,
+      lastDate: today
+    };
+    renderStreakBadge();
+  }
+
+  function renderStreakBadge() {
+    const el = document.getElementById('streakBadge');
+    if (!el) return;
+    const cnt = (state.streak && state.streak.count) ? state.streak.count : 0;
+    el.textContent = `🔥 ${cnt}d`;
+    el.title = `Daily Study Streak: ${cnt} day(s) in a row!`;
   }
 
   function saveState() {
@@ -1137,11 +1159,13 @@
       stage.innerHTML = '<div class="card empty-state"><p>GK is primarily MCQ + Viva — open the <strong>Viva &amp; Practical</strong> tab for Petrobangla &amp; KUET descriptive GK Q&amp;As!</p></div>';
       return;
     }
+    const drafts = state.writtenDrafts || {};
     stage.innerHTML = `
       <div class="qa-list">
         ${wrs.map((w, idx) => {
-          const isOpen = openWritten[w.id] !== false;
+          const isOpen = openWritten[w.id] === true;
           const isMastered = !!state.masteredWritten[w.id];
+          const draftVal = drafts[w.id] || '';
           return `
             <article class="written-card ${isMastered ? 'mastered' : ''}">
               <div class="mcq-head">
@@ -1154,12 +1178,16 @@
                     <input type="checkbox" data-written-master="${w.id}" ${isMastered ? 'checked' : ''} />
                     Mastered
                   </label>
-                  <button class="btn btn-sm btn-ghost" data-toggle-written="${w.id}">
-                    ${isOpen ? 'Hide Solution' : 'Show Solution'}
+                  <button class="btn btn-sm ${isOpen ? 'btn-ghost' : 'btn-primary'}" data-toggle-written="${w.id}">
+                    ${isOpen ? '🙈 Hide Model Solution' : '👁 Compare Model Solution'}
                   </button>
                 </div>
               </div>
               <div class="written-q">Q${idx + 1}. ${escapeHtml(w.q)}</div>
+              <div class="written-pad-wrap">
+                <label class="small muted">✍️ <strong>Your Handwritten / Code Practice Pad</strong> (auto-saved):</label>
+                <textarea class="written-pad" rows="4" data-written-draft="${w.id}" placeholder="Draft your SQL query, C code, calculation steps, or short note here BEFORE revealing the model answer...">${escapeHtml(draftVal)}</textarea>
+              </div>
               ${isOpen ? `<div class="written-ans-box"><pre>${escapeHtml(w.ans)}</pre></div>` : ''}
             </article>
           `;
@@ -3212,7 +3240,7 @@
       const toggleWr = e.target.closest('[data-toggle-written]');
       if (toggleWr) {
         const id = toggleWr.dataset.toggleWritten;
-        openWritten[id] = openWritten[id] === false ? true : false;
+        openWritten[id] = !openWritten[id];
         renderSubjectModuleWorkspace();
       }
     });
@@ -3307,6 +3335,11 @@
         renderSubjectModuleWorkspace();
         const inp = document.getElementById('modNotesSearchInput');
         if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      } else if (e.target.matches('[data-written-draft]')) {
+        state.writtenDrafts = state.writtenDrafts || {};
+        state.writtenDrafts[e.target.dataset.writtenDraft] = e.target.value;
+        touchStudyStreak();
+        saveState();
       }
     });
 
@@ -3314,6 +3347,40 @@
     const topBtn = document.getElementById('backToTopBtn');
     window.addEventListener('scroll', () => { topBtn.hidden = window.scrollY < 450; });
     topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // Cheat Sheet Modal & Weakest-Chapter Recovery Drill
+    const cheatModal = document.getElementById('cheatSheetModal');
+    const cheatBtn = document.getElementById('cheatSheetBtn');
+    if (cheatBtn && cheatModal) {
+      cheatBtn.addEventListener('click', () => { cheatModal.hidden = false; });
+      document.getElementById('closeCheatSheetModal').addEventListener('click', () => { cheatModal.hidden = true; });
+      document.getElementById('printCheatSheetBtn').addEventListener('click', () => window.print());
+      cheatModal.addEventListener('click', e => { if (e.target === cheatModal) cheatModal.hidden = true; });
+    }
+    const fixWeakBtn = document.getElementById('fixWeakestChapterBtn');
+    if (fixWeakBtn) {
+      fixWeakBtn.addEventListener('click', () => {
+        const wrongIds = Object.keys(state.wrongVault || {});
+        if (wrongIds.length >= 3) {
+          // Find chapter with most mistakes
+          const counts = {};
+          wrongIds.forEach(id => {
+            const q = MCQ_BANK.find(x => x.id === id);
+            if (q) counts[`${q.subject}::${q.topic}`] = (counts[`${q.subject}::${q.topic}`] || 0) + 1;
+          });
+          const topKey = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+          const [subj, topic] = topKey.split('::');
+          const pool = shuffleArr(MCQ_BANK.filter(q => q.subject === subj && q.topic === topic)).slice(0, 10);
+          switchTab('exam');
+          startTimedExam({ title: `🎯 Weak-Chapter Recovery: ${topic} (${pool.length} Qs)`, questions: pool, minutes: 8, negMark: 0.25 });
+        } else {
+          // Launch high-yield Petrobangla/KUET mixed diagnostic 10-Q drill
+          const pool = shuffleArr(MCQ_BANK).slice(0, 10);
+          switchTab('exam');
+          startTimedExam({ title: `🎯 Smart Diagnostic Drill (10 Qs)`, questions: pool, minutes: 8, negMark: 0.25 });
+        }
+      });
+    }
 
     // Language Switcher (EN / বাং)
     const langSwitch = document.getElementById('langSwitch');
@@ -3843,6 +3910,8 @@
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         if (!document.getElementById('noteModal').hidden) closeNoteModal();
+        const cm = document.getElementById('cheatSheetModal');
+        if (cm && !cm.hidden) cm.hidden = true;
         if (!document.getElementById('loginModal').hidden) closeLoginModal();
       }
     });
@@ -3911,6 +3980,7 @@
     normalizeTopics();
     applyTheme();
     applyLanguage();
+    renderStreakBadge();
     if (currentUser === AUTH_ACCOUNT.username) startSessionWatcher();
     if (expiredOnLoad) {
       showToast('🔒 Previous session timed out after 20 min of inactivity. Please sign in again.');

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Petrobangla &amp; KUET — Assistant Programmer (CSE) Complete Prep Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20261230d" />
+  <link rel="stylesheet" href="styles.css?v=20261230e" />
 </head>
 <body>
   <!-- Top Header -->
@@ -19,6 +19,12 @@
       </div>
 
       <div class="topbar-actions">
+        <!-- Last-Day Exam Cheat Sheet Button -->
+        <button class="btn btn-sm btn-ghost" id="cheatSheetBtn" title="5-Minute Last-Day Exam Formula & Trap Cheat Sheet">📋 Cheat Sheet</button>
+
+        <!-- Daily Study Streak Pill -->
+        <span class="streak-pill" id="streakBadge" title="Daily study streak">🔥 0d</span>
+
         <!-- Language Toggle (EN / বাং) -->
         <div class="lang-switch" id="langSwitch" role="group" aria-label="Language Switch">
           <button class="lang-btn active" data-lang="en">EN</button>
@@ -165,10 +171,13 @@
       <div class="card advisor-card" id="smartAdvisorCard">
         <div class="advisor-head">
           <div>
-            <span class="eyebrow">Live Smart Study Advisor</span>
-            <h3>🧠 Personalized Next-Step Suggestions (Based on Your Progress)</h3>
+            <span class="eyebrow" data-i18n="advisorEyebrow">Live Smart Study Advisor</span>
+            <h3 data-i18n="advisorTitle">🧠 Personalized Next-Step Suggestions (Based on Your Progress)</h3>
           </div>
-          <span class="score-pill" id="advisorReadinessBadge">Job Readiness: 0%</span>
+          <div class="qa-right-controls">
+            <button class="btn btn-sm btn-primary" id="fixWeakestChapterBtn">🎯 Fix My Weakest Chapter (10-Q Drill)</button>
+            <span class="score-pill" id="advisorReadinessBadge">Job Readiness: 0%</span>
+          </div>
         </div>
         <div id="advisorList" class="advisor-grid"></div>
       </div>
@@ -679,6 +688,78 @@
     </div>
   </div>
 
+  <!-- Last-Day 5-Minute Master Exam Cheat Sheet Modal (Printable / Save PDF) -->
+  <div class="modal-backdrop" id="cheatSheetModal" hidden>
+    <div class="modal cheat-modal" role="dialog" aria-modal="true" aria-labelledby="cheatModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Last-Night Rapid Revision • Petrobangla (BUET) &amp; KUET AP</span>
+          <h3 id="cheatModalTitle">📋 5-Minute Master Formula &amp; Trap Cheat Sheet (All 5 Subjects)</h3>
+        </div>
+        <div class="qa-right-controls">
+          <button class="btn btn-sm btn-primary" id="printCheatSheetBtn">🖨️ Print / Save PDF</button>
+          <button class="btn-icon" id="closeCheatSheetModal" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="cheat-grid">
+        <section class="cheat-box">
+          <h4>💻 CSE High-Yield Formulas &amp; Traps</h4>
+          <ul>
+            <li><strong>IPv4 Subnetting:</strong> Hosts = <code>2^(32-p) - 2</code> | Block = <code>256 - Mask</code> | /25(128), /26(64), /27(32), /28(16), /29(8), /30(4).</li>
+            <li><strong>Top Ports:</strong> FTP 20/21 • SSH 22 • Telnet 23 • SMTP 25 • DNS 53 • HTTP 80 • POP3 110 • IMAP 143 • HTTPS 443 • MySQL 3306 • RDP 3389 • PG 5432.</li>
+            <li><strong>SQL Order:</strong> <code>FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</code>. <code>NULL = NULL</code> is UNKNOWN (use <code>IS NULL</code>).</li>
+            <li><strong>Normalization:</strong> 1NF Atomic • 2NF No Partial Dep • 3NF No Transitive Dep • BCNF Every LHS is Superkey.</li>
+            <li><strong>OS:</strong> Deadlock-Free Min Res = <code>P(M-1)+1</code> • Belady Anomaly = FIFO only • TLB EMAT = <code>h(T+M) + (1-h)(T+2M)</code> • <code>n</code> fork()s = <code>2^n - 1</code> children.</li>
+            <li><strong>COA &amp; DLD:</strong> Pipeline cycles = <code>k + n - 1</code> • Cache AMAT = <code>Tc + (1-h)Tm</code> • XOR = 4 NAND / 5 NOR • Full Adder = 2 HA + 1 OR.</li>
+            <li><strong>DSA:</strong> Build-Heap = <code>O(n)</code> • Heap Sort = <code>O(n log n)</code>, <code>O(1)</code> space • BST Inorder = Sorted • Dijkstra fails on negative edges • Planar <code>V - E + F = 2</code>.</li>
+          </ul>
+        </section>
+        <section class="cheat-box">
+          <h4>📖 বাংলা (Bangla) ১-নজরে শর্টকাট</h4>
+          <ul>
+            <li><strong>বর্ণমালা মাত্রা:</strong> পূর্ণমাত্রা <code>৩২</code>, অর্ধমাত্রা <code>৮</code>, মাত্রাহীন <code>১০</code> | মৌলিক স্বরধ্বনি <code>৭টি</code> | যুক্তবর্ণ: ক্ষ=ক্+ষ, হ্ম=হ্+ম, জ্ঞ=জ্+ঞ।</li>
+            <li><strong>উপসর্গ:</strong> বাংলা <code>২১</code>, তৎসম <code>২০</code> | উভয় উপসর্গ ৪টি: <strong>আ, সু, বি, নি</strong> ("আসু বিনি")।</li>
+            <li><strong>সমাস ট্রিক:</strong> এবং=দ্বন্দ্ব | যে/ন্যায়/রূপ=কর্মধারয় | সংখ্যা+সমাহার=দ্বিগু | বিভক্তি লোপ=তৎপুরুষ | ভিন্ন অর্থ=বহুব্রীহি | পূর্বপদ অব্যয়=অব্যয়ীভাব।</li>
+            <li><strong>কারক ট্র্যাপ:</strong> তিলে তৈল <em>হয়</em> = অপাদান (উৎপন্ন), তিলে তৈল <em>আছে</em> = অধিকরণ (আধার)! ভীত/বিরত/রক্ষিত = অপাদান!</li>
+            <li><strong>বিরাম চিহ্ন:</strong> কমা/উদ্ধরণ = ১ বলা | সেমিকোলন = দ্বিগুণ | দাঁড়ি/?/!/কোলন/ড্যাস = ১ সেকেন্ড | হাইফেন/ইলেক/বন্ধনী = ০।</li>
+            <li><strong>শুদ্ধ বানান:</strong> মুমূর্ষু, পিপীলিকা, বিভীষিকা, সমীচীন, স্বায়ত্তশাসন, আকাঙ্ক্ষা, ন্যূনতম, রূপায়ণ, সান্ত্বনা, দারিদ্র্য, শুশ্রূষা।</li>
+          </ul>
+        </section>
+        <section class="cheat-box">
+          <h4>✍️ English Golden Grammar Rules</h4>
+          <ul>
+            <li><strong>SVA:</strong> Neither/Either..nor/or → nearer subject | <em>along with/as well as</em> → 1st subject | <em>One of the + Plural N</em> → Singular V | <em>A number of</em> → Plural, <em>The number of</em> → Singular.</li>
+            <li><strong>Tense Traps:</strong> <code>It is high time + S + V2</code> | <code>No sooner had...THAN</code> | <code>Hardly/Scarcely had...WHEN</code> | <code>Lest...should + V1</code> | <code>look forward to / with a view to + V-ing</code>.</li>
+            <li><strong>Conditionals:</strong> 1st (V1 → will V1) | 2nd (V2/were → would V1) | 3rd (had V3 → would have V3) | Inverted: <code>Had I known...</code></li>
+            <li><strong>Non-by Passive:</strong> known <strong>to</strong> • seized <strong>with</strong> • surprised/alarmed <strong>at</strong> • filled <strong>with</strong> • contained <strong>in</strong> • annoyed <strong>with</strong>(person)/<strong>at</strong>(thing).</li>
+            <li><strong>Causative &amp; Subjunctive:</strong> Make/Have/Let + person + <strong>V1</strong> | Get + person + <strong>to V1</strong> | Have/Get + thing + <strong>V3</strong> | Insist/Demand/Suggest + that + S + <strong>bare V1 / be</strong>.</li>
+            <li><strong>Latin Comparatives:</strong> Senior, Junior, Superior, Inferior, Prior, Prefer → ALWAYS <strong>TO</strong> (never "than").</li>
+          </ul>
+        </section>
+        <section class="cheat-box">
+          <h4>🧮 Math Top 15 One-Line Formulas</h4>
+          <ul>
+            <li><strong>Price ↑ R%:</strong> Cut consumption = <code>[R/(100+R)]×100%</code> | <strong>Successive %:</strong> <code>x + y + xy/100</code>.</li>
+            <li><strong>Profit/Loss:</strong> Same SP (+x%, -x%) = ALWAYS <code>(x²/100)% Loss</code> | False Weight = <code>[Error/Given]×100%</code> | Eq. Discount = <code>d₁+d₂ - d₁d₂/100</code>.</li>
+            <li><strong>Interest:</strong> SI = <code>PRT/100</code> | 2-Yr CI−SI = <code>P(R/100)²</code> | n-times at SI: <code>RT = 100(n-1)</code>.</li>
+            <li><strong>Work &amp; Pipes:</strong> Together = <code>ab/(a+b)</code> | 1 In + 1 Out = <code>ab/(b-a)</code> | MDH: <code>M₁D₁H₁ = M₂D₂H₂</code>.</li>
+            <li><strong>Speed/Boat:</strong> <code>km/h × 5/18 = m/s</code> | Equal-dist Avg Speed = <code>2xy/(x+y)</code> | Boat <code>u=(D+U)/2</code>, Stream <code>v=(D-U)/2</code>.</li>
+            <li><strong>Geometry &amp; Clock:</strong> Polygon angles = <code>(n-2)×180°</code> | Diagonals = <code>n(n-3)/2</code> | Clock <code>θ = |30H - 5.5M|</code> | Mirror = <code>11:60 - Time</code> | Venn: <code>Both = A + B - (Total - Neither)</code>.</li>
+          </ul>
+        </section>
+        <section class="cheat-box cheat-box-wide">
+          <h4>🌍 GK — Petrobangla, KUET, Constitution &amp; 2024–2026 Current Affairs</h4>
+          <ul>
+            <li><strong>Petrobangla:</strong> Est. <strong>26 Mar 1972</strong> (PO 27) • <strong>13 Subsidiaries</strong> (BAPEX, BGFCL, SGFL, GTCL, 6 Gas Dist., RPGCL, BCMCL, MGMCL) • 1st Gas Field: <strong>Haripur (1955)</strong> • Largest Reserve: <strong>Titas</strong> • Highest Producer: <strong>Bibiyana</strong> • 1st Offshore: <strong>Sangu</strong> • Recent Oil+Gas: <strong>Sylhet-10</strong> &amp; <strong>Bhola</strong> • LNG: <strong>Moheshkhali FSRU</strong> • Odorant: <strong>Ethyl Mercaptan</strong>.</li>
+            <li><strong>KUET:</strong> Est. 1967 → BIT Khulna 1986 → University <strong>1 Sep 2003</strong> (with RUET, CUET, DUET) • Location: Fulbarigate, Khulna.</li>
+            <li><strong>Constitution (16 Dec 1972):</strong> Art. 1 Republic • 3 Bangla • 7 Supremacy • 17 Free Edu • 27 Equality • 32 Life • 39 Speech • 65 Parliament (300+50) • 102 Writs • 118 EC • 127 CAG • 137 BPSC • 142 Amendment.</li>
+            <li><strong>2024–2026 Recent Affairs:</strong> July Uprising <strong>5 Aug 2024</strong> • Interim Govt Dr. Yunus <strong>8 Aug 2024</strong> • 13th Election <strong>12 Feb 2026</strong> (PM <strong>Tarique Rahman</strong>) • FY 2026–27 Budget <strong>Tk. 9.38 Lakh Cr</strong> (FM Amir Khosru Mahmud Chowdhury) • LDC Graduation deferred to <strong>24 Nov 2029</strong> • BRICS newest full member: <strong>Indonesia (2025)</strong> • Nobel 2024 Physics AI (Hinton/Hopfield), Chem AlphaFold (Hassabis/Jumper), Lit Han Kang, Peace Nihon Hidankyo; 2025 Peace Machado, Lit Krasznahorkai.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
   <!-- Topic Notes Modal -->
   <div class="modal-backdrop" id="noteModal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
@@ -743,6 +824,6 @@
   <script src="rules_and_gaps_complete.js?v=20261230d"></script>
   <script src="roadmap_30_days.js?v=20261230d"></script>
   <script src="i18n.js?v=20261230d"></script>
-  <script src="app.js?v=20261230d"></script>
+  <script src="app.js?v=20261230e"></script>
 </body>
 </html>
