@@ -5742,6 +5742,25 @@
     });
 
     // Timed Mock Exam Events
+    document.querySelectorAll('[data-mega-random]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [cntStr, minStr] = btn.dataset.megaRandom.split(':');
+        const count = Number(cntStr) || 50;
+        const minutes = Number(minStr) || 35;
+        const launch = () => {
+          const allPool = getAllowedMcqs();
+          const picked = pickDynamicQuestions(allPool, count);
+          startTimedExam({
+            title: `🎲 Mega All-Questions Random Exam (${picked.length} Qs)`,
+            questions: picked,
+            minutes,
+            negMark: 0.25,
+            retryFn: launch
+          });
+        };
+        launch();
+      });
+    });
     document.querySelectorAll('[data-preset-exam]').forEach(btn => {
       btn.addEventListener('click', () => {
         const preset = btn.dataset.presetExam;
