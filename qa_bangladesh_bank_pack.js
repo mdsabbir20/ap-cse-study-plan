@@ -501,3 +501,4 @@ if (typeof MCQ_BANK !== 'undefined') {
     }
   );
 }
+

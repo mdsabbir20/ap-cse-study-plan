@@ -194,11 +194,38 @@ const CSE_EASY_LEARN = [
     title: 'BFS, DFS, Dijkstra ও MST (Prim / Kruskal)',
     plain: 'শহর আর রাস্তার মতো নেটওয়ার্ককে Graph বলে। সবচেয়ে কম খরচে বা কম ধাপে যাওয়ার নিয়মই Graph Algorithm।',
     analogy: '🏠 BFS = পানিতে ঢিল ফেললে ঢেউ যেমন চারপাশে লেভেল বাই লেভেল ছড়ায়। DFS = গোলকধাঁধায় একটা রাস্তা শেষ পর্যন্ত গিয়ে ফেরত আসা। MST = সব শহরে কম খরচে বিদ্যুৎ লাইন টানা (কোনো লুপ ছাড়া)।',
+    diagram: `<svg viewBox="0 0 540 135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BFS vs DFS and Shortest Path Graph">
+      <line x1="90" y1="30" x2="45" y2="75" stroke="#64748b" stroke-width="2.5"/>
+      <line x1="90" y1="30" x2="135" y2="75" stroke="#64748b" stroke-width="2.5"/>
+      <line x1="45" y1="75" x2="25" y2="115" stroke="#64748b" stroke-width="2.5"/>
+      <line x1="45" y1="75" x2="72" y2="115" stroke="#64748b" stroke-width="2.5"/>
+      <line x1="135" y1="75" x2="155" y2="115" stroke="#64748b" stroke-width="2.5"/>
+      <circle cx="90" cy="30" r="15" fill="#2563eb"/><text x="90" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">A</text>
+      <circle cx="45" cy="75" r="15" fill="#10b981"/><text x="45" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">B</text>
+      <circle cx="135" cy="75" r="15" fill="#10b981"/><text x="135" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">C</text>
+      <circle cx="25" cy="115" r="14" fill="#f59e0b"/><text x="25" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">D</text>
+      <circle cx="72" cy="115" r="14" fill="#f59e0b"/><text x="72" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">E</text>
+      <circle cx="155" cy="115" r="14" fill="#f59e0b"/><text x="155" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">F</text>
+
+      <rect x="195" y="14" width="335" height="34" rx="7" fill="#dbeafe" stroke="#2563eb"/>
+      <text x="207" y="35" font-size="11" font-weight="700" fill="#1e40af">BFS (Queue • লেভেল বাই লেভেল): A → B → C → D → E → F</text>
+      <rect x="195" y="54" width="335" height="34" rx="7" fill="#dcfce7" stroke="#16a34a"/>
+      <text x="207" y="75" font-size="11" font-weight="700" fill="#166534">DFS (Stack • গভীরে যাও): A → B → D → E → C → F</text>
+      <rect x="195" y="94" width="335" height="32" rx="7" fill="#fef3c7" stroke="#d97706"/>
+      <text x="207" y="114" font-size="11" font-weight="700" fill="#92400e">MST (Prim/Kruskal): ৬টি নোডে ঠিক (6−1) = ৫টি Edge!</text>
+    </svg>`,
     steps:
 `• Unweighted Shortest Path  → BFS (Queue ব্যবহার করে)
 • Weighted (+ve) Shortest   → Dijkstra (Priority Queue / Min-Heap)
 • Negative Edge থাকলে       → Bellman-Ford (Dijkstra ফেল করে!)
-• Minimum Spanning Tree     → Prim / Kruskal (n নোডে n−1 টা edge)`,
+• Minimum Spanning Tree     → Prim / Kruskal (n নোডে n−1 টা edge)
+
+📝 উদাহরণ (Kruskal MST):
+Edges (ওজনসহ): (A-B: 1), (B-C: 2), (A-C: 5), (C-D: 3)
+ধাপ ১: সবচেয়ে ছোট Edge (A-B: 1) নাও
+ধাপ ২: পরের ছোট (B-C: 2) নাও
+ধাপ ৩: (C-D: 3) নাও → ৪টি নোডই যুক্ত! (A-C: 5 নিলে সাইকেল হবে, বাদ!)
+মোট MST ওজন = 1 + 2 + 3 = 6!`,
     shortcut: 'Build-Heap = O(n) | Heap Sort = O(n log n) ও O(1) extra space | Planar Graph: V − E + F = 2।',
     trap: 'Dijkstra অ্যালগরিদম Negative Weight Edge-এ কাজ করে না — তখন Bellman-Ford ব্যবহার করতে হয়!'
   },
@@ -278,11 +305,36 @@ GROUP BY dept HAVING AVG(salary) > 50000;`,
     title: 'ACID Properties — বিকাশ/ব্যাংক ট্রান্সফার দিয়ে বোঝো',
     plain: 'ব্যাংক থেকে টাকা পাঠানোর সময় যেন মাঝপথে কারেন্ট চলে গেলেও টাকা হারিয়ে না যায় — সেই গ্যারান্টিই হলো ACID।',
     analogy: '🏠 তুমি বন্ধুকে ৫০০ টাকা পাঠালে: তোমার থেকে ৫০০ কাটা + বন্ধুর অ্যাকাউন্টে ৫০০ যোগ। দুটোই একসাথে হতে হবে, নইলে কোনোটাও হবে না!',
+    diagram: `<svg viewBox="0 0 540 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ACID Bank Transfer Diagram">
+      <rect x="12" y="14" width="130" height="44" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="77" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">তুমি (A): 1000৳</text>
+      <text x="77" y="50" text-anchor="middle" font-size="10" fill="#dc2626">- 500৳ → 500৳</text>
+      <line x1="146" y1="36" x2="386" y2="36" stroke="#10b981" stroke-width="3"/>
+      <polygon points="386,30 398,36 386,42" fill="#10b981"/>
+      <text x="270" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">Transaction: 500৳ ট্রান্সফার (মোট = 1500৳ স্থির)</text>
+      <rect x="402" y="14" width="126" height="44" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="465" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">বন্ধু (B): 500৳</text>
+      <text x="465" y="50" text-anchor="middle" font-size="10" fill="#059669">+ 500৳ → 1000৳</text>
+
+      <rect x="12" y="74" width="122" height="44" rx="7" fill="#fef3c7" stroke="#d97706"/>
+      <text x="73" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">A: Atomicity</text>
+      <text x="73" y="109" text-anchor="middle" font-size="9.5" fill="#78350f">সব হবে, নইলে Rollback</text>
+      <rect x="144" y="74" width="122" height="44" rx="7" fill="#e0e7ff" stroke="#4f46e5"/>
+      <text x="205" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">C: Consistency</text>
+      <text x="205" y="109" text-anchor="middle" font-size="9.5" fill="#312e81">আগে ও পরে মোট 1500৳</text>
+      <rect x="276" y="74" width="122" height="44" rx="7" fill="#f3e8ff" stroke="#9333ea"/>
+      <text x="337" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#6b21a8">I: Isolation</text>
+      <text x="337" y="109" text-anchor="middle" font-size="9.5" fill="#581c87">অন্যরা মাঝপথে দেখবে না</text>
+      <rect x="408" y="74" width="120" height="44" rx="7" fill="#dcfce7" stroke="#16a34a"/>
+      <text x="468" y="93" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">D: Durability</text>
+      <text x="468" y="109" text-anchor="middle" font-size="9.5" fill="#14532d">Commit হলে স্থায়ী সেভ</text>
+    </svg>`,
     steps:
-`• A (Atomicity)   = All or Nothing (হয় পুরোটাই হবে, নইলে কিছুই না)
-• C (Consistency) = মোট টাকা আগে ও পরে সমান থাকবে (নিয়ম ভাঙবে না)
-• I (Isolation)   = ২ জন একসাথে টাকা তুললেও একে অপরকে ঝামেলা করবে না
-• D (Durability)  = একবার Success হলে কারেন্ট গেলেও ডেটা মুছবে না`,
+`📝 উদাহরণ (ধাপ বাই ধাপ):
+ধাপ ১: A থেকে 500৳ কাটা হলো (A = 500৳)
+ধাপ ২: হঠাৎ সার্ভার ক্র্যাশ! B-তে টাকা যোগ হলো না!
+→ Atomicity-র কারণে Rollback হবে: A আবার 1000৳ ফেরত পাবে!
+ধাপ ৩: দুটোই সফল হয়ে COMMIT হলে → Durability নিশ্চিত করবে ডেটা ডিস্কে স্থায়ী সেভ হয়েছে।`,
     shortcut: 'A = All/Nothing | C = Valid State | I = No Interference | D = Permanent after Commit।',
     trap: 'DELETE = Rollback করা যায় (DML), TRUNCATE = সব row একবারে মুছে দেয়, Rollback করা যায় না (DDL), DROP = পুরো টেবিলই গায়েব (DDL)!'
   },
@@ -375,13 +427,29 @@ GROUP BY dept HAVING AVG(salary) > 50000;`,
     title: 'OSI 7 Layers, TCP vs UDP ও Top Port Numbers',
     plain: 'এক কম্পিউটার থেকে আরেক কম্পিউটারে ডেটা যাওয়ার ৭টি ধাপ হলো OSI Model।',
     analogy: '🏠 মনে রাখার বাংলা ছড়া (নিচ থেকে উপরে L1→L7): "পাখি ডালে নেচে টুপ করে সাদা পাতা আনলো" = Physical, Data Link, Network, Transport, Session, Presentation, Application!',
+    diagram: `<svg viewBox="0 0 540 165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OSI 7 Layers and TCP 3-Way Handshake">
+      <rect x="8" y="8" width="250" height="20" rx="4" fill="#6366f1"/><text x="133" y="22" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">L7 Application (HTTP, DNS, SMTP)</text>
+      <rect x="8" y="30" width="250" height="20" rx="4" fill="#8b5cf6"/><text x="133" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">L6 Presentation (SSL/TLS, Encrypt)</text>
+      <rect x="8" y="52" width="250" height="20" rx="4" fill="#a855f7"/><text x="133" y="66" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">L5 Session (Login Session)</text>
+      <rect x="8" y="74" width="250" height="20" rx="4" fill="#ec4899"/><text x="133" y="88" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">L4 Transport → Segment (TCP/UDP)</text>
+      <rect x="8" y="96" width="250" height="20" rx="4" fill="#f59e0b"/><text x="133" y="110" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">L3 Network → Packet (Router, IP)</text>
+      <rect x="8" y="118" width="250" height="20" rx="4" fill="#10b981"/><text x="133" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">L2 Data Link → Frame (Switch, MAC)</text>
+      <rect x="8" y="140" width="250" height="20" rx="4" fill="#3b82f6"/><text x="133" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">L1 Physical → Bits (Hub, Cable)</text>
+
+      <rect x="274" y="10" width="256" height="148" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+      <text x="402" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">TCP 3-Way Handshake</text>
+      <rect x="288" y="42" width="60" height="24" rx="5" fill="#2563eb"/><text x="318" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Client</text>
+      <rect x="456" y="42" width="60" height="24" rx="5" fill="#10b981"/><text x="486" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Server</text>
+      <line x1="350" y1="80" x2="452" y2="80" stroke="#2563eb" stroke-width="2"/><text x="401" y="75" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">1. SYN →</text>
+      <line x1="452" y1="108" x2="350" y2="108" stroke="#10b981" stroke-width="2"/><text x="401" y="103" text-anchor="middle" font-size="10" font-weight="700" fill="#065f46">← 2. SYN-ACK</text>
+      <line x1="350" y1="136" x2="452" y2="136" stroke="#7c3aed" stroke-width="2"/><text x="401" y="131" text-anchor="middle" font-size="10" font-weight="700" fill="#5b21b6">3. ACK → (Connected!)</text>
+    </svg>`,
     steps:
-`• L1 Physical   → Bits    (Hub, Repeater)
-• L2 Data Link  → Frame   (Switch, Bridge — MAC Address)
-• L3 Network    → Packet  (Router — IP Address)
-• L4 Transport  → Segment (TCP/UDP — Port Number)
-• TCP = ফোন কল (নির্ভরযোগ্য, 3-Way Handshake: SYN → SYN-ACK → ACK)
-• UDP = চিঠি ছুড়ে দেওয়া (খুব দ্রুত, ভিডিও/গেম/DNS-এ চলে)`,
+`📝 উদাহরণ (পরীক্ষার প্রশ্ন):
+প্রশ্ন: Switch কোন লেয়ারে কাজ করে এবং কোন অ্যাড্রেস দেখে?
+উত্তর: L2 (Data Link Layer) → MAC Address দেখে Frame পাঠায়!
+প্রশ্ন: Router কোন লেয়ারে? → L3 (Network Layer) → IP Address দেখে Packet পাঠায়!
+• TCP = ফোন কল (নির্ভরযোগ্য, ক্রম ঠিক থাকে) | UDP = দ্রুত (ভিডিও/গেম/DNS)`,
     shortcut: 'Top Ports: FTP 20/21 • SSH 22 • Telnet 23 • SMTP 25 • DNS 53 • HTTP 80 • HTTPS 443 • MySQL 3306।',
     trap: 'ARP = IP থেকে MAC বের করে | DNS = ডোমেইন নাম থেকে IP বের করে | DHCP = অটোমেটিক IP দেয়।'
   },
@@ -393,11 +461,31 @@ GROUP BY dept HAVING AVG(salary) > 50000;`,
     title: 'Logic Gates, 2\'s Complement ও Flip-Flop',
     plain: 'কম্পিউটারের ভেতরে সব কাজ হয় 0 (OFF) আর 1 (ON) দিয়ে। Logic Gate হলো সেই 0-1 এর সুইচ।',
     analogy: '🏠 AND গেট = সিরিজ সুইচ (সবগুলো ON হলেই লাইট জ্বলবে)। OR গেট = প্যারালাল সুইচ (যেকোনো ১টা ON হলেই জ্বলবে)। XOR = দুটো ভিন্ন হলে 1, একই হলে 0!',
+    diagram: `<svg viewBox="0 0 540 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logic Gates and 2s Complement Trick">
+      <rect x="10" y="10" width="122" height="50" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+      <text x="71" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">AND (A·B)</text>
+      <text x="71" y="48" text-anchor="middle" font-size="10" fill="#1e3a8a">দুটোই 1 হলে → 1</text>
+      <rect x="142" y="10" width="122" height="50" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+      <text x="203" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">OR (A+B)</text>
+      <text x="203" y="48" text-anchor="middle" font-size="10" fill="#14532d">যেকোনো 1 হলে → 1</text>
+      <rect x="274" y="10" width="122" height="50" rx="8" fill="#fef3c7" stroke="#d97706"/>
+      <text x="335" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">XOR (A⊕B)</text>
+      <text x="335" y="48" text-anchor="middle" font-size="10" fill="#78350f">ভিন্ন হলে 1, সমান 0</text>
+      <rect x="406" y="10" width="124" height="50" rx="8" fill="#f3e8ff" stroke="#9333ea"/>
+      <text x="468" y="30" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6b21a8">Universal Gates</text>
+      <text x="468" y="48" text-anchor="middle" font-size="10" fill="#581c87">NAND এবং NOR!</text>
+
+      <rect x="10" y="72" width="520" height="48" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="22" y="92" font-size="11.5" font-weight="700" fill="#0f172a">⚡ 2's Complement ১-সেকেন্ড শর্টকাট (উদাহরণ: 010100):</text>
+      <text x="22" y="110" font-size="11" fill="#dc2626" font-weight="700">বামের 010 উল্টে → 101</text>
+      <text x="175" y="110" font-size="11" fill="#059669" font-weight="700">| ডানের ১ম '1' পর্যন্ত (100) অপরিবর্তিত → উত্তর: 101100!</text>
+    </svg>`,
     steps:
-`• Universal Gates: NAND ও NOR (এগুলো দিয়ে সব গেট বানানো যায়!)
-• 2's Complement (নেগেটিভ সংখ্যা বানানো):
-  ডান দিক থেকে ১ম '1' পর্যন্ত যা আছে তাই রাখো, বাকি বামের সব বিট উল্টে দাও!
-  যেমন: 010100 → ডানের 100 ঠিক থাকবে, বামের 010 উল্টে 101 ⇒ 101100!`,
+`📝 উদাহরণ (De Morgan ও 2's Complement):
+1) (-6) কে 4-bit 2's Complement-এ লেখো:
+   • +6 = 0110
+   • ডানের ১ম '1' (10) রেখে বামের 01 উল্টে দাও → 1010 = -6!
+2) K-Map: ২টি, ৪টি বা ৮টি পাশাপাশি '1' মিলে গ্রুপ হয় (2ⁿ আকারে)।`,
     shortcut: 'XOR বানাতে লাগে: 4টি NAND বা 5টি NOR | Full Adder = 2 Half Adder + 1 OR | n-bit Ripple Counter = 2ⁿ states।',
     trap: 'De Morgan\'s Law: (A + B)\' = A\' · B\' এবং (A · B)\' = A\' + B\' ("লাইন ভাঙো, চিহ্ন বদলাও!")।'
   },
@@ -409,11 +497,26 @@ GROUP BY dept HAVING AVG(salary) > 50000;`,
     title: 'Cache Memory, Pipelining ও RISC vs CISC',
     plain: 'CPU অনেক দ্রুত, কিন্তু RAM ধীর — তাই মাঝে ছোট অতি-দ্রুত মেমোরি থাকে যার নাম Cache। আর একসাথে অনেক কাজ লাইন ধরে করাই Pipelining।',
     analogy: '🏠 Cache = পড়ার টেবিলের ওপর রাখা নোটবুক (আলমারি/RAM থেকে বারবার আনতে হয় না)। Pipelining = লন্ড্রিতে ১ম কাপড় শুকানোর সময়ই ২য় কাপড় ধোয়া শুরু করা!',
+    diagram: `<svg viewBox="0 0 540 135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Memory Hierarchy and 5-Stage Pipeline">
+      <text x="12" y="20" font-size="11.5" font-weight="700" fill="#1e293b">মেমোরি স্পিড ক্রম (দ্রুততম → ধীরতম):</text>
+      <rect x="10" y="28" width="94" height="32" rx="6" fill="#10b981"/><text x="57" y="48" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Register</text>
+      <rect x="114" y="28" width="94" height="32" rx="6" fill="#22c55e"/><text x="161" y="48" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">L1/L2 Cache</text>
+      <rect x="218" y="28" width="94" height="32" rx="6" fill="#3b82f6"/><text x="265" y="48" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">RAM</text>
+      <rect x="322" y="28" width="94" height="32" rx="6" fill="#f59e0b"/><text x="369" y="48" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">SSD</text>
+      <rect x="426" y="28" width="104" height="32" rx="6" fill="#ef4444"/><text x="478" y="48" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">HDD (সবচেয়ে বড়)</text>
+
+      <text x="12" y="84" font-size="11.5" font-weight="700" fill="#1e293b">5-Stage Pipeline (IF → ID → EX → MEM → WB):</text>
+      <rect x="10" y="92" width="70" height="28" rx="5" fill="#6366f1"/><text x="45" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">I1: IF</text>
+      <rect x="84" y="92" width="70" height="28" rx="5" fill="#8b5cf6"/><text x="119" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">I1:ID | I2:IF</text>
+      <rect x="158" y="92" width="84" height="28" rx="5" fill="#ec4899"/><text x="200" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">I1:EX | I2:ID</text>
+      <rect x="246" y="92" width="284" height="28" rx="5" fill="#dcfce7" stroke="#16a34a"/>
+      <text x="388" y="110" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">মোট সময় = (k + n − 1) = (5 + 10 − 1) = 14 cycles!</text>
+    </svg>`,
     steps:
-`• Speed ক্রম: Register > L1 Cache > L2 Cache > RAM > SSD > HDD
-• Cache AMAT (গড় সময়) = Tc + (1 − h) × Tm   [h = Hit rate]
-• k-stage Pipeline-এ n টি নির্দেশের সময় = (k + n − 1) cycles
-• যেমন: 5-stage pipeline-এ 10টি নির্দেশ = 5 + 10 − 1 = 14 cycles!`,
+`📝 উদাহরণ (Cache AMAT অঙ্ক):
+ধরো Cache Hit Rate h = 90% (0.9), Cache সময় Tc = 2ns, RAM সময় Tm = 20ns।
+• সূত্র: AMAT = Tc + (1 − h) × Tm
+• হিসাব: 2 + (1 − 0.9) × 20 = 2 + 0.1 × 20 = 2 + 2 = 4 ns!`,
     shortcut: 'RISC = সহজ ও ফিক্সড-সাইজ নির্দেশ, বেশি Register, পাইপলাইনিং সহজ | CISC = জটিল ও ভিন্ন সাইজের নির্দেশ।',
     trap: 'Temporal Locality = একই ডেটা আবার লাগবে (লুপ) | Spatial Locality = পাশের ডেটা লাগবে (Array)।'
   },
@@ -425,13 +528,39 @@ GROUP BY dept HAVING AVG(salary) > 50000;`,
     title: 'OOP-এর ৪ স্তম্ভ (Encapsulation, Inheritance, Polymorphism, Abstraction)',
     plain: 'বাস্তব জগতের বস্তুর মতো কোড সাজানোর নিয়মই Object-Oriented Programming (OOP)।',
     analogy: '🏠 Class = বাড়ির নকশা (Blueprint)। Object = আসল বাড়ি। ১টা নকশা দিয়ে ১০০টা বাড়ি বানানো যায়!',
+    diagram: `<svg viewBox="0 0 540 125" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OOP 4 Pillars Diagram">
+      <rect x="10" y="12" width="122" height="100" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="71" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">Encapsulation</text>
+      <text x="71" y="56" text-anchor="middle" font-size="10" fill="#1e3a8a">💊 ক্যাপসুল</text>
+      <text x="71" y="76" text-anchor="middle" font-size="9.5" fill="#1e3a8a">private data +</text>
+      <text x="71" y="92" text-anchor="middle" font-size="9.5" fill="#1e3a8a">getter/setter</text>
+
+      <rect x="142" y="12" width="122" height="100" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="203" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">Inheritance</text>
+      <text x="203" y="56" text-anchor="middle" font-size="10" fill="#14532d">🌳 Parent → Child</text>
+      <text x="203" y="76" text-anchor="middle" font-size="9.5" fill="#14532d">extends দিয়ে</text>
+      <text x="203" y="92" text-anchor="middle" font-size="9.5" fill="#14532d">Code Reuse</text>
+
+      <rect x="274" y="12" width="124" height="100" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="336" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">Polymorphism</text>
+      <text x="336" y="56" text-anchor="middle" font-size="10" fill="#78350f">🎭 এক নাম বহু রূপ</text>
+      <text x="336" y="76" text-anchor="middle" font-size="9.5" fill="#78350f">Overload (Compile)</text>
+      <text x="336" y="92" text-anchor="middle" font-size="9.5" fill="#78350f">Override (Run)</text>
+
+      <rect x="408" y="12" width="122" height="100" rx="9" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+      <text x="469" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6b21a8">Abstraction</text>
+      <text x="469" y="56" text-anchor="middle" font-size="10" fill="#581c87">🚗 স্টিয়ারিং দেখানো</text>
+      <text x="469" y="76" text-anchor="middle" font-size="9.5" fill="#581c87">ভেতরের জটিলতা</text>
+      <text x="469" y="92" text-anchor="middle" font-size="9.5" fill="#581c87">লুকানো (Interface)</text>
+    </svg>`,
     steps:
-`• Encapsulation = ক্যাপসুলের ভেতর ওষুধ লুকানো (private ডেটা + public getter/setter)
-• Abstraction   = গাড়ির স্টিয়ারিং দেখানো, ইঞ্জিনের জটিলতা লুকানো (Interface/Abstract class)
-• Inheritance   = বাবার সম্পত্তি ছেলের পাওয়া (Code reuse: extends)
-• Polymorphism  = একই নামের ভিন্ন আচরণ:
-  - Overloading (Compile-time): একই ক্লাসে, ভিন্ন parameter
-  - Overriding  (Run-time): Child ক্লাসে, একই signature!`,
+`📝 কোড উদাহরণ (Overloading বনাম Overriding):
+// Overloading (একই ক্লাসে, ভিন্ন Parameter → Compile-time):
+int add(int a, int b) { return a + b; }
+int add(int a, int b, int c) { return a + b + c; }
+
+// Overriding (Child ক্লাসে, একই Signature → Run-time):
+class Dog extends Animal { void sound() { print("Bark"); } }`,
     shortcut: 'Overloading = Compile-time (Static) | Overriding = Run-time (Dynamic) — পরীক্ষায় সবচেয়ে বেশি আসে!',
     trap: 'Java-তে Multiple Inheritance ক্লাস দিয়ে করা যায় না (Diamond Problem), কিন্তু Interface দিয়ে করা যায়!'
   },
@@ -443,12 +572,23 @@ GROUP BY dept HAVING AVG(salary) > 50000;`,
     title: 'SDLC (Waterfall vs Agile), Cohesion/Coupling ও Testing',
     plain: 'সফটওয়্যার বানানোর ধাপগুলোকে SDLC বলে। আর সফটওয়্যার ভালো কি না তা যাচাই করাই Testing।',
     analogy: '🏠 ভালো ডিজাইন = High Cohesion (নিজের টিমের ভেতর মিল বেশি) + Low Coupling (অন্য টিমের ওপর নির্ভরতা কম)!',
+    diagram: `<svg viewBox="0 0 540 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Good Software Design and Testing Pyramid">
+      <rect x="10" y="14" width="252" height="92" rx="9" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+      <text x="136" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">✅ সেরা ডিজাইন সূত্র</text>
+      <rect x="24" y="48" width="106" height="44" rx="6" fill="#10b981"/><text x="77" y="67" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">HIGH Cohesion</text><text x="77" y="83" text-anchor="middle" font-size="9" fill="#ecfdf5">নিজের ভেতর একতা</text>
+      <rect x="142" y="48" width="106" height="44" rx="6" fill="#2563eb"/><text x="195" y="67" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">LOW Coupling</text><text x="195" y="83" text-anchor="middle" font-size="9" fill="#dbeafe">অন্যের ওপর কম নির্ভর</text>
+
+      <rect x="278" y="14" width="252" height="92" rx="9" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+      <text x="404" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">🧪 Testing ধরন</text>
+      <text x="292" y="58" font-size="10.5" font-weight="700" fill="#1e293b">• Black-Box: কোড না দেখে Input/Output</text>
+      <text x="292" y="76" font-size="10.5" font-weight="700" fill="#1e293b">• White-Box: কোডের ভেতরের লজিক চেক</text>
+      <text x="292" y="94" font-size="10.5" font-weight="700" fill="#4f46e5">• Regression: নতুন ফিচারে পুরনো ভাঙলো?</text>
+    </svg>`,
     steps:
-`• Waterfall = ধাপে ধাপে (Requirement বদলানো কঠিন)
-• Agile/Scrum = ২–৪ সপ্তাহের ছোট Sprint (Requirement বদলানো সহজ)
-• Black-Box Testing = ভেতরের কোড না দেখে শুধু Input/Output চেক
-• White-Box Testing = ভেতরের কোড/লজিক/লাইন দেখে চেক
-• Regression Testing = নতুন কোড যোগ করার পর পুরোনো ফিচার ভাঙলো কি না চেক!`,
+`📝 উদাহরণ (পরীক্ষার কমন প্রশ্ন):
+• Requirement বারবার বদলালে কোন মডেল ভালো? → Agile / Scrum (২-৪ সপ্তাহের Sprint)!
+• Requirement একদম স্থির থাকলে? → Waterfall Model!
+• Unit Testing → Integration Testing → System Testing → Acceptance (UAT) Testing।`,
     shortcut: 'Good Software Design = HIGH Cohesion + LOW Coupling (সবসময় মনে রাখো!)।',
     trap: 'Verification = "আমরা কি ঠিকভাবে বানাচ্ছি?" (Review/Static) | Validation = "আমরা কি সঠিক জিনিসটা বানাচ্ছি?" (Testing/Dynamic)।'
   },
@@ -510,12 +650,25 @@ GROUP BY dept HAVING AVG(salary) > 50000;`,
     title: 'Logic, Contrapositive, Equivalence vs POSET ও Pigeonhole',
     plain: 'কম্পিউটার সায়েন্সের যুক্তি (Logic), সেট-রিলেশন ও গ্রাফ গণনার ভিত্তি হলো Discrete Math।',
     analogy: '🏠 Pigeonhole Principle = ১০টা খাঁচায় ১১টা কবুতর রাখলে অন্তত ১টা খাঁচায় ২টা কবুতর থাকতেই হবে!',
+    diagram: `<svg viewBox="0 0 540 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Discrete Math Logic and Relations">
+      <rect x="10" y="12" width="252" height="96" rx="9" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+      <text x="136" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">Logic Implication (p → q)</text>
+      <text x="24" y="56" font-size="11" font-weight="700" fill="#059669">✅ সমান: ¬q → ¬p (Contrapositive)</text>
+      <text x="24" y="76" font-size="11" font-weight="700" fill="#059669">✅ সমান: ¬p ∨ q</text>
+      <text x="24" y="96" font-size="10.5" fill="#dc2626">❌ সমান নয়: q → p (Converse)</text>
+
+      <rect x="278" y="12" width="252" height="96" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="404" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Equivalence বনাম POSET</text>
+      <text x="292" y="56" font-size="11" font-weight="700" fill="#1e40af">• Equivalence = R + S + T</text>
+      <text x="292" y="74" font-size="10" fill="#475569">  (Reflexive, Symmetric, Transitive)</text>
+      <text x="292" y="94" font-size="11" font-weight="700" fill="#9333ea">• POSET = R + Anti-S + T</text>
+    </svg>`,
     steps:
-`• p → q ≡ ¬p ∨ q  (মূল সূত্র!)
-• Contrapositive: ¬q → ¬p (এটাই একমাত্র p → q এর সমান!)
-• Equivalence Relation = Reflexive + Symmetric + Transitive (RST)
-• Partial Order (POSET) = Reflexive + Antisymmetric + Transitive (RAT)
-• Planar Graph (Euler): V − E + F = 2 | Handshaking: Σdeg(v) = 2E`,
+`📝 উদাহরণ (Pigeonhole ও Euler):
+1) একটি ক্লাসে কতজন ছাত্র থাকলে অন্তত ২ জনের জন্মমাস একই হবে?
+   → মাস আছে ১২টি (খাঁচা)। তাই ১২ + ১ = ১৩ জন ছাত্র থাকলেই নিশ্চিত ২ জনের জন্মমাস এক!
+2) একটি Planar Graph-এ V = 6, E = 9 হলে Faces (F) কত?
+   → V − E + F = 2 ⇒ 6 − 9 + F = 2 ⇒ F = 5!`,
     shortcut: 'n উপাদানের সেটে: মোট Subset = 2ⁿ | মোট Relation = 2^(n²) | Complete Graph Kₙ-এ Edge = n(n−1)/2।',
     trap: 'p → q এর সমান হলো Contrapositive (¬q → ¬p), কখনোই Converse (q → p) বা Inverse (¬p → ¬q) নয়!'
   },
@@ -527,11 +680,30 @@ GROUP BY dept HAVING AVG(salary) > 50000;`,
     title: 'Symmetric vs Asymmetric, Hashing, Digital Signature ও SQLi',
     plain: 'হ্যাকারের হাত থেকে ডেটা লুকানো (Encryption) এবং আসল প্রেরক চেনার (Signature) প্রযুক্তিই Cyber Security।',
     analogy: '🏠 Symmetric (AES) = একই চাবি দিয়ে তালা মারা ও খোলা। Asymmetric (RSA) = তালা (Public Key) সবাইকে দেওয়া, কিন্তু চাবি (Private Key) শুধু তোমার কাছে!',
+    diagram: `<svg viewBox="0 0 540 125" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Symmetric vs Asymmetric Encryption and Digital Signature">
+      <rect x="10" y="12" width="166" height="100" rx="9" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <text x="93" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">Symmetric (AES)</text>
+      <text x="93" y="56" text-anchor="middle" font-size="11" fill="#1e3a8a">🔑 ১টাই গোপন চাবি</text>
+      <text x="93" y="76" text-anchor="middle" font-size="10" fill="#1e3a8a">Encrypt ও Decrypt</text>
+      <text x="93" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#059669">খুব দ্রুত (বড় ফাইল)</text>
+
+      <rect x="186" y="12" width="168" height="100" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+      <text x="270" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">Asymmetric (RSA)</text>
+      <text x="270" y="56" text-anchor="middle" font-size="11" fill="#14532d">🔓 Public + 🔐 Private</text>
+      <text x="270" y="76" text-anchor="middle" font-size="10" fill="#14532d">গোপন মেসেজ: Receiver-এর</text>
+      <text x="270" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">Public Key দিয়ে Lock!</text>
+
+      <rect x="364" y="12" width="166" height="100" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="447" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">Digital Signature</text>
+      <text x="447" y="56" text-anchor="middle" font-size="10.5" fill="#78350f">✍️ Sign: Sender Private</text>
+      <text x="447" y="76" text-anchor="middle" font-size="10.5" fill="#78350f">✅ Verify: Sender Public</text>
+      <text x="447" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">Hash (SHA-256) একমুখী!</text>
+    </svg>`,
     steps:
-`• Confidentiality (গোপনীয়তা): Receiver-এর Public Key দিয়ে encrypt
-• Digital Signature (সত্যতা): Sender-এর PRIVATE Key দিয়ে hash encrypt → Receiver Sender-এর PUBLIC Key দিয়ে verify করে!
-• Hashing (SHA-256): একমুখী (One-way) — কখনো ডিক্রিপ্ট করা যায় না!
-• SQL Injection (' OR 1=1 --) ঠেকানোর সেরা উপায় = Prepared Statements / Parameterized Queries`,
+`📝 উদাহরণ (SQL Injection অ্যাটাক ও প্রতিরোধ):
+• অ্যাটাক ইনপুট: ' OR '1'='1' --
+• অনিরাপদ কোয়েরি: SELECT * FROM users WHERE pass = '' OR '1'='1' --' (পাসওয়ার্ড ছাড়াই লগইন!)
+• সমাধান: Prepared Statements / Parameterized Queries ব্যবহার করা!`,
     shortcut: 'Symmetric = AES/DES (দ্রুত) | Asymmetric = RSA/ECC (নিরাপদ চাবি আদান-প্রদান) | Hash = SHA-256 (একমুখী)।',
     trap: 'HTTP 401 = লগইন করা নেই (Unauthorized/Unauthenticated) | HTTP 403 = লগইন আছে কিন্তু পারমিশন নেই (Forbidden)!'
   },
@@ -543,10 +715,22 @@ GROUP BY dept HAVING AVG(salary) > 50000;`,
     title: 'HTTP Methods, Status Codes, REST vs SOAP ও Cookie vs JWT',
     plain: 'ব্রাউজার আর সার্ভার কীভাবে কথা বলে — তার নিয়ম হলো HTTP ও REST API।',
     analogy: '🏠 REST API = রেস্টুরেন্টের ওয়েটার। তুমি অর্ডার (Request) দাও, ওয়েটার রান্নাঘর (Server) থেকে খাবার (JSON Response) এনে দেয়!',
+    diagram: `<svg viewBox="0 0 540 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="REST API Client Server Flow">
+      <rect x="10" y="18" width="112" height="50" rx="8" fill="#2563eb"/><text x="66" y="40" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Browser / App</text><text x="66" y="56" text-anchor="middle" font-size="9.5" fill="#dbeafe">(Client)</text>
+      <line x1="126" y1="32" x2="408" y2="32" stroke="#10b981" stroke-width="2.5"/><polygon points="408,26 420,32 408,38" fill="#10b981"/>
+      <text x="268" y="24" text-anchor="middle" font-size="10.5" font-weight="700" fill="#059669">HTTP Request: GET / POST / PUT / DELETE</text>
+      <line x1="416" y1="56" x2="134" y2="56" stroke="#6366f1" stroke-width="2.5"/><polygon points="134,50 122,56 134,62" fill="#6366f1"/>
+      <text x="268" y="72" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4f46e5">JSON Response + Status (200 / 201 / 401 / 404)</text>
+      <rect x="422" y="18" width="108" height="50" rx="8" fill="#10b981"/><text x="476" y="40" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">REST Server</text><text x="476" y="56" text-anchor="middle" font-size="9.5" fill="#ecfdf5">(Stateless)</text>
+
+      <rect x="10" y="84" width="520" height="28" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="270" y="102" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">2xx = OK | 3xx = Redirect | 4xx = Client ভুল (401/403/404) | 5xx = Server ভুল (500)</text>
+    </svg>`,
     steps:
-`• GET = ডেটা আনা (Read) | POST = নতুন তৈরি (Create) | PUT = পুরো আপডেট | PATCH = আংশিক আপডেট | DELETE = মুছে ফেলা
-• Status Codes: 200 OK • 201 Created • 301 Redirect • 400 Bad Request • 401 Unauthorized • 403 Forbidden • 404 Not Found • 500 Server Error
-• Idempotent Methods (বারবার চালালেও একই ফল): GET, PUT, DELETE (POST নয়!)`,
+`📝 উদাহরণ (Idempotent বনাম Non-Idempotent):
+• GET /user/5 (১০ বার কল করলেও একই ফল) → Idempotent ✅
+• DELETE /user/5 বা PUT /user/5 → Idempotent ✅
+• POST /order (২ বার কল করলে ২টি অর্ডার তৈরি হয়ে যাবে!) → Non-Idempotent ❌`,
     shortcut: 'REST = হালকা JSON, Stateless, দ্রুত | SOAP = ভারী XML | JWT = Stateless Token (Header.Payload.Signature)।',
     trap: 'Session সার্ভারের মেমোরিতে থাকে, Cookie ব্রাউজারে থাকে, আর JWT (JSON Web Token) সম্পূর্ণ Stateless!'
   }
