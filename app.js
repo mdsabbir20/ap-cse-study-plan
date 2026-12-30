@@ -4,16 +4,88 @@
   const SESSION_LAST_ACTIVE_KEY = 'ap_cse_last_active_v1';
   const SESSION_TIMEOUT_MS = 20 * 60 * 1000; // 20 minutes inactivity auto-logout
   const LEGACY_KEY = 'ap_cse_study_plan_v1';
-  const AUTH_ACCOUNT = {
-    username: 'sabbir',
-    aliases: ['sabbir', 'mdsabbir20', 's.sabbirhossain18@gmail.com'],
-    displayName: 'Sabbir Hossain',
-    // SHA-256 of "sabbir::<password>" (exact & case-insensitive — zero plaintext password in repo)
-    passHashes: [
-      '9341cc381c939a90d519e20a0530be5af5b2d4fd398abc7350c77ad7bf394653',
-      '6ee4d7b9117b5cfaf8caed724431f1232aab53759a1cc746cf82a8efe5e14de6'
-    ]
-  };
+  const AUTH_ACCOUNTS = [
+    {
+      username: 'sabbir',
+      aliases: ['sabbir', 'mdsabbir20', 's.sabbirhossain18@gmail.com'],
+      displayName: 'Sabbir Hossain',
+      nonItOnly: false,
+      allowedSubjects: null,
+      // SHA-256 of "sabbir::<password>" (exact & case-insensitive — zero plaintext password in repo)
+      passHashes: [
+        '9341cc381c939a90d519e20a0530be5af5b2d4fd398abc7350c77ad7bf394653',
+        '6ee4d7b9117b5cfaf8caed724431f1232aab53759a1cc746cf82a8efe5e14de6'
+      ]
+    },
+    {
+      username: 'mithun',
+      aliases: ['mithun', 'mithunkumar', 'mithun.kumar', 'mithun_kumar'],
+      displayName: 'Mithun Kumar',
+      nonItOnly: true,
+      allowedSubjects: ['Bangla', 'English', 'Math', 'GK'],
+      // SHA-256 of "mithun::<password>" (exact & case-insensitive — zero plaintext password in repo)
+      passHashes: [
+        '2864d6827fecf00b22d0eeafa72ae11c02aac974b163b5a50c85aeb366415d67',
+        '8498d38e98112688c50358162e26ffaa4205ea729497dcb6ba39f0ac6aa5b755'
+      ]
+    }
+  ];
+
+  function getAccountByUsername(username) {
+    return AUTH_ACCOUNTS.find(a => a.username === username) || null;
+  }
+
+  function getCurrentAccount() {
+    return getAccountByUsername(currentUser);
+  }
+
+  function isAuthenticated() {
+    return Boolean(getCurrentAccount());
+  }
+
+  function isNonItOnly() {
+    const acc = getCurrentAccount();
+    return Boolean(acc && acc.nonItOnly);
+  }
+
+  function isSubjectAllowed(subj) {
+    const acc = getCurrentAccount();
+    if (!acc || !acc.allowedSubjects) return true;
+    return acc.allowedSubjects.includes(subj);
+  }
+
+  function getAllowedSubjects() {
+    return SUBJECT_MODULES.filter(m => isSubjectAllowed(m.id));
+  }
+
+  function getAllowedMcqs() {
+    return isNonItOnly() ? MCQ_BANK.filter(q => isSubjectAllowed(q.subject)) : MCQ_BANK;
+  }
+
+  function getAllowedWritten() {
+    return isNonItOnly() ? WRITTEN_QA_BANK.filter(w => isSubjectAllowed(w.subject)) : WRITTEN_QA_BANK;
+  }
+
+  function getAllowedFlashcards() {
+    return isNonItOnly() ? FAST_FLASHCARDS.filter(c => isSubjectAllowed(c.subject)) : FAST_FLASHCARDS;
+  }
+
+  function getAllowedNotes() {
+    return isNonItOnly() ? DEEP_NOTES.filter(n => isSubjectAllowed(n.subject)) : DEEP_NOTES;
+  }
+
+  function getAllowedShortcuts() {
+    return isNonItOnly() ? SHORTCUTS_DATA.filter(s => isSubjectAllowed(s.subject)) : SHORTCUTS_DATA;
+  }
+
+  function getAllowedRules() {
+    const all = typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : [];
+    return isNonItOnly() ? all.filter(r => isSubjectAllowed(r.subject)) : all;
+  }
+
+  function getAllowedSyllabus() {
+    return isNonItOnly() ? SYLLABUS.filter(s => s.track !== 'departmental') : SYLLABUS;
+  }
 
   function cloneObj(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -164,7 +236,7 @@
 
   // ==================== AUTH, SESSION (20-MIN AUTO LOGOUT) & STORAGE ====================
   function touchSessionActivity(force = false) {
-    if (currentUser !== AUTH_ACCOUNT.username) return;
+    if (!isAuthenticated()) return;
     const now = Date.now();
     if (!force && now - lastActivityWrite < 10000) return; // throttle writes to 10s
     lastActivityWrite = now;
@@ -176,7 +248,7 @@
   }
 
   function getSessionRemainingMs() {
-    if (currentUser !== AUTH_ACCOUNT.username) return 0;
+    if (!isAuthenticated()) return 0;
     try {
       const last = Number(localStorage.getItem(SESSION_LAST_ACTIVE_KEY) || 0);
       if (!last) return SESSION_TIMEOUT_MS;
@@ -187,17 +259,18 @@
   }
 
   function updateAuthBadgeCountdown() {
-    if (currentUser !== AUTH_ACCOUNT.username) return;
+    const acc = getCurrentAccount();
+    if (!acc) return;
     const badge = document.getElementById('authStatusBadge');
     if (!badge) return;
-    badge.textContent = `🟢 ${AUTH_ACCOUNT.displayName}`;
+    badge.textContent = acc.nonItOnly ? `🟢 ${acc.displayName} (Non-IT)` : `🟢 ${acc.displayName}`;
     badge.title = state.lang === 'bn'
       ? 'সাইন ইন করা আছে (২০ মিনিট নিষ্ক্রিয় থাকলে স্বয়ংক্রিয় লগ আউট)'
       : 'Signed in (auto-logout after 20 min of inactivity)';
   }
 
   function checkSessionExpiry() {
-    if (currentUser !== AUTH_ACCOUNT.username) return;
+    if (!isAuthenticated()) return;
     const remMs = getSessionRemainingMs();
     if (remMs <= 0) {
       stopSessionWatcher();
@@ -214,7 +287,7 @@
 
   function startSessionWatcher() {
     stopSessionWatcher();
-    if (currentUser !== AUTH_ACCOUNT.username) return;
+    if (!isAuthenticated()) return;
     touchSessionActivity(true);
     sessionWatcherId = setInterval(checkSessionExpiry, 10000);
   }
@@ -228,7 +301,9 @@
 
   function loadSession() {
     try {
-      if (localStorage.getItem(SESSION_KEY) !== AUTH_ACCOUNT.username) return 'guest';
+      const saved = localStorage.getItem(SESSION_KEY);
+      const acc = getAccountByUsername(saved);
+      if (!acc) return 'guest';
       const last = Number(localStorage.getItem(SESSION_LAST_ACTIVE_KEY) || 0);
       if (last && (Date.now() - last) >= SESSION_TIMEOUT_MS) {
         localStorage.setItem(SESSION_KEY, 'guest');
@@ -237,14 +312,15 @@
         return 'guest';
       }
       if (!last) localStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
-      return AUTH_ACCOUNT.username;
+      return acc.username;
     } catch {
       return 'guest';
     }
   }
 
   function getActiveStorageKey() {
-    return currentUser === AUTH_ACCOUNT.username ? 'ap_cse_user_sabbir_v1' : 'ap_cse_guest_v1';
+    const acc = getCurrentAccount();
+    return acc ? `ap_cse_user_${acc.username}_v1` : 'ap_cse_guest_v1';
   }
 
   function loadState() {
@@ -252,7 +328,7 @@
       const key = getActiveStorageKey();
       let raw = localStorage.getItem(key);
       // One-time seamless migration of pre-auth progress into Sabbir's account
-      if (!raw && currentUser === AUTH_ACCOUNT.username) {
+      if (!raw && currentUser === 'sabbir') {
         const legacy = localStorage.getItem(LEGACY_KEY);
         if (legacy) {
           localStorage.setItem(key, legacy);
@@ -319,8 +395,34 @@
     }
   }
 
+  function applyRoleAccessUI() {
+    const nonIt = isNonItOnly();
+    document.querySelectorAll('[data-cse-only]').forEach(el => {
+      el.hidden = nonIt;
+    });
+    const modBadge = document.getElementById('modulesBadge');
+    if (modBadge) modBadge.textContent = String(getAllowedSubjects().length);
+
+    if (nonIt) {
+      if (!isSubjectAllowed(activeModuleSubj)) activeModuleSubj = 'Bangla';
+      if (ppSubj !== 'all' && !isSubjectAllowed(ppSubj)) ppSubj = 'all';
+      if (wrongVaultSubj !== 'all' && !isSubjectAllowed(wrongVaultSubj)) wrongVaultSubj = 'all';
+      const examSubjSel = document.getElementById('examCustomSubj');
+      if (examSubjSel && examSubjSel.value === 'CSE') examSubjSel.value = 'all';
+      const trackSel = document.getElementById('trackFilter');
+      if (trackSel && trackSel.value === 'departmental') trackSel.value = 'all';
+      const vivaTab = document.getElementById('tab-viva');
+      if (vivaTab && vivaTab.classList.contains('active')) switchTab('dashboard');
+      if (activeRmSession) {
+        const dObj = typeof THIRTY_DAY_ROADMAP !== 'undefined' && THIRTY_DAY_ROADMAP.find(d => d.day === activeRmSession.day);
+        const curSlot = dObj && dObj.slots[activeRmSession.slotIdx];
+        if (curSlot && !isSubjectAllowed(curSlot.subj)) activeRmSession = null;
+      }
+    }
+  }
+
   function renderAuthUI() {
-    const isAuthed = currentUser === AUTH_ACCOUNT.username;
+    const isAuthed = isAuthenticated();
     const badge = document.getElementById('authStatusBadge');
     const actionBtn = document.getElementById('authActionBtn');
     const guestBanner = document.getElementById('guestBanner');
@@ -339,6 +441,7 @@
       actionBtn.textContent = t('signInBtn');
       guestBanner.hidden = false;
     }
+    applyRoleAccessUI();
   }
 
   function openLoginModal() {
@@ -354,15 +457,16 @@
 
   function switchUserContext(userMode, customToastMsg = '') {
     currentUser = userMode;
+    const acc = getCurrentAccount();
     try {
       localStorage.setItem(SESSION_KEY, userMode);
-      if (userMode === AUTH_ACCOUNT.username) {
+      if (acc) {
         localStorage.setItem(SESSION_LAST_ACTIVE_KEY, String(Date.now()));
       } else {
         localStorage.removeItem(SESSION_LAST_ACTIVE_KEY);
       }
     } catch {}
-    if (userMode === AUTH_ACCOUNT.username) startSessionWatcher();
+    if (acc) startSessionWatcher();
     else stopSessionWatcher();
 
     state = loadState();
@@ -375,15 +479,14 @@
     renderPastPapers();
     renderCompletedArchive();
     renderWrongVault();
+    renderRoadmap30();
     renderPlan();
     renderSyllabus();
+    populateCustomExamTopics();
     renderExamHistory();
     renderVivaPractical();
-    showToast(customToastMsg || (userMode === AUTH_ACCOUNT.username
-      ? `✅ Welcome back, ${AUTH_ACCOUNT.displayName}! Auto-logout active (20 min idle).`
-      : '👤 Signed out to Guest Mode.'));
-    showToast(customToastMsg || (userMode === AUTH_ACCOUNT.username
-      ? `✅ Welcome back, ${AUTH_ACCOUNT.displayName}! Auto-logout active (20 min idle).`
+    showToast(customToastMsg || (acc
+      ? `✅ Welcome back, ${acc.displayName}!${acc.nonItOnly ? ' (Non-IT Mode: Bangla, English, Math, GK)' : ' Auto-logout active (20 min idle).'}`
       : '👤 Signed out to Guest Mode.'));
   }
 
@@ -495,7 +598,7 @@
   }
 
   function getAllTopics() {
-    return SYLLABUS.flatMap(subj =>
+    return getAllowedSyllabus().flatMap(subj =>
       subj.topics.map(t => ({ ...t, track: subj.track, subjectId: subj.id, subjectTitle: subj.title }))
     );
   }
@@ -567,7 +670,7 @@
   }
 
   function openSubjectModule(subjId, subtab = 'rules') {
-    activeModuleSubj = subjId;
+    activeModuleSubj = isSubjectAllowed(subjId) ? subjId : (getAllowedSubjects()[0]?.id || 'Bangla');
     activeModuleSubtab = subtab;
     modRulesChapter = 'all';
     modRulesStatus = 'all';
@@ -585,9 +688,9 @@
   // ==================== HOME DASHBOARD & ANALYSIS ====================
   function renderHomeSubjectCards() {
     const container = document.getElementById('homeSubjectCards');
-    const allRules = typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : [];
+    const allRules = getAllowedRules();
     const accentMap = { CSE: '#2563eb', Bangla: '#059669', English: '#7c3aed', Math: '#d97706', GK: '#0d9488' };
-    container.innerHTML = SUBJECT_MODULES.map(m => {
+    container.innerHTML = getAllowedSubjects().map(m => {
       const rules = allRules.filter(r => r.subject === m.id);
       const rulesDone = rules.filter(r => (state.completedRules || {})[r.id]).length;
       const fcs = FAST_FLASHCARDS.filter(c => c.subject === m.id);
@@ -636,7 +739,7 @@
         <button class="btn btn-primary" id="homeOpenFullRoadmapBtn">🚀 Open Full 30-Day Roadmap →</button>
       </div>
       <div class="rm-home-slots">
-        ${activeDay.slots.map((s, i) => {
+        ${activeDay.slots.map((s, i) => ({ s, i })).filter(({ s }) => isSubjectAllowed(s.subj)).map(({ s, i }) => {
           const sk = `${activeDay.day}-${i}`;
           const done = !!(stMap[sk] && tsMap[sk]);
           return `
@@ -659,48 +762,54 @@
     const doneTopics = allTopics.filter(t => state.completedTopics[t.id]).length;
     const doneDays = SIXTY_DAY_PLAN.filter(d => state.completedDays[d.day]).length;
 
-    const fcDone = FAST_FLASHCARDS.filter(c => state.memorizedCards[c.id]).length;
-    const notesDone = DEEP_NOTES.filter(n => state.readNotes[n.id]).length;
-    const mcqCorrect = MCQ_BANK.filter(q => state.mcqAnswers[q.id] === q.ans).length;
-    const mcqAttempted = MCQ_BANK.filter(q => state.mcqAnswers[q.id] !== undefined).length;
+    const allowedFc = getAllowedFlashcards();
+    const allowedNotes = getAllowedNotes();
+    const allowedMcqs = getAllowedMcqs();
+    const allowedSc = getAllowedShortcuts();
+    const allowedWr = getAllowedWritten();
+
+    const fcDone = allowedFc.filter(c => state.memorizedCards[c.id]).length;
+    const notesDone = allowedNotes.filter(n => state.readNotes[n.id]).length;
+    const mcqCorrect = allowedMcqs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
+    const mcqAttempted = allowedMcqs.filter(q => state.mcqAnswers[q.id] !== undefined).length;
     const starredCount = allTopics.filter(t => state.starredTopics[t.id]).length;
 
     const overallPct = Math.round(
       ((doneTopics / Math.max(1, totalTopics)) * 30) +
-      ((fcDone / Math.max(1, FAST_FLASHCARDS.length)) * 25) +
-      ((notesDone / Math.max(1, DEEP_NOTES.length)) * 20) +
-      ((mcqCorrect / Math.max(1, MCQ_BANK.length)) * 25)
+      ((fcDone / Math.max(1, allowedFc.length)) * 25) +
+      ((notesDone / Math.max(1, allowedNotes.length)) * 20) +
+      ((mcqCorrect / Math.max(1, allowedMcqs.length)) * 25)
     );
 
     document.getElementById('overallPercent').textContent = `${overallPct}%`;
     document.getElementById('overallBar').style.width = `${overallPct}%`;
     document.getElementById('overallSummary').textContent =
-      `${doneTopics}/${totalTopics} syllabus • ${fcDone}/${FAST_FLASHCARDS.length} flashcards • ${mcqCorrect}/${MCQ_BANK.length} MCQs • ${doneDays}/60 days`;
+      `${doneTopics}/${totalTopics} syllabus • ${fcDone}/${allowedFc.length} flashcards • ${mcqCorrect}/${allowedMcqs.length} MCQs • ${doneDays}/60 days`;
 
     document.getElementById('planBadge').textContent = `${doneDays}/60`;
     document.getElementById('planInnerCount').textContent = `${doneDays}/60`;
     document.getElementById('syllabusInnerCount').textContent = `${doneTopics}/${totalTopics}`;
 
-    const wrongVaultCount = Object.keys(state.wrongVault || {}).length;
+    const wrongVaultCount = allowedMcqs.filter(q => state.wrongVault[q.id]).length;
     document.getElementById('wrongVaultBadge').textContent = wrongVaultCount;
 
     const papersDone = PAST_PAPERS_ARCHIVE.filter(p => state.completedPapers[p.id]).length;
     document.getElementById('papersBadge').textContent = `${papersDone}/${PAST_PAPERS_ARCHIVE.length}`;
 
-    const scDone = SHORTCUTS_DATA.filter((_, i) => state.completedShortcuts[`sc-${i}`]).length;
-    const vivaDone = Object.values(state.completedViva || {}).filter(Boolean).length;
-    const writtenDone = WRITTEN_QA_BANK.filter(w => state.masteredWritten[w.id]).length;
+    const scDone = allowedSc.filter((_, i) => state.completedShortcuts[`sc-${i}`]).length;
+    const vivaDone = isNonItOnly() ? 0 : Object.values(state.completedViva || {}).filter(Boolean).length;
+    const writtenDone = allowedWr.filter(w => state.masteredWritten[w.id]).length;
     const totalCompletedItems = papersDone + notesDone + fcDone + scDone + doneTopics + doneDays + writtenDone + vivaDone + mcqCorrect;
     document.getElementById('completedTotalBadge').textContent = totalCompletedItems;
 
-    document.getElementById('fcDashStat').textContent = `${fcDone} / ${FAST_FLASHCARDS.length}`;
-    document.getElementById('fcDashBar').style.width = `${(fcDone / FAST_FLASHCARDS.length) * 100}%`;
+    document.getElementById('fcDashStat').textContent = `${fcDone} / ${allowedFc.length}`;
+    document.getElementById('fcDashBar').style.width = `${(fcDone / Math.max(1, allowedFc.length)) * 100}%`;
 
-    document.getElementById('notesDashStat').textContent = `${notesDone} / ${DEEP_NOTES.length}`;
-    document.getElementById('notesDashBar').style.width = `${(notesDone / DEEP_NOTES.length) * 100}%`;
+    document.getElementById('notesDashStat').textContent = `${notesDone} / ${allowedNotes.length}`;
+    document.getElementById('notesDashBar').style.width = `${(notesDone / Math.max(1, allowedNotes.length)) * 100}%`;
 
-    document.getElementById('mcqDashStat').textContent = `${mcqCorrect} / ${MCQ_BANK.length}`;
-    document.getElementById('mcqDashBar').style.width = `${(mcqCorrect / MCQ_BANK.length) * 100}%`;
+    document.getElementById('mcqDashStat').textContent = `${mcqCorrect} / ${allowedMcqs.length}`;
+    document.getElementById('mcqDashBar').style.width = `${(mcqCorrect / Math.max(1, allowedMcqs.length)) * 100}%`;
 
     document.getElementById('revisionStat').textContent = `${starredCount} topic${starredCount === 1 ? '' : 's'}`;
 
@@ -711,9 +820,12 @@
   function renderSmartAdvisor(readiness, fcDone, notesDone, mcqCorrect, mcqAttempted, doneDays) {
     document.getElementById('advisorReadinessBadge').textContent = `Job Readiness: ${readiness}%`;
 
-    let weakestSubj = 'CSE';
+    const allowedSubjs = getAllowedSubjects();
+    const allowedFc = getAllowedFlashcards();
+    const allowedNotes = getAllowedNotes();
+    let weakestSubj = allowedSubjs[0]?.id || 'Bangla';
     let lowestRate = 101;
-    SUBJECT_MODULES.forEach(m => {
+    allowedSubjs.forEach(m => {
       const qs = MCQ_BANK.filter(q => q.subject === m.id);
       const corr = qs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
       const rate = qs.length ? Math.round((corr / qs.length) * 100) : 0;
@@ -723,14 +835,14 @@
       }
     });
 
-    const wrongCount = Object.keys(state.wrongVault || {}).length;
+    const wrongCount = getAllowedMcqs().filter(q => state.wrongVault[q.id]).length;
 
     const cards = [
       {
         title: fcDone < 15 ? '⚡ Fast Memory First (10-Min Habit)' : '📘 Deepen Core Chapters',
         body: fcDone < 15
-          ? `Open Subject Modules → Fast Memory Flashcards (${fcDone}/${FAST_FLASHCARDS.length} memorized). Flipping 10 cards daily locks all shortcuts, Subnetting, SQL, কারক & GK in your long-term memory!`
-          : `Great memory streak (${fcDone}/${FAST_FLASHCARDS.length} flashcards)! Next, finish the remaining Deep Notes (${notesDone}/${DEEP_NOTES.length}) & practice Written solutions on paper.`
+          ? `Open Subject Modules → Fast Memory Flashcards (${fcDone}/${allowedFc.length} memorized). Flipping 10 cards daily locks all shortcuts, grammar, math tricks & GK in your long-term memory!`
+          : `Great memory streak (${fcDone}/${allowedFc.length} flashcards)! Next, finish the remaining Deep Notes (${notesDone}/${allowedNotes.length}) & practice Written solutions on paper.`
       },
       {
         title: wrongCount > 0 ? `❌ Review ${wrongCount} Mistakes in Wrong Vault` : `🎯 Focus Subject: ${weakestSubj} (${lowestRate}%)`,
@@ -847,14 +959,18 @@
 
   // ==================== SUBJECT MODULES WORKSPACE (5 SEPARATE MODULES) ====================
   function renderSubjectModuleWorkspace() {
+    const allowedMods = getAllowedSubjects();
+    if (!isSubjectAllowed(activeModuleSubj)) {
+      activeModuleSubj = allowedMods[0]?.id || 'Bangla';
+    }
     // 1. Switcher pills
-    document.getElementById('subjectSwitcherBar').innerHTML = SUBJECT_MODULES.map(m => `
+    document.getElementById('subjectSwitcherBar').innerHTML = allowedMods.map(m => `
       <button class="subj-switch-btn ${m.id === activeModuleSubj ? 'active' : ''}" data-switch-mod="${m.id}">
         <span>${m.icon}</span> <span>${escapeHtml(subjLabel(m.id))}</span>
       </button>
     `).join('');
 
-    const mod = SUBJECT_MODULES.find(m => m.id === activeModuleSubj) || SUBJECT_MODULES[0];
+    const mod = allowedMods.find(m => m.id === activeModuleSubj) || allowedMods[0];
     const allRules = typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : [];
     const rules = allRules.filter(r => r.subject === mod.id);
     const rulesDone = rules.filter(r => (state.completedRules || {})[r.id]).length;
@@ -1355,10 +1471,10 @@
     return /^mcq-(ppcse|ppnd|bp|kuet)-/.test(q.id);
   }
   function getPastMcqs() {
-    return MCQ_BANK.filter(isPastPaperMcq);
+    return getAllowedMcqs().filter(isPastPaperMcq);
   }
   function getPastWritten() {
-    return WRITTEN_QA_BANK.filter(w => /^wr-pp(cse|nd)-/.test(w.id));
+    return getAllowedWritten().filter(w => /^wr-pp(cse|nd)-/.test(w.id));
   }
   function mcqSourceTag(q) {
     const m = q.q.match(/^\[([^\]]+)\]/);
@@ -1421,7 +1537,7 @@
         <span class="pp-filter-label">Subject</span>
         <div class="phase-pills">
           ${ppPill('pp-subj', 'all', ppSubj, `All (${pastMcqs.length})`)}
-          ${Object.keys(PP_SUBJ_LABEL).map(s => ppPill('pp-subj', s, ppSubj, `${PP_SUBJ_LABEL[s]} (${pastMcqs.filter(q => q.subject === s).length})`)).join('')}
+          ${Object.keys(PP_SUBJ_LABEL).filter(isSubjectAllowed).map(s => ppPill('pp-subj', s, ppSubj, `${PP_SUBJ_LABEL[s]} (${pastMcqs.filter(q => q.subject === s).length})`)).join('')}
         </div>
       </div>
       <div class="pp-filter-row">
@@ -1583,7 +1699,7 @@
         <span class="pp-filter-label">Subject</span>
         <div class="phase-pills">
           ${ppPill('pp-subj', 'all', ppSubj, `All (${pastWr.length})`)}
-          ${Object.keys(PP_SUBJ_LABEL).map(s => ppPill('pp-subj', s, ppSubj, `${PP_SUBJ_LABEL[s]} (${pastWr.filter(w => w.subject === s).length})`)).join('')}
+          ${Object.keys(PP_SUBJ_LABEL).filter(isSubjectAllowed).map(s => ppPill('pp-subj', s, ppSubj, `${PP_SUBJ_LABEL[s]} (${pastWr.filter(w => w.subject === s).length})`)).join('')}
         </div>
       </div>
       <div class="pp-filter-row pp-filter-controls">
@@ -1623,7 +1739,7 @@
 
     const groups = [];
 
-    const allRules = typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : [];
+    const allRules = getAllowedRules();
     const doneRules = allRules.filter(r => (state.completedRules || {})[r.id]);
     groups.push({
       key: 'rules', title: `📖 Mastered Rule-by-Rule Guides (${doneRules.length}/${allRules.length})`,
@@ -1636,21 +1752,24 @@
       items: donePapers.map(p => ({ label: `[${p.year}] ${p.org}`, sub: p.category, unmarkType: 'paper', unmarkId: p.id }))
     });
 
-    const doneNotes = DEEP_NOTES.filter(n => state.readNotes[n.id]);
+    const allowedNotes = getAllowedNotes();
+    const doneNotes = allowedNotes.filter(n => state.readNotes[n.id]);
     groups.push({
-      key: 'notes', title: `📘 Completed Deep Study Chapters (${doneNotes.length}/${DEEP_NOTES.length})`,
+      key: 'notes', title: `📘 Completed Deep Study Chapters (${doneNotes.length}/${allowedNotes.length})`,
       items: doneNotes.map(n => ({ label: n.title, sub: `${n.subject} • ${n.badge}`, unmarkType: 'note', unmarkId: n.id }))
     });
 
-    const doneCards = FAST_FLASHCARDS.filter(c => state.memorizedCards[c.id]);
+    const allowedFc = getAllowedFlashcards();
+    const doneCards = allowedFc.filter(c => state.memorizedCards[c.id]);
     groups.push({
-      key: 'flashcards', title: `⚡ Memorized Fast Flashcards (${doneCards.length}/${FAST_FLASHCARDS.length})`,
+      key: 'flashcards', title: `⚡ Memorized Fast Flashcards (${doneCards.length}/${allowedFc.length})`,
       items: doneCards.map(c => ({ label: c.front, sub: `${c.subject} • ${c.topic}`, unmarkType: 'card', unmarkId: c.id }))
     });
 
-    const doneSc = SHORTCUTS_DATA.map((s, idx) => ({ s, key: `sc-${idx}` })).filter(x => state.completedShortcuts[x.key]);
+    const allowedSc = getAllowedShortcuts();
+    const doneSc = SHORTCUTS_DATA.map((s, idx) => ({ s, key: `sc-${idx}` })).filter(x => isSubjectAllowed(x.s.subject) && state.completedShortcuts[x.key]);
     groups.push({
-      key: 'shortcuts', title: `🧠 Completed Shortcut & Memory Cards (${doneSc.length}/${SHORTCUTS_DATA.length})`,
+      key: 'shortcuts', title: `🧠 Completed Shortcut & Memory Cards (${doneSc.length}/${allowedSc.length})`,
       items: doneSc.map(x => ({ label: x.s.title, sub: `${x.s.subject} • ${x.s.badge}`, unmarkType: 'shortcut', unmarkId: x.key }))
     });
 
@@ -1663,27 +1782,31 @@
     const doneDays = SIXTY_DAY_PLAN.filter(d => state.completedDays[d.day]);
     groups.push({
       key: 'days', title: `📅 Completed 60-Day Study Plan Days (${doneDays.length}/60)`,
-      items: doneDays.map(d => ({ label: `Day ${d.day}: ${d.cse}`, sub: d.nonDept, unmarkType: 'day', unmarkId: String(d.day) }))
+      items: doneDays.map(d => ({ label: `Day ${d.day}: ${isNonItOnly() ? d.nonDept : d.cse}`, sub: isNonItOnly() ? d.practice : d.nonDept, unmarkType: 'day', unmarkId: String(d.day) }))
     });
 
-    const doneWritten = WRITTEN_QA_BANK.filter(w => state.masteredWritten[w.id]);
+    const allowedWr = getAllowedWritten();
+    const doneWritten = allowedWr.filter(w => state.masteredWritten[w.id]);
     groups.push({
-      key: 'written', title: `✍️ Mastered Written Model Q&As (${doneWritten.length}/${WRITTEN_QA_BANK.length})`,
+      key: 'written', title: `✍️ Mastered Written Model Q&As (${doneWritten.length}/${allowedWr.length})`,
       items: doneWritten.map(w => ({ label: w.q.split('\n')[0], sub: `${w.subject} • ${w.badge}`, unmarkType: 'written', unmarkId: w.id }))
     });
 
-    const doneViva = [];
-    VIVA_PRACTICAL_DATA.vivaCategories.forEach(cat => {
-      cat.questions.forEach((item, i) => {
-        const vk = `viva-${cat.id}-${i}`;
-        if (state.completedViva[vk]) doneViva.push({ label: item.q, sub: cat.title, unmarkType: 'viva', unmarkId: vk });
+    if (!isNonItOnly()) {
+      const doneViva = [];
+      VIVA_PRACTICAL_DATA.vivaCategories.forEach(cat => {
+        cat.questions.forEach((item, i) => {
+          const vk = `viva-${cat.id}-${i}`;
+          if (state.completedViva[vk]) doneViva.push({ label: item.q, sub: cat.title, unmarkType: 'viva', unmarkId: vk });
+        });
       });
-    });
-    groups.push({ key: 'viva', title: `🎤 Completed Viva Board Q&As (${doneViva.length})`, items: doneViva });
+      groups.push({ key: 'viva', title: `🎤 Completed Viva Board Q&As (${doneViva.length})`, items: doneViva });
+    }
 
-    const doneMcqs = MCQ_BANK.filter(q => state.mcqAnswers[q.id] === q.ans);
+    const allowedMcqs = getAllowedMcqs();
+    const doneMcqs = allowedMcqs.filter(q => state.mcqAnswers[q.id] === q.ans);
     groups.push({
-      key: 'mcqs', title: `❓ Correctly Solved MCQs (${doneMcqs.length}/${MCQ_BANK.length})`,
+      key: 'mcqs', title: `❓ Correctly Solved MCQs (${doneMcqs.length}/${allowedMcqs.length})`,
       items: doneMcqs.map(q => ({ label: q.q.slice(0, 110), sub: `${q.subject} • ${q.topic}`, unmarkType: 'mcq', unmarkId: q.id }))
     });
 
@@ -1726,8 +1849,8 @@
 
   // ==================== WRONG ANSWERS VAULT (MISTAKE NOTEBOOK) ====================
   function renderWrongVault() {
-    const vaultIds = Object.keys(state.wrongVault || {});
-    const allWrongQs = MCQ_BANK.filter(q => state.wrongVault[q.id]);
+    const allWrongQs = getAllowedMcqs().filter(q => state.wrongVault[q.id]);
+    if (wrongVaultSubj !== 'all' && !isSubjectAllowed(wrongVaultSubj)) wrongVaultSubj = 'all';
     const list = wrongVaultSubj === 'all' ? allWrongQs : allWrongQs.filter(q => q.subject === wrongVaultSubj);
 
     document.getElementById('wrongVaultBadge').textContent = allWrongQs.length;
@@ -1825,7 +1948,8 @@
     if (!dayObj) return false;
     const stMap = state.roadmap30Study || {};
     const tsMap = state.roadmap30Test || {};
-    const allComplete = dayObj.slots.every((_, idx) => stMap[`${dayNum}-${idx}`] && tsMap[`${dayNum}-${idx}`]);
+    const visibleSlots = dayObj.slots.map((s, idx) => ({ s, idx })).filter(({ s }) => isSubjectAllowed(s.subj));
+    const allComplete = visibleSlots.every(({ idx }) => stMap[`${dayNum}-${idx}`] && tsMap[`${dayNum}-${idx}`]);
     state.roadmap30Done = state.roadmap30Done || {};
     if (allComplete && !state.roadmap30Done[dayNum]) {
       state.roadmap30Done[dayNum] = true;
@@ -1851,6 +1975,7 @@
     const dayObj = THIRTY_DAY_ROADMAP.find(d => d.day === day);
     if (!dayObj || !dayObj.slots[slotIdx]) { activeRmSession = null; ws.hidden = true; ov.hidden = false; return; }
     const slot = dayObj.slots[slotIdx];
+    if (!isSubjectAllowed(slot.subj)) { activeRmSession = null; ws.hidden = true; ov.hidden = false; return; }
     const sk = `${day}-${slotIdx}`;
     const stDone = !!(state.roadmap30Study || {})[sk];
     const tsDone = !!(state.roadmap30Test || {})[sk];
@@ -1873,7 +1998,7 @@
         <div class="rm-ws-top">
           <button class="btn btn-sm btn-ghost" id="rmWsBackBtn">← Back to Day ${day} Roadmap</button>
           <div class="rm-ws-nav-pills">
-            ${dayObj.slots.map((s, i) => {
+            ${dayObj.slots.map((s, i) => ({ s, i })).filter(({ s }) => isSubjectAllowed(s.subj)).map(({ s, i }) => {
               const k = `${day}-${i}`;
               const bothDone = !!(state.roadmap30Study || {})[k] && !!(state.roadmap30Test || {})[k];
               return `<button class="pill ${i === slotIdx ? 'active' : ''}" data-rm-ws-slot="${i}">${bothDone ? '✅ ' : ''}${escapeHtml(subjLabel(s.subj))}</button>`;
@@ -2121,10 +2246,12 @@
     document.getElementById('roadmap30List').innerHTML = days.map(d => {
       const isDone = !!doneMap[d.day];
       const unlocked = isRoadmapDayUnlocked(d.day);
-      const studyCnt = d.slots.filter((_, i) => stMap[`${d.day}-${i}`]).length;
-      const testCnt = d.slots.filter((_, i) => tsMap[`${d.day}-${i}`]).length;
+      const visibleSlots = d.slots.map((s, idx) => ({ s, idx })).filter(({ s }) => isSubjectAllowed(s.subj));
+      const totalSlots = visibleSlots.length;
+      const studyCnt = visibleSlots.filter(({ idx }) => stMap[`${d.day}-${idx}`]).length;
+      const testCnt = visibleSlots.filter(({ idx }) => tsMap[`${d.day}-${idx}`]).length;
       const stepsDone = studyCnt + testCnt;
-      const readyToUnlock = stepsDone === d.slots.length * 2;
+      const readyToUnlock = stepsDone === totalSlots * 2;
 
       if (!unlocked) {
         return `
@@ -2140,7 +2267,7 @@
               <span class="badge badge-day">🔒 Locked</span>
             </div>
             <div class="rm-locked-preview">
-              ${d.slots.map(s => `<span class="rm-preview-chip">${subjStyle[s.subj].icon} ${escapeHtml(subjLabel(s.subj))}: ${escapeHtml(topicLabel(s.topic))}</span>`).join('')}
+              ${visibleSlots.map(({ s }) => `<span class="rm-preview-chip">${subjStyle[s.subj].icon} ${escapeHtml(subjLabel(s.subj))}: ${escapeHtml(topicLabel(s.topic))}</span>`).join('')}
             </div>
           </article>
         `;
@@ -2154,19 +2281,19 @@
               <div>
                 <div class="badges" style="margin-bottom:4px;">
                   <span class="badge badge-mcq">${escapeHtml(d.phase)}</span>
-                  <span class="badge badge-dept">📖 Study ${studyCnt}/5</span>
-                  <span class="badge badge-written">🎯 Test/Practice ${testCnt}/5</span>
+                  <span class="badge badge-dept">📖 Study ${studyCnt}/${totalSlots}</span>
+                  <span class="badge badge-written">🎯 Test/Practice ${testCnt}/${totalSlots}</span>
                 </div>
                 <h3>${escapeHtml(d.title)}</h3>
               </div>
             </div>
             <div class="rm-day-actions">
-              <button class="btn btn-sm btn-primary" data-rm-day-test="${d.day}">⏱️ Day ${d.day} Combined Test (25 Qs)</button>
+              <button class="btn btn-sm btn-primary" data-rm-day-test="${d.day}">⏱️ Day ${d.day} Combined Test (${totalSlots * 5} Qs)</button>
             </div>
           </div>
 
           <div class="rm-slots-grid">
-            ${d.slots.map((s, idx) => {
+            ${visibleSlots.map(({ s, idx }) => {
               const sk = `${d.day}-${idx}`;
               const stOk = !!stMap[sk];
               const tsOk = !!tsMap[sk];
@@ -2204,8 +2331,8 @@
               ${isDone
                 ? `✅ Day ${d.day} Completed! ${d.day < 30 ? `Day ${d.day + 1} is UNLOCKED 🔓` : 'All 30 Days Mastered 🏆'}`
                 : readyToUnlock
-                  ? `🎉 All 10/10 steps done! Click unlock to proceed:`
-                  : `🔒 Complete all 5 Study + 5 Practice/Test marks (${stepsDone}/10 done) to unlock Day ${Math.min(30, d.day + 1)}.`}
+                  ? `🎉 All ${totalSlots * 2}/${totalSlots * 2} steps done! Click unlock to proceed:`
+                  : `🔒 Complete all ${totalSlots} Study + ${totalSlots} Practice/Test marks (${stepsDone}/${totalSlots * 2} done) to unlock Day ${Math.min(30, d.day + 1)}.`}
             </span>
             ${isDone
               ? `<button class="btn btn-sm btn-ghost" data-rm-uncomplete="${d.day}">↺ Reopen Day ${d.day}</button>`
@@ -2249,7 +2376,7 @@
             </label>
           </div>
           <div class="day-rows">
-            <div class="day-slot"><span class="slot-tag slot-cse">CSE (2.5h)</span><span>${escapeHtml(d.cse)}</span></div>
+            ${isNonItOnly() ? '' : `<div class="day-slot"><span class="slot-tag slot-cse">CSE (2.5h)</span><span>${escapeHtml(d.cse)}</span></div>`}
             <div class="day-slot"><span class="slot-tag slot-non">Non-Dept (1.5h)</span><span>${escapeHtml(d.nonDept)}</span></div>
             <div class="day-slot"><span class="slot-tag slot-prac">Practice (1h)</span><span>${escapeHtml(d.practice)}</span></div>
           </div>
@@ -2269,7 +2396,7 @@
     let matchedCount = 0;
     const totalCount = getAllTopics().length;
 
-    const html = SYLLABUS.map(subj => {
+    const html = getAllowedSyllabus().map(subj => {
       if (track !== 'all' && subj.track !== track) return '';
       const filteredTopics = subj.topics.filter(t => {
         if (query) {
@@ -2358,9 +2485,12 @@
 
   // ==================== TIMED MOCK EXAM SIMULATOR ====================
   function populateCustomExamTopics() {
-    const subj = document.getElementById('examCustomSubj').value;
+    const subjSel = document.getElementById('examCustomSubj');
+    if (isNonItOnly() && subjSel.value === 'CSE') subjSel.value = 'all';
+    const subj = subjSel.value;
     const topicSel = document.getElementById('examCustomTopic');
-    const pool = subj === 'all' ? MCQ_BANK : MCQ_BANK.filter(q => q.subject === subj);
+    const allowed = getAllowedMcqs();
+    const pool = subj === 'all' ? allowed : allowed.filter(q => q.subject === subj);
     const topics = [...new Set(pool.map(q => q.topic))].sort();
     topicSel.innerHTML = `<option value="all">All Chapters (${pool.length} Qs)</option>` +
       topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)} (${pool.filter(q => q.topic === t).length})</option>`).join('');
@@ -2372,15 +2502,16 @@
     const topic = document.getElementById('examCustomTopic').value;
     const count = Number(document.getElementById('examCustomCount').value);
     const mins = Number(document.getElementById('examCustomTime').value);
-    const pool = MCQ_BANK.filter(q => (subj === 'all' || q.subject === subj) && (topic === 'all' || q.topic === topic));
+    const pool = getAllowedMcqs().filter(q => (subj === 'all' || q.subject === subj) && (topic === 'all' || q.topic === topic));
     const actual = Math.min(count, pool.length);
     document.getElementById('customExamPoolInfo').textContent =
       `Available pool: ${pool.length} MCQs → Will launch ${actual} randomized questions in ${mins} minute${mins === 1 ? '' : 's'}.`;
   }
 
   function buildPresetQuestions(type) {
-    const bySubj = (s, n) => pickDynamicQuestions(MCQ_BANK.filter(q => q.subject === s), n);
-    if (type === 'petrobangla') {
+    const allowed = getAllowedMcqs();
+    const bySubj = (s, n) => pickDynamicQuestions(allowed.filter(q => q.subject === s), n);
+    if (type === 'petrobangla' && !isNonItOnly()) {
       return {
         title: '⛽ Petrobangla Hybrid Pattern Mock (50 Qs)',
         minutes: 35,
@@ -2394,7 +2525,7 @@
         ])
       };
     }
-    if (type === 'kuet') {
+    if (type === 'kuet' && !isNonItOnly()) {
       return {
         title: '🎓 KUET Core CSE Heavy Mock (40 Qs)',
         minutes: 30,
@@ -2408,10 +2539,12 @@
       };
     }
     return {
-      title: '⚡ 15-Minute Rapid Speed Blitz (20 Qs)',
+      title: isNonItOnly()
+        ? '⚡ 15-Minute Non-IT Rapid Speed Blitz (20 Qs)'
+        : '⚡ 15-Minute Rapid Speed Blitz (20 Qs)',
       minutes: 15,
       negMark: 0.25,
-      questions: pickDynamicQuestions(MCQ_BANK, 20)
+      questions: pickDynamicQuestions(allowed, 20)
     };
   }
 
@@ -2857,13 +2990,13 @@
       if (!document.hidden) checkSessionExpiry();
     });
     window.addEventListener('storage', e => {
-      if (e.key === SESSION_KEY && e.newValue === 'guest' && currentUser === AUTH_ACCOUNT.username) {
+      if (e.key === SESSION_KEY && e.newValue === 'guest' && isAuthenticated()) {
         switchUserContext('guest', '🔒 Signed out from another tab.');
       }
     });
 
     document.getElementById('authActionBtn').addEventListener('click', () => {
-      if (currentUser === AUTH_ACCOUNT.username) {
+      if (isAuthenticated()) {
         if (confirm('Sign out of your personal account and switch to Guest Mode? (Your progress stays safely saved!)')) {
           switchUserContext('guest');
         }
@@ -2887,18 +3020,19 @@
       const rawPwd = document.getElementById('loginPassword').value.trim();
       const errBox = document.getElementById('loginErrorMsg');
 
-      if (!AUTH_ACCOUNT.aliases.includes(rawUser)) {
-        errBox.textContent = 'Username not recognized. Use "sabbir" or "s.sabbirhossain18@gmail.com".';
+      const acc = AUTH_ACCOUNTS.find(a => a.aliases.includes(rawUser));
+      if (!acc) {
+        errBox.textContent = 'Username not recognized. Please check your username or email.';
         errBox.hidden = false;
         return;
       }
 
-      const hashExact = sha256Hex(`${AUTH_ACCOUNT.username}::${rawPwd}`);
-      const hashLower = sha256Hex(`${AUTH_ACCOUNT.username}::${rawPwd.toLowerCase()}`);
-      if (AUTH_ACCOUNT.passHashes.includes(hashExact) || AUTH_ACCOUNT.passHashes.includes(hashLower)) {
+      const hashExact = sha256Hex(`${acc.username}::${rawPwd}`);
+      const hashLower = sha256Hex(`${acc.username}::${rawPwd.toLowerCase()}`);
+      if (acc.passHashes.includes(hashExact) || acc.passHashes.includes(hashLower)) {
         errBox.hidden = true;
         closeLoginModal();
-        switchUserContext(AUTH_ACCOUNT.username);
+        switchUserContext(acc.username);
       } else {
         errBox.textContent = 'Incorrect password. Please check spelling and try again.';
         errBox.hidden = false;
@@ -3041,7 +3175,7 @@
       renderWrongVault();
     });
     document.getElementById('startWrongRetestBtn').addEventListener('click', () => {
-      const pool = MCQ_BANK.filter(q => state.wrongVault[q.id] && (wrongVaultSubj === 'all' || q.subject === wrongVaultSubj));
+      const pool = getAllowedMcqs().filter(q => state.wrongVault[q.id] && (wrongVaultSubj === 'all' || q.subject === wrongVaultSubj));
       if (!pool.length) {
         alert('No wrong questions in this filter yet! Practice MCQs or take a Mock Exam first.');
         return;
@@ -3135,11 +3269,8 @@
     const startPpMockBtn = document.getElementById('startPastPaperMockBtn');
     if (startPpMockBtn) {
       startPpMockBtn.addEventListener('click', () => {
-        const pool = shuffleArr(MCQ_BANK.filter(q =>
-          q.id.startsWith('mcq-ppcse-') || q.id.startsWith('mcq-ppnd-') ||
-          q.id.startsWith('mcq-bp-') || q.id.startsWith('mcq-kuet-')
-        ));
-        const picked = (pool.length >= 40 ? pool : shuffleArr(MCQ_BANK)).slice(0, 40);
+        const pool = shuffleArr(getPastMcqs());
+        const picked = (pool.length >= 40 ? pool : shuffleArr(getAllowedMcqs())).slice(0, 40);
         switchTab('exam');
         startTimedExam({ title: `📜 20-Yr Past Papers Timed Mock (${picked.length} Qs)`, questions: picked, minutes: 30, negMark: 0.25 });
       });
@@ -3405,22 +3536,22 @@
     const fixWeakBtn = document.getElementById('fixWeakestChapterBtn');
     if (fixWeakBtn) {
       fixWeakBtn.addEventListener('click', () => {
-        const wrongIds = Object.keys(state.wrongVault || {});
-        if (wrongIds.length >= 3) {
+        const allowedMcqs = getAllowedMcqs();
+        const wrongQs = allowedMcqs.filter(q => state.wrongVault[q.id]);
+        if (wrongQs.length >= 3) {
           // Find chapter with most mistakes
           const counts = {};
-          wrongIds.forEach(id => {
-            const q = MCQ_BANK.find(x => x.id === id);
-            if (q) counts[`${q.subject}::${q.topic}`] = (counts[`${q.subject}::${q.topic}`] || 0) + 1;
+          wrongQs.forEach(q => {
+            counts[`${q.subject}::${q.topic}`] = (counts[`${q.subject}::${q.topic}`] || 0) + 1;
           });
           const topKey = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
           const [subj, topic] = topKey.split('::');
-          const pool = shuffleArr(MCQ_BANK.filter(q => q.subject === subj && q.topic === topic)).slice(0, 10);
+          const pool = shuffleArr(allowedMcqs.filter(q => q.subject === subj && q.topic === topic)).slice(0, 10);
           switchTab('exam');
           startTimedExam({ title: `🎯 Weak-Chapter Recovery: ${topic} (${pool.length} Qs)`, questions: pool, minutes: 8, negMark: 0.25 });
         } else {
-          // Launch high-yield Petrobangla/KUET mixed diagnostic 10-Q drill
-          const pool = shuffleArr(MCQ_BANK).slice(0, 10);
+          // Launch high-yield mixed diagnostic 10-Q drill
+          const pool = shuffleArr(allowedMcqs).slice(0, 10);
           switchTab('exam');
           startTimedExam({ title: `🎯 Smart Diagnostic Drill (10 Qs)`, questions: pool, minutes: 8, negMark: 0.25 });
         }
@@ -3453,27 +3584,26 @@
         const val = qSearchInput.value.trim().toLowerCase();
         if (val.length < 2) { qResultsBox.hidden = true; return; }
         const matches = [];
-        // Match chapters across all subjects
+        // Match chapters across allowed subjects
         const seen = new Set();
-        MCQ_BANK.forEach(q => {
+        const allowedMcqs = getAllowedMcqs();
+        allowedMcqs.forEach(q => {
           const key = `${q.subject}::${q.topic}`;
           if (seen.has(key)) return;
           const hay = `${q.subject} ${q.topic} ${topicLabel(q.topic)}`.toLowerCase();
           if (hay.includes(val)) {
             seen.add(key);
-            const cnt = MCQ_BANK.filter(m => m.subject === q.subject && m.topic === q.topic).length;
+            const cnt = allowedMcqs.filter(m => m.subject === q.subject && m.topic === q.topic).length;
             matches.push({ kind: 'chapter', subject: q.subject, topic: q.topic, label: `${subjLabel(q.subject)} → ${topicLabel(q.topic)}`, meta: `${cnt} MCQs` });
           }
         });
         // Match rules
-        if (typeof RULES_MASTER_BANK !== 'undefined') {
-          RULES_MASTER_BANK.forEach(r => {
-            if (matches.length >= 10) return;
-            if (`${r.title} ${r.chapter} ${r.rule}`.toLowerCase().includes(val)) {
-              matches.push({ kind: 'rule', subject: r.subject, topic: r.chapter, label: `📖 ${r.title}`, meta: subjLabel(r.subject) });
-            }
-          });
-        }
+        getAllowedRules().forEach(r => {
+          if (matches.length >= 10) return;
+          if (`${r.title} ${r.chapter} ${r.rule}`.toLowerCase().includes(val)) {
+            matches.push({ kind: 'rule', subject: r.subject, topic: r.chapter, label: `📖 ${r.title}`, meta: subjLabel(r.subject) });
+          }
+        });
         if (!matches.length) {
           qResultsBox.innerHTML = `<div class="qf-empty">${state.lang === 'bn' ? 'কোনো টপিক পাওয়া যায়নি' : 'No matching chapter or rule found'}</div>`;
         } else {
@@ -3634,12 +3764,13 @@
         const dayObj = THIRTY_DAY_ROADMAP.find(d => d.day === dayNum);
         if (!dayObj) return;
         const qs = [];
-        dayObj.slots.forEach(s => {
+        const visibleSlots = dayObj.slots.filter(s => isSubjectAllowed(s.subj));
+        visibleSlots.forEach(s => {
           qs.push(...pickDynamicQuestions(MCQ_BANK.filter(q => q.subject === s.subj && q.topic === s.topic), 5));
         });
         switchTab('exam');
         startTimedExam({
-          title: `🚀 Day ${dayNum} Combined Test — All 5 Subjects (${qs.length} Qs)`,
+          title: `🚀 Day ${dayNum} Combined Test — ${visibleSlots.length} Subjects (${qs.length} Qs)`,
           questions: shuffleArr(qs),
           minutes: 15,
           negMark: 0.25,
@@ -3833,7 +3964,7 @@
       const count = Number(document.getElementById('examCustomCount').value);
       const minutes = Number(document.getElementById('examCustomTime').value);
       const negMark = Number(document.getElementById('examCustomNeg').value);
-      const pool = MCQ_BANK.filter(q => (subj === 'all' || q.subject === subj) && (topic === 'all' || q.topic === topic));
+      const pool = getAllowedMcqs().filter(q => (subj === 'all' || q.subject === subj) && (topic === 'all' || q.topic === topic));
       const picked = pickDynamicQuestions(pool, count);
       const label = topic !== 'all' ? `🎯 Chapter Exam: ${topic}` : (subj === 'all' ? '🎯 Custom Mixed Exam' : `🎯 Custom ${subj} Exam`);
       startTimedExam({ title: `${label} (${picked.length} Qs)`, questions: picked, minutes, negMark });
@@ -4024,8 +4155,9 @@
     normalizeTopics();
     applyTheme();
     applyLanguage();
+    applyRoleAccessUI();
     renderStreakBadge();
-    if (currentUser === AUTH_ACCOUNT.username) startSessionWatcher();
+    if (isAuthenticated()) startSessionWatcher();
     if (expiredOnLoad) {
       showToast('🔒 Previous session timed out after 20 min of inactivity. Please sign in again.');
     }

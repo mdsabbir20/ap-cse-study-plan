@@ -67,7 +67,7 @@
         <button class="tab-btn" data-tab="wrong"><span data-i18n="tabWrong">❌ Wrong Vault</span> <span class="tab-count wrong-badge" id="wrongVaultBadge">0</span></button>
         <button class="tab-btn" data-tab="exam"><span data-i18n="tabExam">⏱️ Timed Mock</span></button>
         <button class="tab-btn" data-tab="plan"><span data-i18n="tabPlan">📅 Plan &amp; Syllabus</span> <span class="tab-count" id="planBadge">0/60</span></button>
-        <button class="tab-btn" data-tab="viva"><span data-i18n="tabViva">🎤 Viva &amp; Practical</span></button>
+        <button class="tab-btn" data-tab="viva" data-cse-only><span data-i18n="tabViva">🎤 Viva &amp; Practical</span></button>
         <button class="tab-btn" data-tab="resources"><span data-i18n="tabResources">💾 Strategy &amp; Backup</span></button>
       </div>
     </nav>
@@ -160,7 +160,7 @@
           <hr class="divider" />
           <h3>⏰ Daily 4.5-Hour Fast Formula</h3>
           <ul class="routine-list">
-            <li><span class="dot blue"></span><strong>2.5 hrs:</strong> CSE Module (Notes + Flashcards + Code/SQL)</li>
+            <li data-cse-only><span class="dot blue"></span><strong>2.5 hrs:</strong> CSE Module (Notes + Flashcards + Code/SQL)</li>
             <li><span class="dot green"></span><strong>1.5 hrs:</strong> Non-Dept Module (বাংলা / Eng / Math / GK)</li>
             <li><span class="dot amber"></span><strong>0.5–1 hr:</strong> 15-Min Timed Mock + Wrong MCQ Drill</li>
           </ul>
@@ -344,7 +344,7 @@
         <div class="qa-controls-row">
           <div class="phase-pills" id="wrongSubjectPills">
             <button class="pill active" data-wr-subj="all">All Mistakes</button>
-            <button class="pill" data-wr-subj="CSE">💻 CSE</button>
+            <button class="pill" data-wr-subj="CSE" data-cse-only>💻 CSE</button>
             <button class="pill" data-wr-subj="Bangla">📖 বাংলা</button>
             <button class="pill" data-wr-subj="English">✍️ English</button>
             <button class="pill" data-wr-subj="Math">🧮 Math</button>
@@ -366,13 +366,13 @@
           <p class="muted small">Countdown timer, negative marking, question navigator palette, subject-wise score analytics &amp; saved history!</p>
 
           <div class="preset-exam-grid">
-            <div class="preset-card">
+            <div class="preset-card" data-cse-only>
               <div class="badges"><span class="badge badge-dept">Petrobangla Pattern</span><span class="badge badge-high">-0.25 Neg</span></div>
               <h4>⛽ Petrobangla Hybrid MCQ Mock</h4>
               <p class="muted small">50 Questions • 35 Minutes • Balanced: 20 CSE + 8 Eng + 8 Math + 7 বাংলা + 7 GK</p>
               <button class="btn btn-primary" data-preset-exam="petrobangla">▶ Start Petrobangla Mock</button>
             </div>
-            <div class="preset-card">
+            <div class="preset-card" data-cse-only>
               <div class="badges"><span class="badge badge-written">KUET Pattern</span><span class="badge badge-high">-0.25 Neg</span></div>
               <h4>🎓 KUET Core CSE Heavy Mock</h4>
               <p class="muted small">40 Questions • 30 Minutes • CSE-Heavy: 28 CSE + 5 Eng + 4 Math + 3 GK</p>
@@ -395,7 +395,7 @@
               <span class="small muted">Subject</span>
               <select id="examCustomSubj" class="select-input">
                 <option value="all">All Subjects (Mixed)</option>
-                <option value="CSE">💻 CSE Subjective</option>
+                <option value="CSE" data-cse-only>💻 CSE Subjective</option>
                 <option value="Bangla">📖 বাংলা</option>
                 <option value="English">✍️ English</option>
                 <option value="Math">🧮 Math &amp; Analytical</option>
@@ -552,7 +552,7 @@
             </div>
             <select id="trackFilter" class="select-input" aria-label="Filter by Track">
               <option value="all">All Tracks (CSE + Non-Dept)</option>
-              <option value="departmental">Departmental (CSE Subjective)</option>
+              <option value="departmental" data-cse-only>Departmental (CSE Subjective)</option>
               <option value="non-departmental">Non-Departmental (General)</option>
             </select>
             <select id="formatFilter" class="select-input" aria-label="Filter by Exam Format">
@@ -670,7 +670,7 @@
       <form id="loginForm" class="auth-form" autocomplete="on">
         <label class="auth-field">
           <span class="small"><strong>Username or Email</strong></span>
-          <input type="text" id="loginUsername" class="search-input" placeholder="e.g. sabbir" required autocomplete="username" />
+          <input type="text" id="loginUsername" class="search-input" placeholder="e.g. sabbir or mithun" required autocomplete="username" />
         </label>
         <label class="auth-field">
           <span class="small"><strong>Password</strong></span>
@@ -702,7 +702,7 @@
         </div>
       </div>
       <div class="cheat-grid">
-        <section class="cheat-box">
+        <section class="cheat-box" data-cse-only>
           <h4>💻 CSE High-Yield Formulas &amp; Traps</h4>
           <ul>
             <li><strong>IPv4 Subnetting:</strong> Hosts = <code>2^(32-p) - 2</code> | Block = <code>256 - Mask</code> | /25(128), /26(64), /27(32), /28(16), /29(8), /30(4).</li>
@@ -824,6 +824,6 @@
   <script src="rules_and_gaps_complete.js?v=20261230d"></script>
   <script src="roadmap_30_days.js?v=20261230d"></script>
   <script src="i18n.js?v=20261230d"></script>
-  <script src="app.js?v=20261230f"></script>
+  <script src="app.js?v=20261230g"></script>
 </body>
 </html>
