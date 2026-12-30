@@ -3588,8 +3588,12 @@ body {
   white-space: normal;
 }
 
-/* ==================== AI STUDY ASSISTANT FLOATING FAB & DRAWER ==================== */
-.ai-fab {
+/* ==================== AI STUDY ASSISTANT FLOATING FAB & DRAWER (DISABLED) ==================== */
+.ai-fab,
+.ai-drawer {
+  display: none !important;
+}
+.ai-fab-legacy {
   position: fixed;
   right: 18px;
   bottom: 20px;
