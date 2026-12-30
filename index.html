@@ -61,6 +61,7 @@
     <nav class="tabs-bar" aria-label="Main Navigation">
       <div class="container tabs-inner">
         <button class="tab-btn active" data-tab="dashboard"><span data-i18n="tabHome">🏠 Home</span></button>
+        <button class="tab-btn" data-tab="tracks" data-nonit-only hidden><span>🕵️ NSI • Primary • Headmaster</span></button>
         <button class="tab-btn" data-tab="modules"><span data-i18n="tabSubjects">🎯 Subjects</span> <span class="tab-count" id="modulesBadge">5</span></button>
         <button class="tab-btn" data-tab="papers"><span data-i18n="tabPapers">📜 20-Yr Papers</span> <span class="tab-count" id="papersBadge">0/20</span></button>
         <button class="tab-btn" data-tab="completed"><span data-i18n="tabCompleted">✅ Completed</span> <span class="tab-count completed-badge" id="completedTotalBadge">0</span></button>
@@ -84,6 +85,18 @@
 
       <!-- Today's 30-Day Roadmap Active Card (1-Click Study Launcher) -->
       <div class="card rm-home-card" id="homeTodayRoadmap"></div>
+
+      <!-- Dedicated Non-IT Job Prep Tracks (NSI, Primary, Headmaster, BCS) -->
+      <div id="homeNonItTracksWrap" data-nonit-only hidden style="margin-bottom: 22px;">
+        <div class="home-section-head">
+          <div>
+            <span class="eyebrow">Dedicated Job Exam Tracks • Study + Practice + Timed Test</span>
+            <h2>🕵️ NSI, Primary, Headmaster &amp; BCS Preparation Modules</h2>
+          </div>
+          <button class="btn btn-primary" data-quick-tab="tracks">Open All Exam Tracks →</button>
+        </div>
+        <div class="subject-module-cards" id="homeNonItTracks"></div>
+      </div>
 
       <!-- Dedicated 5 Subject Module Entry Cards -->
       <div class="home-section-head">
@@ -234,6 +247,18 @@
           </div>
         </div>
       </details>
+    </section>
+
+    <!-- ==================== TAB: NON-IT JOB PREP TRACKS (NSI • PRIMARY • HEADMASTER • BCS) ==================== -->
+    <section id="tab-tracks" class="tab-panel" data-nonit-only hidden>
+      <div class="subject-switcher-bar" id="trackSwitcherBar"></div>
+      <div class="card module-banner" id="activeTrackBanner"></div>
+      <div class="module-subtabs" id="trackSubtabsBar">
+        <button class="subtab-btn active" data-track-subtab="study">📖 Study Module &amp; Past Papers</button>
+        <button class="subtab-btn" data-track-subtab="practice">❓ Track Practice MCQs</button>
+        <button class="subtab-btn" data-track-subtab="test">⏱️ Track Timed Tests</button>
+      </div>
+      <div id="trackStage"></div>
     </section>
 
     <!-- ==================== TAB 2: DEDICATED SUBJECT MODULES ==================== -->
@@ -402,6 +427,12 @@
               <h4>🏫 Primary Assistant Teacher Mock</h4>
               <p class="muted small">80 Questions • 60 Minutes • DPE Pattern: 20 বাংলা + 20 English + 20 Math + 20 GK</p>
               <button class="btn btn-primary" data-preset-exam="nonit_primary">▶ Start Primary Mock</button>
+            </div>
+            <div class="preset-card" data-nonit-only hidden>
+              <div class="badges"><span class="badge badge-written">BPSC Headmaster</span><span class="badge badge-high">-0.25 Neg</span></div>
+              <h4>🎓 Headmaster (প্রধান শিক্ষক) Full Mock</h4>
+              <p class="muted small">90 Questions • 60 Minutes • 22 বাংলা + 22 English + 21 Math + 25 GK &amp; Education Admin</p>
+              <button class="btn btn-primary" data-preset-exam="nonit_headmaster">▶ Start Headmaster Mock</button>
             </div>
             <div class="preset-card" data-nonit-only hidden>
               <div class="badges"><span class="badge badge-dept">NTRCA / Bank / Govt</span><span class="badge badge-high">-0.25 Neg</span></div>
@@ -855,7 +886,8 @@
   <script src="rules_and_gaps_complete.js?v=20261230d"></script>
   <script src="roadmap_30_days.js?v=20261230d"></script>
   <script src="i18n.js?v=20261230d"></script>
-  <script src="qa_nonit_general_exams_pack.js?v=20261230l"></script>
-  <script src="app.js?v=20261230l"></script>
+  <script src="qa_nonit_general_exams_pack.js?v=20261230m"></script>
+  <script src="nonit_exam_tracks_data.js?v=20261230m"></script>
+  <script src="app.js?v=20261230m"></script>
 </body>
 </html>

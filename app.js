@@ -111,7 +111,37 @@
   }
 
   function getAllowedSyllabus() {
-    return isNonItOnly() ? SYLLABUS.filter(s => s.track !== 'departmental') : SYLLABUS;
+    if (!isNonItOnly()) return SYLLABUS;
+    return SYLLABUS.filter(s => s.track !== 'departmental').map((s, idx) => {
+      const cleanTitle = s.title
+        .replace(/^\d+\.\s*/, '')
+        .replace(/,\s*Energy\s*&\s*ICT/i, ' & Science');
+      return {
+        ...s,
+        title: `${idx + 1}. ${cleanTitle}`,
+        topics: s.topics.filter(t => !isPetroKuetSpecific({ topic: t.title, title: t.title, q: `${t.subtopics} ${t.tip}`, subject: 'GK' }))
+      };
+    });
+  }
+
+  function getRoadmapVisibleSlots(dayObj) {
+    if (!dayObj || !dayObj.slots) return [];
+    return dayObj.slots
+      .map((s, idx) => ({ s, idx }))
+      .filter(({ s }) => isSubjectAllowed(s.subj) && !isPetroKuetSpecific(s));
+  }
+
+  function getRoadmapDayTitle(dayObj) {
+    if (!isNonItOnly()) return dayObj.title;
+    const vis = getRoadmapVisibleSlots(dayObj);
+    return vis.length ? vis.map(({ s }) => topicLabel(s.topic)).join(', ') : 'Non-IT Revision Day';
+  }
+
+  function getRoadmapPhaseLabel(phase) {
+    if (!isNonItOnly()) return phase;
+    return String(phase || '')
+      .replace(/Systems & High-Yield/i, 'Core Non-IT Mastery')
+      .replace(/Mocks, Written & Viva/i, 'Final Mocks & Revision');
   }
 
   function cloneObj(obj) {
@@ -168,6 +198,13 @@
   // Subject Module Workspace state
   let activeModuleSubj = 'CSE';
   let activeModuleSubtab = 'rules';
+  // Dedicated Non-IT Exam Tracks state (NSI, Primary, Headmaster, BCS)
+  let activeTrackId = 'nsi';
+  let activeTrackSubtab = 'study';
+  let trackMcqSubj = 'all';
+  let trackMcqStudyMode = false;
+  let trackOpenPaper = {};
+  let trackShownAns = {};
   let modRulesChapter = 'all';
   let modRulesStatus = 'all';
   let modRulesSearch = '';
@@ -538,8 +575,11 @@
       if (activeRmSession) {
         const dObj = typeof THIRTY_DAY_ROADMAP !== 'undefined' && THIRTY_DAY_ROADMAP.find(d => d.day === activeRmSession.day);
         const curSlot = dObj && dObj.slots[activeRmSession.slotIdx];
-        if (curSlot && !isSubjectAllowed(curSlot.subj)) activeRmSession = null;
+        if (curSlot && (!isSubjectAllowed(curSlot.subj) || isPetroKuetSpecific(curSlot))) activeRmSession = null;
       }
+    } else {
+      const tracksTab = document.getElementById('tab-tracks');
+      if (tracksTab && tracksTab.classList.contains('active')) switchTab('dashboard');
     }
   }
 
@@ -597,6 +637,7 @@
     applyTheme();
     renderAuthUI();
     renderDashboard();
+    renderNonItTracksWorkspace();
     renderSubjectModuleWorkspace();
     renderPastPapers();
     renderCompletedArchive();
@@ -810,6 +851,221 @@
     switchTab('modules');
   }
 
+  function openTrackWorkspace(trackId, subtab = 'study') {
+    if (!isNonItOnly() || typeof NONIT_TRACK_STUDY_GUIDES === 'undefined') return;
+    if (NONIT_TRACK_STUDY_GUIDES[trackId]) activeTrackId = trackId;
+    activeTrackSubtab = subtab;
+    trackMcqSubj = 'all';
+    renderNonItTracksWorkspace();
+    switchTab('tracks');
+  }
+
+  function renderHomeNonItTracks() {
+    const container = document.getElementById('homeNonItTracks');
+    if (!container || !isNonItOnly() || typeof NONIT_TRACK_STUDY_GUIDES === 'undefined') return;
+    const allAllowedMcqs = getAllowedMcqs();
+    const archive = getActivePastPapersArchive();
+    const tracks = Object.values(NONIT_TRACK_STUDY_GUIDES);
+    container.innerHTML = tracks.map(tr => {
+      const trackMcqs = allAllowedMcqs.filter(q => tr.sourceRe.test(q.q));
+      const trackPapers = archive.filter(p => p.category === tr.paperCat);
+      return `
+        <div class="subj-mod-card" style="--mod-accent:${tr.accent}; text-align:left; cursor:default;">
+          <div class="subj-mod-top">
+            <div class="subj-mod-icon">${tr.icon}</div>
+            <span class="badge badge-nondept">${escapeHtml(tr.tag)}</span>
+          </div>
+          <h3>${escapeHtml(tr.shortTitle)}</h3>
+          <p class="muted small">${escapeHtml(tr.desc)}</p>
+          <div class="subj-mod-meta" style="margin-top:8px;">
+            📖 ${tr.guides.length} Guides • 📜 ${trackPapers.length} Papers • ❓ ${trackMcqs.length} Track MCQs
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;">
+            <button class="btn btn-sm btn-primary" data-open-track="${tr.id}:study">📖 Study</button>
+            <button class="btn btn-sm btn-ghost" data-open-track="${tr.id}:practice">❓ Practice</button>
+            <button class="btn btn-sm btn-ghost" data-open-track="${tr.id}:test">⏱️ Test</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderNonItTracksWorkspace() {
+    if (!isNonItOnly() || typeof NONIT_TRACK_STUDY_GUIDES === 'undefined') return;
+    const tracks = Object.values(NONIT_TRACK_STUDY_GUIDES);
+    const tr = NONIT_TRACK_STUDY_GUIDES[activeTrackId] || tracks[0];
+    const allAllowedMcqs = getAllowedMcqs();
+    const trackMcqs = allAllowedMcqs.filter(q => tr.sourceRe.test(q.q));
+    const trackPapers = getActivePastPapersArchive().filter(p => p.category === tr.paperCat);
+
+    const switcher = document.getElementById('trackSwitcherBar');
+    if (switcher) {
+      switcher.innerHTML = tracks.map(t => `
+        <button class="subj-switch-btn ${t.id === tr.id ? 'active' : ''}" data-switch-track="${t.id}">
+          <span>${t.icon}</span> <span>${escapeHtml(t.shortTitle)}</span>
+        </button>
+      `).join('');
+    }
+
+    const banner = document.getElementById('activeTrackBanner');
+    if (banner) {
+      banner.innerHTML = `
+        <div>
+          <span class="eyebrow">${escapeHtml(tr.tag)}</span>
+          <h2>${tr.icon} ${escapeHtml(tr.title)}</h2>
+          <p class="muted small">${escapeHtml(tr.desc)}</p>
+          <div class="module-banner-stats">
+            <span class="badge badge-day">📖 Study Guides: ${tr.guides.length}</span>
+            <span class="badge badge-nondept">📜 Solved Papers: ${trackPapers.length}</span>
+            <span class="badge badge-written">❓ Track MCQs: ${trackMcqs.length}</span>
+          </div>
+        </div>
+        <div class="module-banner-actions">
+          <button class="btn btn-primary" data-track-full-mock="${tr.mockType}">⏱️ Start Full ${escapeHtml(tr.shortTitle)} Mock</button>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('#trackSubtabsBar .subtab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.trackSubtab === activeTrackSubtab);
+    });
+
+    const stage = document.getElementById('trackStage');
+    if (!stage) return;
+
+    if (activeTrackSubtab === 'study') {
+      stage.innerHTML = `
+        <div class="card" style="margin-bottom:16px; border-left:4px solid ${tr.accent};">
+          <h3>🎯 Exam Blueprint &amp; Cut-Off Strategy</h3>
+          <ul class="routine-list" style="margin-top:8px;">
+            ${tr.blueprint.map(b => `<li><span class="dot green"></span><span>${escapeHtml(b)}</span></li>`).join('')}
+          </ul>
+        </div>
+        <h3 class="section-heading">📖 ${escapeHtml(tr.shortTitle)} — High-Yield Study Guides</h3>
+        <div class="shortcuts-grid" style="margin-bottom:20px;">
+          ${tr.guides.map(g => `
+            <article class="shortcut-card">
+              <span class="badge badge-day">${escapeHtml(g.badge)}</span>
+              <h4>${escapeHtml(g.title)}</h4>
+              <pre>${escapeHtml(g.content)}</pre>
+            </article>
+          `).join('')}
+        </div>
+        <h3 class="section-heading">📜 ${escapeHtml(tr.shortTitle)} — Solved Previous Exam Papers (${trackPapers.length})</h3>
+        <div class="qa-list">
+          ${trackPapers.map(p => {
+            const isOpen = !!trackOpenPaper[p.id];
+            return `
+              <article class="pp-paper-card ${isOpen ? 'open' : ''}">
+                <div class="pp-paper-head" data-track-paper-open="${p.id}">
+                  <div class="pp-year-badge">${p.year}</div>
+                  <div class="pp-paper-title">
+                    <h3>${escapeHtml(p.org)}</h3>
+                    <p class="muted small">${escapeHtml(p.authority)} • ${p.questions.length} Solved Qs</p>
+                  </div>
+                  <div class="pp-paper-right"><span class="pp-chevron">${isOpen ? '▲' : '▼'}</span></div>
+                </div>
+                ${isOpen ? `
+                  <div class="pp-paper-body">
+                    <ol class="pp-q-list">
+                      ${p.questions.map((item, i) => {
+                        const k = `${p.id}-${i}`;
+                        const shown = !!trackShownAns[k];
+                        return `
+                          <li class="pp-q-item">
+                            <div class="pp-q-top"><span class="badge badge-day">${escapeHtml(item.type)}</span></div>
+                            <div class="pp-q-text">${escapeHtml(item.q)}</div>
+                            ${shown ? `<div class="pp-ans-box"><strong>✅ Answer:</strong> ${escapeHtml(item.a)}</div>` : ''}
+                            <button class="btn btn-sm ${shown ? 'btn-ghost' : 'btn-primary'}" data-track-ans="${k}">${shown ? '🙈 Hide Answer' : '👁 Show Answer'}</button>
+                          </li>
+                        `;
+                      }).join('')}
+                    </ol>
+                  </div>
+                ` : ''}
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else if (activeTrackSubtab === 'practice') {
+      const subjs = ['all', 'Bangla', 'English', 'Math', 'GK'];
+      const filtered = trackMcqSubj === 'all' ? trackMcqs : trackMcqs.filter(q => q.subject === trackMcqSubj);
+      const letters = ['A', 'B', 'C', 'D'];
+      stage.innerHTML = `
+        <div class="card qa-toolbar" style="margin-bottom:14px;">
+          <div class="qa-controls-row">
+            <div class="phase-pills">
+              ${subjs.map(s => {
+                const cnt = s === 'all' ? trackMcqs.length : trackMcqs.filter(q => q.subject === s).length;
+                const lbl = s === 'all' ? `All (${cnt})` : `${PP_SUBJ_LABEL[s]} (${cnt})`;
+                return `<button class="pill ${trackMcqSubj === s ? 'active' : ''}" data-track-mcq-subj="${s}">${lbl}</button>`;
+              }).join('')}
+            </div>
+            <label class="toggle-inline">
+              <input type="checkbox" id="trackStudyModeCheck" ${trackMcqStudyMode ? 'checked' : ''} /> 📖 Show all answers
+            </label>
+          </div>
+        </div>
+        <div class="qa-list">
+          ${filtered.length ? filtered.map((q, idx) => {
+            const picked = state.mcqAnswers[q.id];
+            const revealed = picked !== undefined || trackMcqStudyMode;
+            return `
+              <article class="mcq-card">
+                <div class="mcq-head">
+                  <div class="badges">
+                    <span class="badge badge-written">📜 ${escapeHtml(mcqSourceTag(q))}</span>
+                    <span class="badge badge-mcq">${escapeHtml(PP_SUBJ_LABEL[q.subject] || q.subject)} • ${escapeHtml(topicLabel(q.topic))}</span>
+                  </div>
+                  <span class="muted small">Q#${idx + 1} / ${filtered.length}</span>
+                </div>
+                <div class="mcq-q">${escapeHtml(mcqTextWithoutTag(q))}</div>
+                <div class="mcq-options">
+                  ${q.options.map((opt, oi) => {
+                    let cls = 'mcq-opt';
+                    if (revealed) {
+                      if (oi === q.ans) cls += ' correct';
+                      else if (picked === oi) cls += ' wrong';
+                    }
+                    return `<button class="${cls}" data-track-mcq-id="${q.id}" data-opt-idx="${oi}"><strong>${letters[oi]}.</strong> ${escapeHtml(opt)}</button>`;
+                  }).join('')}
+                </div>
+                ${revealed ? renderMCQFeedback(q, picked, trackMcqStudyMode && picked === undefined, false) : ''}
+              </article>
+            `;
+          }).join('') : '<div class="card empty-state"><p>এই subject-এ কোনো প্রশ্ন নেই — "All" সিলেক্ট করো।</p></div>'}
+        </div>
+      `;
+    } else {
+      stage.innerHTML = `
+        <div class="preset-exam-grid" style="margin-bottom:18px;">
+          <div class="preset-card">
+            <div class="badges"><span class="badge badge-nondept">Full Exam Pattern</span><span class="badge badge-high">Timed</span></div>
+            <h4>${tr.icon} Full ${escapeHtml(tr.shortTitle)} Mock Test</h4>
+            <p class="muted small">Complete exam-hall simulation with timer, negative marking &amp; instant analytics.</p>
+            <button class="btn btn-primary" data-track-full-mock="${tr.mockType}">▶ Start Full Mock</button>
+          </div>
+          <div class="preset-card">
+            <div class="badges"><span class="badge badge-written">Latest &amp; Previous Qs</span><span class="badge badge-high">-0.25 Neg</span></div>
+            <h4>⚡ ${escapeHtml(tr.shortTitle)} Dedicated Question Drill (${Math.min(25, trackMcqs.length)} Qs)</h4>
+            <p class="muted small">Strictly from ${escapeHtml(tr.shortTitle)} latest &amp; previous exam questions • 20 Minutes.</p>
+            <button class="btn btn-primary" data-track-drill="${tr.id}">▶ Start Track Drill</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🎯 Subject-Wise 10-Min Mini Tests (15 Qs Each)</h3>
+          <p class="muted small" style="margin-bottom:12px;">প্রতিটি বিষয় আলাদাভাবে দ্রুত প্র্যাকটিস ও টেস্ট দাও:</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            ${['Bangla', 'English', 'Math', 'GK'].map(s => `
+              <button class="btn btn-ghost" data-track-subj-test="${s}">${PP_SUBJ_LABEL[s]} Mini-Test (15 Qs • 10m)</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+  }
+
   // ==================== HOME DASHBOARD & ANALYSIS ====================
   function renderHomeSubjectCards() {
     const container = document.getElementById('homeSubjectCards');
@@ -858,13 +1114,13 @@
       <div class="rm-hero-top">
         <div>
           <span class="eyebrow">🚀 30-Day Guided Study Plan (${doneCount}/30 Days Done)</span>
-          <h3>🔓 Active Now: Day ${activeDay.day} — ${escapeHtml(activeDay.title)}</h3>
+          <h3>🔓 Active Now: Day ${activeDay.day} — ${escapeHtml(getRoadmapDayTitle(activeDay))}</h3>
           <p class="muted small">Direct ekhan thekei protiti subject-er Study &amp; Test start koro — kono menu khujte hobe na!</p>
         </div>
         <button class="btn btn-primary" id="homeOpenFullRoadmapBtn">🚀 Open Full 30-Day Roadmap →</button>
       </div>
       <div class="rm-home-slots">
-        ${activeDay.slots.map((s, i) => ({ s, i })).filter(({ s }) => isSubjectAllowed(s.subj)).map(({ s, i }) => {
+        ${getRoadmapVisibleSlots(activeDay).map(({ s, idx: i }) => {
           const sk = `${activeDay.day}-${i}`;
           const done = !!(stMap[sk] && tsMap[sk]);
           return `
@@ -879,6 +1135,7 @@
   }
 
   function renderDashboard() {
+    renderHomeNonItTracks();
     renderHomeSubjectCards();
     renderHomeTodayRoadmap();
 
@@ -1585,9 +1842,10 @@
   const NONIT_PP_SOURCES = [
     { id: 'all', label: 'All General Exams', re: null },
     { id: 'nsi', label: '🕵️ NSI (AD/FO/JFO/Watcher)', re: /nsi/i },
-    { id: 'bcs', label: '🏛️ BCS (40th–46th)', re: /bcs|bpsc/i },
     { id: 'primary', label: '🏫 Primary Teacher', re: /primary/i },
-    { id: 'ntrca', label: '🎓 NTRCA', re: /ntrca/i },
+    { id: 'headmaster', label: '🎓 Headmaster', re: /headmaster/i },
+    { id: 'bcs', label: '🏛️ BCS (40th–46th)', re: /bcs|bpsc/i },
+    { id: 'ntrca', label: '📚 NTRCA', re: /ntrca/i },
     { id: 'bank', label: '🏦 Bank (BB/Combined)', re: /bank/i },
     { id: 'ministry', label: '📋 Ministry / Govt', re: /ministry|food|govt/i }
   ];
@@ -1749,8 +2007,9 @@
     const archive = getActivePastPapersArchive();
     const cats = isNonItOnly()
       ? [
-          ['all', 'All Papers'], ['NSI', '🕵️ NSI'], ['BCS', '🏛️ BCS'], ['Primary', '🏫 Primary Teacher'],
-          ['NTRCA', '🎓 NTRCA'], ['Bank', '🏦 Bank'], ['Ministry/Govt', '📋 Ministry / Govt']
+          ['all', 'All Papers'], ['NSI', '🕵️ NSI'], ['Primary', '🏫 Primary Teacher'],
+          ['Headmaster', '🎓 Headmaster'], ['BCS', '🏛️ BCS'], ['NTRCA', '📚 NTRCA'],
+          ['Bank', '🏦 Bank'], ['Ministry/Govt', '📋 Ministry / Govt']
         ]
       : [
           ['all', 'All Papers'], ['Petrobangla/Gas', '⛽ Petrobangla & Gas'], ['KUET/University', '🎓 KUET & Universities'],
@@ -2362,7 +2621,7 @@
         <div class="rm-hero-top">
           <div>
             <span class="eyebrow">All-in-One Guided Study &amp; Test Roadmap • Zero Searching</span>
-            <h3>${doneCount === 30 ? '🏆 Congratulations! All 30 Days Completed!' : `🔓 Active Today: Day ${activeDayObj.day} — ${escapeHtml(activeDayObj.title)}`}</h3>
+            <h3>${doneCount === 30 ? '🏆 Congratulations! All 30 Days Completed!' : `🔓 Active Today: Day ${activeDayObj.day} — ${escapeHtml(getRoadmapDayTitle(activeDayObj))}`}</h3>
             <p class="muted small">Protiti subject-er <strong>📖 Study</strong> + <strong>❓ Practice / ⏱️ Test</strong> complete kore mark korlei <strong>Day ${Math.min(30, activeDayObj.day + 1)}</strong> automatic unlock hobe!</p>
           </div>
           <div class="rm-hero-badges">
@@ -2377,7 +2636,7 @@
             const isD = !!doneMap[d.day];
             const isU = isRoadmapDayUnlocked(d.day);
             const cls = isD ? 'done' : isU ? 'active' : 'locked';
-            return `<button class="rm-dot ${cls}" data-rm-jump-day="${d.day}" title="Day ${d.day}: ${escapeHtml(d.title)}">${isD ? '✓' : d.day}</button>`;
+            return `<button class="rm-dot ${cls}" data-rm-jump-day="${d.day}" title="Day ${d.day}: ${escapeHtml(getRoadmapDayTitle(d))}">${isD ? '✓' : d.day}</button>`;
           }).join('')}
         </div>
       `;
@@ -2398,12 +2657,14 @@
     document.getElementById('roadmap30List').innerHTML = days.map(d => {
       const isDone = !!doneMap[d.day];
       const unlocked = isRoadmapDayUnlocked(d.day);
-      const visibleSlots = d.slots.map((s, idx) => ({ s, idx })).filter(({ s }) => isSubjectAllowed(s.subj));
+      const visibleSlots = getRoadmapVisibleSlots(d);
       const totalSlots = visibleSlots.length;
       const studyCnt = visibleSlots.filter(({ idx }) => stMap[`${d.day}-${idx}`]).length;
       const testCnt = visibleSlots.filter(({ idx }) => tsMap[`${d.day}-${idx}`]).length;
       const stepsDone = studyCnt + testCnt;
       const readyToUnlock = stepsDone === totalSlots * 2;
+      const dayTitle = getRoadmapDayTitle(d);
+      const dayPhase = getRoadmapPhaseLabel(d.phase);
 
       if (!unlocked) {
         return `
@@ -2412,8 +2673,8 @@
               <div class="rm-day-left">
                 <span class="rm-day-badge locked">🔒 Day ${d.day}</span>
                 <div>
-                  <h3>${escapeHtml(d.title)}</h3>
-                  <p class="muted small">${escapeHtml(d.phase)} • Complete <strong>Day ${d.day - 1}</strong> (Study + Practice/Test) to unlock!</p>
+                  <h3>${escapeHtml(dayTitle)}</h3>
+                  <p class="muted small">${escapeHtml(dayPhase)} • Complete <strong>Day ${d.day - 1}</strong> (Study + Practice/Test) to unlock!</p>
                 </div>
               </div>
               <span class="badge badge-day">🔒 Locked</span>
@@ -2432,11 +2693,11 @@
               <span class="rm-day-badge ${isDone ? 'done' : 'active'}">${isDone ? '✅' : '🔓'} Day ${d.day}</span>
               <div>
                 <div class="badges" style="margin-bottom:4px;">
-                  <span class="badge badge-mcq">${escapeHtml(d.phase)}</span>
+                  <span class="badge badge-mcq">${escapeHtml(dayPhase)}</span>
                   <span class="badge badge-dept">📖 Study ${studyCnt}/${totalSlots}</span>
                   <span class="badge badge-written">🎯 Test/Practice ${testCnt}/${totalSlots}</span>
                 </div>
-                <h3>${escapeHtml(d.title)}</h3>
+                <h3>${escapeHtml(dayTitle)}</h3>
               </div>
             </div>
             <div class="rm-day-actions">
@@ -2504,16 +2765,26 @@
       ? SIXTY_DAY_PLAN
       : SIXTY_DAY_PLAN.filter(d => String(d.phase) === activePhase);
 
-    const phaseNames = {
-      1: 'Phase 1: Foundation',
-      2: 'Phase 2: Systems & Core',
-      3: 'Phase 3: Written & Past Papers',
-      4: 'Phase 4: Mocks & Viva'
-    };
+    const phaseNames = isNonItOnly()
+      ? {
+          1: 'Phase 1: Foundation',
+          2: 'Phase 2: Core Non-IT Mastery',
+          3: 'Phase 3: Past Papers & Speed',
+          4: 'Phase 4: Final Mocks & Revision'
+        }
+      : {
+          1: 'Phase 1: Foundation',
+          2: 'Phase 2: Systems & Core',
+          3: 'Phase 3: Written & Past Papers',
+          4: 'Phase 4: Mocks & Viva'
+        };
 
     grid.innerHTML = days.map(d => {
       const isDone = !!state.completedDays[d.day];
       const isNext = d.day === nextDayNum;
+      const pracText = isNonItOnly()
+        ? '25 Non-IT MCQs (বাংলা, English, Math, GK) + 15-Min Timed Speed Drill & Wrong Vault Review'
+        : d.practice;
       return `
         <article class="day-card ${isDone ? 'done' : ''} ${isNext ? 'next-day' : ''}" id="day-card-${d.day}">
           <div class="day-top">
@@ -2529,8 +2800,8 @@
           </div>
           <div class="day-rows">
             ${isNonItOnly() ? '' : `<div class="day-slot"><span class="slot-tag slot-cse">CSE (2.5h)</span><span>${escapeHtml(d.cse)}</span></div>`}
-            <div class="day-slot"><span class="slot-tag slot-non">Non-Dept (1.5h)</span><span>${escapeHtml(d.nonDept)}</span></div>
-            <div class="day-slot"><span class="slot-tag slot-prac">Practice (1h)</span><span>${escapeHtml(d.practice)}</span></div>
+            <div class="day-slot"><span class="slot-tag slot-non">Non-IT Study</span><span>${escapeHtml(d.nonDept)}</span></div>
+            <div class="day-slot"><span class="slot-tag slot-prac">Practice (1h)</span><span>${escapeHtml(pracText)}</span></div>
           </div>
         </article>
       `;
@@ -2686,6 +2957,19 @@
           ...bySubj('English', 20),
           ...bySubj('Math', 20),
           ...bySubj('GK', 20)
+        ])
+      };
+    }
+    if (type === 'nonit_headmaster') {
+      return {
+        title: '🎓 Headmaster (প্রধান শিক্ষক) Full Mock (90 Qs)',
+        minutes: 60,
+        negMark: 0.25,
+        questions: shuffleArr([
+          ...bySubj('Bangla', 22),
+          ...bySubj('English', 22),
+          ...bySubj('Math', 21),
+          ...bySubj('GK', 25)
         ])
       };
     }
@@ -2935,6 +3219,7 @@
     document.getElementById('examResultView').hidden = false;
 
     renderDashboard();
+    renderNonItTracksWorkspace();
     renderSubjectModuleWorkspace();
     renderCompletedArchive();
     renderWrongVault();
@@ -3480,6 +3765,117 @@
         renderPlanAndSyllabusView();
         renderRoadmapWorkspace();
         switchTab('plan');
+      });
+    }
+
+    // Home Non-IT Exam Tracks (NSI, Primary, Headmaster, BCS) 1-Click Launchers
+    const homeTracksEl = document.getElementById('homeNonItTracks');
+    if (homeTracksEl) {
+      homeTracksEl.addEventListener('click', e => {
+        const btn = e.target.closest('[data-open-track]');
+        if (!btn) return;
+        const [tid, sub] = btn.dataset.openTrack.split(':');
+        openTrackWorkspace(tid, sub || 'study');
+      });
+    }
+
+    // Dedicated Non-IT Exam Tracks Workspace Events
+    const trackSwitcher = document.getElementById('trackSwitcherBar');
+    if (trackSwitcher) {
+      trackSwitcher.addEventListener('click', e => {
+        const btn = e.target.closest('[data-switch-track]');
+        if (!btn) return;
+        activeTrackId = btn.dataset.switchTrack;
+        trackMcqSubj = 'all';
+        renderNonItTracksWorkspace();
+      });
+    }
+    const trackSubtabs = document.getElementById('trackSubtabsBar');
+    if (trackSubtabs) {
+      trackSubtabs.addEventListener('click', e => {
+        const btn = e.target.closest('[data-track-subtab]');
+        if (!btn) return;
+        activeTrackSubtab = btn.dataset.trackSubtab;
+        renderNonItTracksWorkspace();
+      });
+    }
+    const trackTabSection = document.getElementById('tab-tracks');
+    if (trackTabSection) {
+      trackTabSection.addEventListener('click', e => {
+        const fullMockBtn = e.target.closest('[data-track-full-mock]');
+        if (fullMockBtn) {
+          switchTab('exam');
+          startTimedExam(buildPresetQuestions(fullMockBtn.dataset.trackFullMock));
+          return;
+        }
+        const drillBtn = e.target.closest('[data-track-drill]');
+        if (drillBtn && typeof NONIT_TRACK_STUDY_GUIDES !== 'undefined') {
+          const tr = NONIT_TRACK_STUDY_GUIDES[drillBtn.dataset.trackDrill];
+          if (!tr) return;
+          const pool = shuffleArr(getAllowedMcqs().filter(q => tr.sourceRe.test(q.q))).slice(0, 25);
+          switchTab('exam');
+          startTimedExam({
+            title: `${tr.icon} ${tr.shortTitle} Dedicated Drill (${pool.length} Qs)`,
+            questions: pool,
+            minutes: 20,
+            negMark: 0.25
+          });
+          return;
+        }
+        const subjTestBtn = e.target.closest('[data-track-subj-test]');
+        if (subjTestBtn) {
+          const s = subjTestBtn.dataset.trackSubjTest;
+          const pool = pickDynamicQuestions(getAllowedMcqs().filter(q => q.subject === s), 15);
+          switchTab('exam');
+          startTimedExam({
+            title: `🎯 ${subjLabel(s)} Mini-Test (${pool.length} Qs)`,
+            questions: pool,
+            minutes: 10,
+            negMark: 0.25
+          });
+          return;
+        }
+        const openPaper = e.target.closest('[data-track-paper-open]');
+        if (openPaper) {
+          const pid = openPaper.dataset.trackPaperOpen;
+          trackOpenPaper[pid] = !trackOpenPaper[pid];
+          renderNonItTracksWorkspace();
+          return;
+        }
+        const ansBtn = e.target.closest('[data-track-ans]');
+        if (ansBtn) {
+          const k = ansBtn.dataset.trackAns;
+          trackShownAns[k] = !trackShownAns[k];
+          renderNonItTracksWorkspace();
+          return;
+        }
+        const subjPill = e.target.closest('[data-track-mcq-subj]');
+        if (subjPill) {
+          trackMcqSubj = subjPill.dataset.trackMcqSubj;
+          renderNonItTracksWorkspace();
+          return;
+        }
+        const optBtn = e.target.closest('[data-track-mcq-id]');
+        if (optBtn) {
+          const qId = optBtn.dataset.trackMcqId;
+          const optIdx = Number(optBtn.dataset.optIdx);
+          const q = MCQ_BANK.find(x => x.id === qId);
+          if (!q) return;
+          state.mcqAnswers[qId] = optIdx;
+          if (optIdx !== q.ans) recordWrongAnswer(qId, optIdx);
+          else delete state.wrongVault[qId];
+          touchStudyStreak();
+          saveState();
+          renderDashboard();
+          renderWrongVault();
+          renderNonItTracksWorkspace();
+        }
+      });
+      trackTabSection.addEventListener('change', e => {
+        if (e.target.id === 'trackStudyModeCheck') {
+          trackMcqStudyMode = e.target.checked;
+          renderNonItTracksWorkspace();
+        }
       });
     }
 
@@ -4388,6 +4784,7 @@
     updateTimerDisplay();
     renderExamProfilesAndAnalysis();
     renderDashboard();
+    renderNonItTracksWorkspace();
     renderSubjectModuleWorkspace();
     renderPastPapers();
     renderCompletedArchive();
