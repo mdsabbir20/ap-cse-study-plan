@@ -325,8 +325,8 @@
       appendMsg('bot', html);
     } else {
       appendMsg('bot', lang === 'bn'
-        ? `<strong>🔍 সরাসরি মিল পাওয়া যায়নি</strong><p class="small muted" style="margin:4px 0 0;">ভুল তথ্য না দেওয়ার জন্য অনুমান করে উত্তর দেওয়া হয়নি। অনুগ্রহ করে মূল শব্দ দিয়ে আবার চেষ্টা করুন (যেমন: <em>সন্ধি, কারক, NSI, SMC, RTGS, Profit, Constitution</em>) অথবা উপরের <strong>⚙️ API</strong> বাটনে নিজের ফ্রি Gemini API Key যুক্ত করুন।</p>`
-        : `<strong>🔍 No Exact Verified Match Found</strong><p class="small muted" style="margin:4px 0 0;">To guarantee 100% genuine answers, I never guess. Try a core keyword (e.g., <em>NSI, SMC, RTGS, Subnetting, SQL, Profit, Constitution, কারক</em>) or add your optional free Gemini API key via the <strong>⚙️ API</strong> button above.</p>`);
+        ? `<strong>🔍 সরাসরি মিল পাওয়া যায়নি</strong><p class="small muted" style="margin:4px 0 0;">ভুল তথ্য না দেওয়ার জন্য অনুমান করে উত্তর দেওয়া হয়নি। অনুগ্রহ করে মূল শব্দ দিয়ে আবার চেষ্টা করুন (যেমন: <em>সন্ধি, কারক, NSI, SMC, RTGS, Profit, Constitution</em>)।</p>`
+        : `<strong>🔍 No Exact Verified Match Found</strong><p class="small muted" style="margin:4px 0 0;">To guarantee 100% genuine answers, I never guess. Try searching with a core keyword (e.g., <em>NSI, SMC, RTGS, Subnetting, SQL, Profit, Constitution, কারক</em>).</p>`);
     }
   }
 
@@ -348,13 +348,9 @@
     const fab = document.getElementById('aiFabBtn');
     const panel = document.getElementById('aiDrawer');
     const closeBtn = document.getElementById('aiCloseBtn');
+    const clearChatBtn = document.getElementById('aiClearChatBtn');
     const form = document.getElementById('aiForm');
     const inp = document.getElementById('aiInput');
-    const keyBtn = document.getElementById('aiKeyBtn');
-    const keyBox = document.getElementById('aiKeyBox');
-    const saveKeyBtn = document.getElementById('aiSaveKeyBtn');
-    const clearKeyBtn = document.getElementById('aiClearKeyBtn');
-    const keyInput = document.getElementById('aiKeyInput');
     const chipsEl = document.getElementById('aiQuickChips');
 
     if (!fab || !panel) return;
@@ -367,31 +363,14 @@
       }
     });
     if (closeBtn) closeBtn.addEventListener('click', () => { panel.hidden = true; });
-    if (keyBtn && keyBox) {
-      keyBtn.addEventListener('click', () => {
-        keyBox.hidden = !keyBox.hidden;
-        if (!keyBox.hidden && keyInput) {
-          try { keyInput.value = localStorage.getItem(GEMINI_KEY_STORAGE) || ''; } catch {}
-        }
-      });
-    }
-    if (saveKeyBtn && keyInput) {
-      saveKeyBtn.addEventListener('click', () => {
-        const val = keyInput.value.trim();
-        try {
-          if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
-          else localStorage.removeItem(GEMINI_KEY_STORAGE);
-        } catch {}
-        keyBox.hidden = true;
-        appendMsg('bot', val ? '✅ Live Gemini API key saved locally in your browser!' : 'ℹ️ Switched back to Built-in Verified Knowledge Mode.');
-      });
-    }
-    if (clearKeyBtn && keyInput) {
-      clearKeyBtn.addEventListener('click', () => {
-        keyInput.value = '';
-        try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch {}
-        keyBox.hidden = true;
-        appendMsg('bot', 'ℹ️ API key cleared. Using Built-in 100% Verified Study Bank.');
+    if (clearChatBtn) {
+      clearChatBtn.addEventListener('click', () => {
+        const box = document.getElementById('aiMessages');
+        if (!box) return;
+        const { lang } = getContext();
+        box.innerHTML = `<div class="ai-msg bot"><div class="ai-badge">✅ 100% Verified Study Tutor</div><div>${lang === 'bn'
+          ? 'যেকোনো প্রশ্ন জিজ্ঞাসা করো — আমি যাচাইকৃত স্টাডি ব্যাংক থেকে ১০০% সঠিক উত্তর ও ব্যাখ্যা দেব!'
+          : 'Ask any study question — I will answer with 100% verified solutions and explanations!'}</div></div>`;
       });
     }
     if (chipsEl) {
