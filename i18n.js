@@ -135,7 +135,7 @@ const TOPIC_BN_MAP = {
 const I18N_UI = {
   en: {
     brandTitle: 'Assistant Programmer (CSE) Prep Hub',
-    brandSub: 'Petrobangla (BUET Pattern) & KUET • 15,225+ MCQs • Rule-by-Rule Mastery • 20-Yr Papers',
+    brandSub: 'Petrobangla (BUET Pattern) & KUET • 16,600+ MCQs • Rule-by-Rule Mastery • 20-Yr Papers',
     tabHome: '🏠 Home',
     tabTracks: '🕵️ NSI • Primary • Headmaster',
     tabSubjects: '🎯 Subjects',
@@ -196,7 +196,7 @@ const I18N_UI = {
     heroNextDay: 'Go to Next Study Day →',
     statFlashcards: '⚡ Flashcards Memorized',
     statChapters: '📘 Deep Chapters Read',
-    statMcq: '❓ MCQ Score (15,225 Qs)',
+    statMcq: '❓ MCQ Score (16,600+ Qs)',
     statRevision: '★ Starred for Revision',
     reviewStarred: 'Review starred →',
     countdownTitle: '⏳ Exam Countdowns',
@@ -218,10 +218,16 @@ const I18N_UI = {
     ppViewPaper: 'Year-wise Question Papers',
     ppViewWr: 'Written Solutions',
     completedTitle: '✅ Completed Study Tracker — Everything You Finished',
+    completedSub: 'Every Past Paper, Deep Chapter, Flashcard, Shortcut, Syllabus Topic, Study Day, Written Solution, Viva & MCQ you complete appears here.',
     wrongTitle: '❌ Wrong Answers Vault — Re-Practice Until 100% Perfect',
+    wrongSub: 'Any MCQ you miss in Practice or Timed Mock Exams is auto-saved here. Answer it correctly to clear it from your vault.',
     examTitle: '⏱️ Timer-Wise Live Mock Exam (Petrobangla & KUET Pattern)',
     planTitle: '📅 60-Day Study Plan & Complete 67-Topic Syllabus',
+    planRoadmapSub: 'Complete Day 1 to unlock Day 2 — every day splits all 5 subjects (CSE, Bangla, English, Math, GK) cleanly.',
     vivaTitle: '🎤 Practical Lab Test & Viva Voce Mastery',
+    vivaChecklistSub: 'Verify every item below before heading to your Practical or Viva board:',
+    homeRmSub: 'Jump straight into today\'s Study & Timed Test for each subject — zero searching.',
+    rmHeroSub: 'Complete both 📖 Study and ❓ Practice / ⏱️ Test for each subject to unlock the next day automatically!',
     subjNames: {
       CSE: 'CSE Subjective',
       Bangla: 'বাংলা (Bangla)',
@@ -232,7 +238,7 @@ const I18N_UI = {
   },
   bn: {
     brandTitle: 'অ্যাসিস্ট্যান্ট প্রোগ্রামার (CSE) প্রস্তুতি হাব',
-    brandSub: 'পেট্রোবাংলা (বুয়েট প্যাটার্ন) ও কুয়েট • ১৫,২২৫+ MCQ • নিয়মভিত্তিক গাইড • ২০ বছরের প্রশ্ন',
+    brandSub: 'পেট্রোবাংলা (বুয়েট প্যাটার্ন) ও কুয়েট • ১৬,৬০০+ MCQ • নিয়মভিত্তিক গাইড • ২০ বছরের প্রশ্ন',
     tabHome: '🏠 হোম',
     tabTracks: '🕵️ NSI • প্রাথমিক • প্রধান শিক্ষক',
     tabSubjects: '🎯 বিষয়সমূহ',
@@ -293,7 +299,7 @@ const I18N_UI = {
     heroNextDay: 'পরবর্তী দিনের পড়া →',
     statFlashcards: '⚡ ফ্ল্যাশকার্ড মুখস্থ',
     statChapters: '📘 বিস্তারিত অধ্যায় পড়া',
-    statMcq: '❓ MCQ স্কোর (১৫,২২৫ প্রশ্ন)',
+    statMcq: '❓ MCQ স্কোর (১৬,৬০০+ প্রশ্ন)',
     statRevision: '★ রিভিশনের জন্য স্টার্ড',
     reviewStarred: 'স্টার্ড টপিক দেখুন →',
     countdownTitle: '⏳ পরীক্ষার কাউন্টডাউন',
@@ -315,10 +321,16 @@ const I18N_UI = {
     ppViewPaper: 'সালভিত্তিক প্রশ্নপত্র',
     ppViewWr: 'লিখিত সমাধান',
     completedTitle: '✅ সম্পন্ন পড়াশোনার তালিকা — যা যা শেষ করেছেন',
+    completedSub: 'যত বিগত প্রশ্নপত্র, অধ্যায়, ফ্ল্যাশকার্ড, শর্টকাট, সিলেবাস, স্টাডি ডে, লিখিত, ভাইভা ও MCQ সম্পন্ন করবেন সব আলাদাভাবে এখানে দেখাবে।',
     wrongTitle: '❌ ভুল উত্তরের ভল্ট — ১০০% নিখুঁত না হওয়া পর্যন্ত প্র্যাকটিস',
+    wrongSub: 'প্র্যাকটিস বা লাইভ মক টেস্টে যেকোনো MCQ ভুল হলেই এখানে অটো-সেভ হবে। আবার সঠিক উত্তর দিলে ভল্ট থেকে সরে যাবে।',
     examTitle: '⏱️ টাইমারসহ লাইভ মক এক্সাম (পেট্রোবাংলা ও কুয়েট প্যাটার্ন)',
     planTitle: '📅 ৬০ দিনের স্টাডি প্ল্যান ও সম্পূর্ণ সিলেবাস',
+    planRoadmapSub: 'দিন ১ সম্পন্ন করলেই দিন ২ আনলক হবে — প্রতিটি দিনে ৫টি বিষয় (CSE, বাংলা, English, Math, GK) ভাগ করে দেওয়া আছে।',
     vivaTitle: '🎤 প্র্যাকটিক্যাল ল্যাব টেস্ট ও ভাইভা বোর্ড প্রস্তুতি',
+    vivaChecklistSub: 'প্র্যাকটিক্যাল বা ভাইভা বোর্ডে যাওয়ার আগে নিচের সবগুলো যাচাই করে নিন:',
+    homeRmSub: 'সরাসরি এখান থেকেই আজকের প্রতিটি বিষয়ের স্টাডি ও টেস্ট শুরু করুন — কোনো মেনু খুঁজতে হবে না।',
+    rmHeroSub: 'প্রতিটি বিষয়ের 📖 স্টাডি এবং ❓ প্র্যাকটিস / ⏱️ টেস্ট সম্পন্ন করলেই পরবর্তী দিন অটোমেটিক আনলক হবে!',
     subjNames: {
       CSE: 'সিএসই (CSE)',
       Bangla: 'বাংলা (Bangla)',
@@ -464,36 +476,51 @@ const I18N_UI_PAIRS = [
   ['Your Score', 'আপনার স্কোর'],
   ['Papers Done', 'প্রশ্নপত্র সম্পন্ন'],
   ['Paper Solved Qs', 'সমাধানকৃত প্রশ্ন'],
+  ['New Random Exam (Fresh Qs)', 'নতুন র‍্যান্ডম এক্সাম (ফ্রেশ প্রশ্ন)'],
+  ['Back to Exam Lobby', 'এক্সাম লবিতে ফিরে যান'],
+  ['CSE Viva & Practical (With Answers)', 'CSE ভাইভা ও প্র্যাকটিক্যাল (উত্তরসহ)'],
+  ['View Code & Answers →', 'কোড ও উত্তর দেখুন →'],
+  ['Clean Visual Cards & Tables • Responsive Layout', 'ক্লিন ভিজ্যুয়াল কার্ড ও টেবিল • রেসপন্সিভ লেআউট'],
+  ['PDF Special Library — Choose a Book to Study, Practice or Test', 'পিডিএফ স্পেশাল লাইব্রেরি — স্টাডি, প্র্যাকটিস বা টেস্টের জন্য বই বেছে নিন'],
+  ['All-PDF Dynamic Mock', 'সব পিডিএফ ডাইনামিক মক'],
+  ['Notes Read', 'নোট পড়া হয়েছে'],
+  ['Mark Read', 'পড়া সম্পন্ন'],
+  ['Study Done', 'স্টাডি সম্পন্ন'],
+  ['Practice/Test', 'প্র্যাকটিস/টেস্ট'],
+  ['Total Tasks', 'মোট টাস্ক'],
+  ['Complete', 'সম্পন্ন'],
+  ['Expand', 'খুলুন'],
+  ['Collapse', 'সংকুচিত'],
   ['Written Solutions', 'লিখিত সমাধান'],
+  ['Exam Type', 'পরীক্ষার ধরন'],
+  ['Organization', 'প্রতিষ্ঠান']
+];
+
+const I18N_WORD_PAIRS = [
   ['Study', 'স্টাডি'],
   ['Practice', 'প্র্যাকটিস'],
   ['Test', 'টেস্ট'],
   ['Quit', 'বাদ দিন'],
-  ['Exam Type', 'পরীক্ষার ধরন'],
-  ['Organization', 'প্রতিষ্ঠান'],
   ['Subject', 'বিষয়'],
   ['Exam', 'পরীক্ষা'],
   ['Questions', 'প্রশ্ন'],
   ['Minutes', 'মিনিট']
-];
+].map(([en, bn]) => [new RegExp(`\\b${en}\\b`, 'g'), bn]);
 
 (function setupBilingualObserver() {
-  const SKIP_SELECTOR = 'script, style, code, pre, textarea, input, .mcq-q, .mcq-opt, .pp-q-text, .pp-ans-box, .written-q, .written-ans-box, .ai-messages, .easy-steps, .easy-plain, .easy-analogy, .easy-shortcut, .easy-trap, .shortcut-card pre';
+  const SKIP_SELECTOR = 'script, style, code, pre, textarea, input, .mcq-q, .mcq-opt, .mcq-exp, .pp-q-text, .pp-ans-box, .written-q, .written-ans-box, .ai-messages, .easy-steps, .easy-plain, .easy-analogy, .easy-shortcut, .easy-trap, .shortcut-card pre, .pdf-note-body, .pdf-point-card, .pdf-note-table, .cse-vp-card, .viva-a, .rule-body-box, .rule-examples-list, .rule-trap-box, .topic-tip, .rm-ring-pct';
   let isApplying = false;
   let rafPending = false;
 
-  function applyPairMap(orig, lang) {
+  function translateEnToBn(orig) {
     let out = orig;
-    if (lang === 'bn') {
-      for (let i = 0; i < I18N_UI_PAIRS.length; i++) {
-        const [en, bn] = I18N_UI_PAIRS[i];
-        if (out.includes(en)) out = out.split(en).join(bn);
-      }
-    } else {
-      for (let i = 0; i < I18N_UI_PAIRS.length; i++) {
-        const [en, bn] = I18N_UI_PAIRS[i];
-        if (out.includes(bn)) out = out.split(bn).join(en);
-      }
+    for (let i = 0; i < I18N_UI_PAIRS.length; i++) {
+      const [en, bn] = I18N_UI_PAIRS[i];
+      if (out.includes(en)) out = out.split(en).join(bn);
+    }
+    for (let i = 0; i < I18N_WORD_PAIRS.length; i++) {
+      const [re, bn] = I18N_WORD_PAIRS[i];
+      out = out.replace(re, bn);
     }
     return out;
   }
@@ -517,7 +544,8 @@ const I18N_UI_PAIRS = [
       while ((cur = walker.nextNode())) nodes.push(cur);
       for (const n of nodes) {
         if (n._i18nOrig === undefined) n._i18nOrig = n.nodeValue;
-        const target = applyPairMap(n._i18nOrig, lang);
+        // In EN mode, ALWAYS restore the exact untouched original text (never corrupt Bengali words!)
+        const target = lang === 'bn' ? translateEnToBn(n._i18nOrig) : n._i18nOrig;
         if (n.nodeValue !== target) n.nodeValue = target;
       }
     } finally {

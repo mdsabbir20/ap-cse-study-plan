@@ -1603,7 +1603,7 @@
         <div class="rm-hero-main">
           <span class="eyebrow">🚀 30-Day Guided Study Plan (${prog.doneDays}/${prog.totalDays} Days • ${prog.completedSteps}/${prog.totalSteps} Tasks)</span>
           <h3>🔓 Active Now: Day ${activeDay.day} — ${escapeHtml(getRoadmapDayTitle(activeDay))}</h3>
-          <p class="muted small">Direct ekhan thekei protiti subject-er Study &amp; Test start koro — kono menu khujte hobe na!</p>
+          <p class="muted small">${escapeHtml(t('homeRmSub'))}</p>
         </div>
         <div class="rm-home-right">
           ${renderCircularProgressRing(prog.pct, prog.exactPct, { size: 74, stroke: 7, compact: true, gradId: 'rmGradHome', subLabel: 'Roadmap' })}
@@ -3306,7 +3306,7 @@
           <div class="rm-hero-main">
             <span class="eyebrow">All-in-One Guided Study &amp; Test Roadmap • Zero Searching</span>
             <h3>${doneCount === 30 ? '🏆 Congratulations! All 30 Days Completed!' : `🔓 Active Today: Day ${activeDayObj.day} — ${escapeHtml(getRoadmapDayTitle(activeDayObj))}`}</h3>
-            <p class="muted small">Protiti subject-er <strong>📖 Study</strong> + <strong>❓ Practice / ⏱️ Test</strong> complete kore mark korlei <strong>Day ${Math.min(30, activeDayObj.day + 1)}</strong> automatic unlock hobe!</p>
+            <p class="muted small">${escapeHtml(t('rmHeroSub'))}</p>
             <div class="progress-bar lg" style="margin-top:12px;">
               <div class="progress-fill green" style="width:${pct}%"></div>
             </div>
@@ -3845,6 +3845,7 @@
           ${currentIdx === questions.length - 1 ? 'Review / Submit →' : 'Next Question →'}
         </button>
       </div>
+      <div class="exam-kbd-hint">⌨️ Quick Keys: <strong>A–D</strong> or <strong>1–4</strong> select • <strong>← / →</strong> navigate • <strong>F</strong> flag</div>
     `;
 
     document.getElementById('examPaletteGrid').innerHTML = questions.map((item, idx) => {
@@ -4212,6 +4213,10 @@
     const m = String(Math.floor(timerSecondsLeft / 60)).padStart(2, '0');
     const s = String(timerSecondsLeft % 60).padStart(2, '0');
     document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    const lbl = document.getElementById('timerLabel');
+    if (lbl) lbl.textContent = timerMinutes === 5 ? '☕ Break' : (timerMinutes === 50 ? '🔥 Deep' : '🍅 Focus');
+    const w = document.getElementById('timerWidget');
+    if (w) w.classList.toggle('running', !!timerInterval);
   }
 
   function toggleTimer() {
@@ -4220,6 +4225,7 @@
       clearInterval(timerInterval);
       timerInterval = null;
       btn.textContent = '▶';
+      updateTimerDisplay();
       return;
     }
     btn.textContent = '⏸';
@@ -4231,11 +4237,14 @@
         timerSecondsLeft = 0;
         updateTimerDisplay();
         btn.textContent = '▶';
-        alert(`🎉 Study session complete (${timerMinutes} min)! Take a 5–10 min break.`);
+        showToast(timerMinutes === 5
+          ? '⚡ Break over! Ready for your next focused study block!'
+          : `🎉 ${timerMinutes}-min Focus Session Complete! Take a 5-min break.`);
         timerSecondsLeft = timerMinutes * 60;
       }
       updateTimerDisplay();
     }, 1000);
+    updateTimerDisplay();
   }
 
   function resetTimer() {
@@ -4249,7 +4258,9 @@
   }
 
   function switchTimerMode() {
-    timerMinutes = timerMinutes === 25 ? 50 : 25;
+    const order = [25, 50, 5];
+    const nextIdx = (order.indexOf(timerMinutes) + 1) % order.length;
+    timerMinutes = order[nextIdx];
     document.getElementById('timerModeBtn').textContent = `${timerMinutes}m`;
     resetTimer();
   }
@@ -5083,6 +5094,21 @@
       document.getElementById('closeCheatSheetModal').addEventListener('click', () => { cheatModal.hidden = true; });
       document.getElementById('printCheatSheetBtn').addEventListener('click', () => window.print());
       cheatModal.addEventListener('click', e => { if (e.target === cheatModal) cheatModal.hidden = true; });
+      const cheatPills = document.getElementById('cheatFilterPills');
+      if (cheatPills) {
+        cheatPills.addEventListener('click', e => {
+          const pill = e.target.closest('[data-cheat-filter]');
+          if (!pill) return;
+          const f = pill.dataset.cheatFilter;
+          cheatPills.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p === pill));
+          const grid = document.getElementById('cheatGrid');
+          if (grid) grid.classList.toggle('single-focus', f !== 'all');
+          cheatModal.querySelectorAll('[data-cheat-cat]').forEach(sec => {
+            const hideForNonIt = sec.hasAttribute('data-cse-only') && isNonItOnly();
+            sec.style.display = (!hideForNonIt && (f === 'all' || sec.dataset.cheatCat === f)) ? '' : 'none';
+          });
+        });
+      }
     }
     const fixWeakBtn = document.getElementById('fixWeakestChapterBtn');
     if (fixWeakBtn) {
@@ -5623,6 +5649,39 @@
       if (!btn || !activeExam) return;
       activeExam.currentIdx = Number(btn.dataset.examJump);
       renderExamRunner();
+    });
+    // Exam Hall Keyboard Shortcuts (A-D / 1-4 select, ArrowLeft/Right navigate, F flag)
+    document.addEventListener('keydown', e => {
+      if (!activeExam) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const examTab = document.getElementById('tab-exam');
+      if (!examTab || !examTab.classList.contains('active')) return;
+      const q = activeExam.questions[activeExam.currentIdx];
+      if (!q) return;
+      const k = e.key.toLowerCase();
+      const optMap = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+      if (optMap[k] !== undefined && optMap[k] < q.options.length) {
+        e.preventDefault();
+        activeExam.answers[q.id] = optMap[k];
+        renderExamRunner();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (activeExam.currentIdx < activeExam.questions.length - 1) {
+          activeExam.currentIdx += 1;
+          renderExamRunner();
+        }
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (activeExam.currentIdx > 0) {
+          activeExam.currentIdx -= 1;
+          renderExamRunner();
+        }
+      } else if (k === 'f') {
+        e.preventDefault();
+        activeExam.flagged[q.id] = !activeExam.flagged[q.id];
+        renderExamRunner();
+      }
     });
     document.getElementById('examResultSummaryCard').addEventListener('click', e => {
       if (e.target.id === 'retakeRandomExamBtn' && lastExamResult && typeof lastExamResult.retryFn === 'function') {
