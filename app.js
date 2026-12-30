@@ -1465,6 +1465,7 @@
                 </div>
               </div>
               <p class="easy-plain"><strong>🧠 আসল কথা:</strong> ${escapeHtml(item.plain)}</p>
+              ${item.diagram ? `<div class="easy-diagram-box">${item.diagram}</div>` : ''}
               <div class="easy-analogy">${escapeHtml(item.analogy)}</div>
               <pre class="easy-steps">${escapeHtml(item.steps)}</pre>
               <div class="easy-shortcut"><strong>🎯 পরীক্ষার শর্টকাট:</strong> ${escapeHtml(item.shortcut)}</div>
@@ -1958,7 +1959,7 @@
     { id: 'headmaster', label: '🎓 Headmaster', re: /headmaster/i },
     { id: 'bcs', label: '🏛️ BCS (40th–46th)', re: /bcs|bpsc/i },
     { id: 'ntrca', label: '📚 NTRCA', re: /ntrca/i },
-    { id: 'bank', label: '🏦 Bank (BB/Combined)', re: /bank/i },
+    { id: 'bank', label: '🏦 Bangladesh Bank & Combined Bank', re: /bb |bangladesh bank|bank/i },
     { id: 'ministry', label: '📋 Ministry / Govt', re: /ministry|food|govt/i }
   ];
   const PP_SUBJ_LABEL = { CSE: '💻 CSE', Bangla: '📖 বাংলা', English: '✍️ English', Math: '🧮 Math', GK: '🌍 GK' };
@@ -2512,6 +2513,9 @@
     const slotShortcuts = SHORTCUTS_DATA.filter(s => s.subject === slot.subj);
     const slotNotes = DEEP_NOTES.filter(n => n.subject === slot.subj);
     const slotWritten = WRITTEN_QA_BANK.filter(w => w.subject === slot.subj);
+    const slotEasy = (slot.subj === 'CSE' && typeof CSE_EASY_LEARN !== 'undefined')
+      ? CSE_EASY_LEARN.filter(x => x.chapter === slot.topic || (x.altChapters && x.altChapters.includes(slot.topic)))
+      : [];
     const letters = ['A', 'B', 'C', 'D'];
     const hasNext = slotIdx < dayObj.slots.length - 1;
     const nextSlot = hasNext ? dayObj.slots[slotIdx + 1] : null;
@@ -2535,6 +2539,7 @@
             <p class="muted small">${escapeHtml(slot.task)}</p>
           </div>
           <div class="rm-ws-mode-btns">
+            ${slotEasy.length ? `<button class="btn btn-sm ${mode === 'easy' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="easy">💡 Easy Visual (${slotEasy.length})</button>` : ''}
             <button class="btn btn-sm ${mode === 'study' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="study">📖 Rules (${fallbackRules.length})</button>
             <button class="btn btn-sm ${mode === 'shortcuts' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="shortcuts">🧠 Shortcuts (${slotShortcuts.length})</button>
             <button class="btn btn-sm ${mode === 'flashcards' ? 'btn-primary' : 'btn-ghost'}" data-rm-ws-mode="flashcards">⚡ Cards (${slotFlash.length})</button>
@@ -2546,7 +2551,39 @@
         </div>
       </div>
 
-      ${mode === 'shortcuts' ? `
+      ${mode === 'easy' && slotEasy.length ? `
+        <div class="easy-learn-grid">
+          ${slotEasy.map(item => `
+            <article class="easy-card">
+              <div class="easy-card-head">
+                <div>
+                  <div class="badges">
+                    <span class="badge badge-dept">${item.icon} ${escapeHtml(item.chapter)}</span>
+                    <span class="badge badge-high">${escapeHtml(item.level)}</span>
+                  </div>
+                  <h4>${escapeHtml(item.title)}</h4>
+                </div>
+              </div>
+              <p class="easy-plain"><strong>🧠 আসল কথা:</strong> ${escapeHtml(item.plain)}</p>
+              ${item.diagram ? `<div class="easy-diagram-box">${item.diagram}</div>` : ''}
+              <div class="easy-analogy">${escapeHtml(item.analogy)}</div>
+              <pre class="easy-steps">${escapeHtml(item.steps)}</pre>
+              <div class="easy-shortcut"><strong>🎯 পরীক্ষার শর্টকাট:</strong> ${escapeHtml(item.shortcut)}</div>
+              <div class="easy-trap"><strong>🚫 সাবধান (Trap):</strong> ${escapeHtml(item.trap)}</div>
+            </article>
+          `).join('')}
+        </div>
+        <div class="card rm-ws-complete-bar">
+          <div>
+            <strong>${stDone ? '✅ Visual Guide Completed!' : 'সহজ ভিজ্যুয়াল গাইড বোঝা শেষ?'}</strong>
+            <p class="muted small">এবার নিচের বাটনে ক্লিক করে এই টপিকের MCQ প্র্যাকটিস করো (Study Mode সহ)!</p>
+          </div>
+          <div class="rm-slot-btns">
+            <button class="btn btn-ghost" data-rm-ws-mode="study">📖 Full Rules দেখো</button>
+            <button class="btn btn-primary" id="rmWsMarkStudyBtn">✅ Mark Study Done &amp; Practice →</button>
+          </div>
+        </div>
+      ` : mode === 'shortcuts' ? `
         <div class="shortcuts-grid">
           ${slotShortcuts.map(s => `
             <article class="shortcut-card">
@@ -2606,6 +2643,38 @@
           <button class="btn btn-primary" id="rmWsMarkStudyBtn">✅ Mark Study Done & Go to Practice →</button>
         </div>
       ` : mode === 'study' ? `
+        ${slotEasy.length ? `
+          <div class="card" style="margin-bottom:14px; border-left:4px solid var(--primary);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+              <div>
+                <span class="eyebrow">Step 1 • আগে ছবি ও সহজ উদাহরণ দিয়ে বুঝে নাও (Visual Easy Learn)</span>
+                <h3 style="margin-top:2px;">💡 ${escapeHtml(topicLabel(slot.topic))} — Step-by-Step Visual Guide</h3>
+              </div>
+              <button class="btn btn-sm btn-outline" data-rm-ws-mode="easy">🖼️ Full Visual View</button>
+            </div>
+            <div class="easy-learn-grid">
+              ${slotEasy.map(item => `
+                <article class="easy-card">
+                  <div class="easy-card-head">
+                    <div>
+                      <div class="badges">
+                        <span class="badge badge-dept">${item.icon} ${escapeHtml(item.chapter)}</span>
+                        <span class="badge badge-high">${escapeHtml(item.level)}</span>
+                      </div>
+                      <h4>${escapeHtml(item.title)}</h4>
+                    </div>
+                  </div>
+                  <p class="easy-plain"><strong>🧠 আসল কথা:</strong> ${escapeHtml(item.plain)}</p>
+                  ${item.diagram ? `<div class="easy-diagram-box">${item.diagram}</div>` : ''}
+                  <div class="easy-analogy">${escapeHtml(item.analogy)}</div>
+                  <pre class="easy-steps">${escapeHtml(item.steps)}</pre>
+                  <div class="easy-shortcut"><strong>🎯 পরীক্ষার শর্টকাট:</strong> ${escapeHtml(item.shortcut)}</div>
+                  <div class="easy-trap"><strong>🚫 সাবধান (Trap):</strong> ${escapeHtml(item.trap)}</div>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
         <div class="rules-list">
           ${fallbackRules.map((r, idx) => `
             <article class="rule-card">
@@ -3056,6 +3125,19 @@
   function buildPresetQuestions(type) {
     const allowed = getAllowedMcqs();
     const bySubj = (s, n) => pickDynamicQuestions(allowed.filter(q => q.subject === s), n);
+    if (type === 'nonit_bb') {
+      return {
+        title: '🏦 Bangladesh Bank (AD / Officer) Full Mock (100 Qs)',
+        minutes: 60,
+        negMark: 0.25,
+        questions: shuffleArr([
+          ...bySubj('Bangla', 20),
+          ...bySubj('English', 25),
+          ...bySubj('Math', 30),
+          ...bySubj('GK', 25)
+        ])
+      };
+    }
     if (type === 'nonit_nsi') {
       return {
         title: '🕵️ NSI Job Preparation Full Mock (100 Qs)',
