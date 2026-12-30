@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Petrobangla &amp; KUET — Assistant Programmer (CSE) Complete Prep Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20261230z15" />
+  <link rel="stylesheet" href="styles.css?v=20261230z16" />
 </head>
 <body>
-  <!-- Top Header -->
+  <!-- Top Header (Minimal, Zero-Scroll Navigation) -->
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
@@ -19,34 +19,14 @@
       </div>
 
       <div class="topbar-actions">
-        <!-- Last-Day Exam Cheat Sheet Button -->
-        <button class="btn btn-sm btn-ghost" id="cheatSheetBtn" title="5-Minute Last-Day Exam Formula & Trap Cheat Sheet" data-i18n="cheatSheetBtn">📋 Cheat Sheet</button>
-
-        <!-- Daily Study Streak Pill -->
+        <button class="btn btn-sm btn-ghost" id="cheatSheetBtn" title="Master Exam-Day Formula & Trap Cheat Sheet" data-i18n="cheatSheetBtn">📋 Cheat Sheet</button>
         <span class="streak-pill" id="streakBadge" title="Daily study streak">🔥 0d</span>
-
-        <!-- Language Toggle (EN / বাং) -->
         <div class="lang-switch" id="langSwitch" role="group" aria-label="Language Switch">
           <button class="lang-btn active" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="bn">বাং</button>
         </div>
-
-        <!-- Pomodoro Focus Timer (25m Focus / 50m Deep / 5m Break) -->
-        <div class="timer-widget" id="timerWidget" title="Pomodoro Study Focus Timer — Stay distraction-free for 25m or 50m, then take a 5m break!">
-          <span class="timer-label" id="timerLabel">🍅 Focus</span>
-          <span class="timer-display" id="timerDisplay">25:00</span>
-          <button class="btn-icon" id="timerToggleBtn" title="Start / Pause Focus Timer">▶</button>
-          <button class="btn-icon" id="timerModeBtn" title="Switch 25m Focus / 50m Deep / 5m Break">25m</button>
-          <button class="btn-icon" id="timerResetBtn" title="Reset Timer">↺</button>
-        </div>
-
-        <!-- User Account / Guest Mode Pill -->
-        <div class="auth-widget" id="authWidget">
-          <span class="auth-badge guest" id="authStatusBadge">👤 Guest Mode</span>
-          <button class="btn btn-primary btn-sm" id="authActionBtn">🔐 Sign In</button>
-        </div>
-
-        <button class="btn btn-ghost" id="themeToggleBtn" title="Toggle Dark/Light Mode">🌙 Dark</button>
+        <button class="btn btn-sm btn-ghost" id="themeToggleBtn" title="Toggle Dark/Light Mode">🌙 Dark</button>
+        <button class="btn btn-sm btn-primary nav-menu-btn" id="navMenuToggleBtn" aria-expanded="false" aria-controls="navDrawer">☰ Menu</button>
       </div>
     </div>
 
@@ -58,23 +38,77 @@
       </div>
     </div>
 
-    <!-- Navigation -->
+    <!-- Minimal Primary Navigation Bar (6 Core Tabs + Clean More Dropdown — ZERO Horizontal Scroll!) -->
     <nav class="tabs-bar" aria-label="Main Navigation">
       <div class="container tabs-inner">
         <button class="tab-btn active" data-tab="dashboard"><span data-i18n="tabHome">🏠 Home</span></button>
         <button class="tab-btn" data-tab="tracks" data-nonit-only hidden><span data-i18n="tabTracks">🕵️ NSI • Primary • Headmaster</span></button>
         <button class="tab-btn" data-tab="modules"><span data-i18n="tabSubjects">🎯 Subjects</span> <span class="tab-count" id="modulesBadge">5</span></button>
         <button class="tab-btn" data-tab="pdfspecial"><span data-i18n="tabPdfSpecial">📚 PDF Special</span> <span class="tab-count" id="pdfSpecialBadge">57</span></button>
-        <button class="tab-btn" data-tab="papers"><span data-i18n="tabPapers">📜 20-Yr Papers</span> <span class="tab-count" id="papersBadge">0/20</span></button>
-        <button class="tab-btn" data-tab="completed"><span data-i18n="tabCompleted">✅ Completed</span> <span class="tab-count completed-badge" id="completedTotalBadge">0</span></button>
-        <button class="tab-btn" data-tab="wrong"><span data-i18n="tabWrong">❌ Wrong Vault</span> <span class="tab-count wrong-badge" id="wrongVaultBadge">0</span></button>
         <button class="tab-btn" data-tab="exam"><span data-i18n="tabExam">⏱️ Timed Mock</span></button>
         <button class="tab-btn" data-tab="plan"><span data-i18n="tabPlan">📅 Plan &amp; Syllabus</span> <span class="tab-count" id="planBadge">0/60</span></button>
         <button class="tab-btn" data-tab="viva" data-cse-only><span data-i18n="tabViva">🎤 Viva &amp; Practical</span></button>
-        <button class="tab-btn" data-tab="resources"><span data-i18n="tabResources">💾 Strategy &amp; Backup</span></button>
+
+        <!-- Clean Dropdown Menu for Secondary Sections -->
+        <div class="nav-more-wrap" id="navMoreWrap">
+          <button class="tab-btn nav-more-trigger" id="navMoreBtn" type="button" aria-expanded="false">
+            <span>⋯ More ▾</span>
+          </button>
+          <div class="nav-more-menu" id="navMoreMenu" hidden>
+            <button class="tab-btn nav-more-item" data-tab="papers"><span data-i18n="tabPapers">📜 20-Yr Papers</span> <span class="tab-count" id="papersBadge">0/20</span></button>
+            <button class="tab-btn nav-more-item" data-tab="wrong"><span data-i18n="tabWrong">❌ Wrong Vault</span> <span class="tab-count wrong-badge" id="wrongVaultBadge">0</span></button>
+            <button class="tab-btn nav-more-item" data-tab="completed"><span data-i18n="tabCompleted">✅ Completed</span> <span class="tab-count completed-badge" id="completedTotalBadge">0</span></button>
+            <button class="tab-btn nav-more-item" data-tab="resources"><span data-i18n="tabResources">💾 Strategy &amp; Backup</span></button>
+          </div>
+        </div>
       </div>
     </nav>
   </header>
+
+  <!-- Slide-Out Utility & Navigation Drawer (Account, Focus Timer, All Sections) -->
+  <div class="nav-drawer-backdrop" id="navDrawerBackdrop" hidden></div>
+  <aside class="nav-drawer" id="navDrawer" aria-label="Menu Drawer" hidden>
+    <div class="nav-drawer-head">
+      <strong>☰ Menu &amp; Tools</strong>
+      <button class="btn-icon" id="navDrawerCloseBtn" aria-label="Close Menu">✕</button>
+    </div>
+
+    <div class="nav-drawer-section">
+      <span class="eyebrow">Account</span>
+      <div class="auth-widget nav-drawer-auth" id="authWidget">
+        <span class="auth-badge guest" id="authStatusBadge">👤 Guest Mode</span>
+        <button class="btn btn-primary btn-sm" id="authActionBtn">🔐 Sign In</button>
+      </div>
+    </div>
+
+    <div class="nav-drawer-section">
+      <span class="eyebrow">Study Focus Timer (Pomodoro)</span>
+      <div class="timer-widget nav-drawer-timer" id="timerWidget" title="Pomodoro Study Focus Timer — Stay distraction-free for 25m or 50m, then take a 5m break!">
+        <span class="timer-label" id="timerLabel">🍅 Focus</span>
+        <span class="timer-display" id="timerDisplay">25:00</span>
+        <button class="btn-icon" id="timerToggleBtn" title="Start / Pause Focus Timer">▶</button>
+        <button class="btn-icon" id="timerModeBtn" title="Switch 25m Focus / 50m Deep / 5m Break">25m</button>
+        <button class="btn-icon" id="timerResetBtn" title="Reset Timer">↺</button>
+      </div>
+    </div>
+
+    <div class="nav-drawer-section">
+      <span class="eyebrow">All Sections</span>
+      <div class="nav-drawer-links" id="navDrawerLinks">
+        <button class="drawer-link" data-drawer-tab="dashboard">🏠 Home</button>
+        <button class="drawer-link" data-drawer-tab="tracks" data-nonit-only hidden>🕵️ NSI • Primary • Headmaster</button>
+        <button class="drawer-link" data-drawer-tab="modules">🎯 Subjects</button>
+        <button class="drawer-link" data-drawer-tab="pdfspecial">📚 PDF Special</button>
+        <button class="drawer-link" data-drawer-tab="exam">⏱️ Timed Mock</button>
+        <button class="drawer-link" data-drawer-tab="plan">📅 Plan &amp; Syllabus</button>
+        <button class="drawer-link" data-drawer-tab="viva" data-cse-only>🎤 Viva &amp; Practical</button>
+        <button class="drawer-link" data-drawer-tab="papers">📜 20-Yr Papers</button>
+        <button class="drawer-link" data-drawer-tab="wrong">❌ Wrong Vault</button>
+        <button class="drawer-link" data-drawer-tab="completed">✅ Completed</button>
+        <button class="drawer-link" data-drawer-tab="resources">💾 Strategy &amp; Backup</button>
+      </div>
+    </div>
+  </aside>
 
   <main class="container main-content">
     <!-- ==================== TAB 1: HOME & ANALYSIS ==================== -->
@@ -954,6 +988,6 @@
   <script src="pdf_pack_vocab_full.js?v=20261230z9"></script>
   <script src="pdf_pack_math_full.js?v=20261230z9"></script>
   <script src="pdf_pack_english_full.js?v=20261230z9"></script>
-  <script src="app.js?v=20261230z15"></script>
+  <script src="app.js?v=20261230z16"></script>
 </body>
 </html>
