@@ -624,34 +624,49 @@
     const isAuthed = isAuthenticated();
     const badge = document.getElementById('authStatusBadge');
     const actionBtn = document.getElementById('authActionBtn');
-    const guestBanner = document.getElementById('guestBanner');
+    const loginModal = document.getElementById('loginModal');
+
+    document.body.classList.toggle('auth-locked', !isAuthed);
 
     if (isAuthed) {
-      badge.className = 'auth-badge authed';
-      updateAuthBadgeCountdown();
-      actionBtn.className = 'btn btn-ghost btn-sm';
-      actionBtn.textContent = t('signOutBtn');
-      guestBanner.hidden = true;
+      if (badge) {
+        badge.className = 'auth-badge authed';
+        updateAuthBadgeCountdown();
+      }
+      if (actionBtn) {
+        actionBtn.className = 'btn btn-ghost btn-sm';
+        actionBtn.textContent = t('signOutBtn');
+      }
+      if (loginModal) loginModal.hidden = true;
     } else {
-      badge.className = 'auth-badge guest';
-      badge.textContent = t('guestBadge');
-      badge.title = 'Sign in to track personal progress (20-min inactivity auto-logout)';
-      actionBtn.className = 'btn btn-primary btn-sm';
-      actionBtn.textContent = t('signInBtn');
-      guestBanner.hidden = false;
+      if (badge) {
+        badge.className = 'auth-badge guest';
+        badge.textContent = '🔒 Signed Out';
+      }
+      if (actionBtn) {
+        actionBtn.className = 'btn btn-primary btn-sm';
+        actionBtn.textContent = t('signInBtn');
+      }
+      openLoginModal();
     }
     applyRoleAccessUI();
   }
 
   function openLoginModal() {
-    document.getElementById('loginErrorMsg').hidden = true;
-    document.getElementById('loginPassword').value = '';
-    document.getElementById('loginModal').hidden = false;
-    document.getElementById('loginUsername').focus();
+    const err = document.getElementById('loginErrorMsg');
+    if (err) err.hidden = true;
+    const pwd = document.getElementById('loginPassword');
+    if (pwd) pwd.value = '';
+    const modal = document.getElementById('loginModal');
+    if (modal) modal.hidden = false;
+    const usr = document.getElementById('loginUsername');
+    if (usr) usr.focus();
   }
 
   function closeLoginModal() {
-    document.getElementById('loginModal').hidden = true;
+    if (!isAuthenticated()) return;
+    const modal = document.getElementById('loginModal');
+    if (modal) modal.hidden = true;
   }
 
   function switchUserContext(userMode, customToastMsg = '') {
@@ -689,7 +704,7 @@
     renderResources();
     showToast(customToastMsg || (acc
       ? `✅ Welcome back, ${acc.displayName}!${acc.nonItOnly ? ' (Non-IT Mode: Bangla, English, Math, GK)' : ' Auto-logout active (20 min idle).'}`
-      : '👤 Signed out to Guest Mode.'));
+      : '🔒 Signed out. Please sign in to continue.'));
   }
 
   function recordWrongAnswer(qId, wrongOptIdx) {
@@ -4381,18 +4396,16 @@
 
     document.getElementById('authActionBtn').addEventListener('click', () => {
       if (isAuthenticated()) {
-        if (confirm('Sign out of your personal account and switch to Guest Mode? (Your progress stays safely saved!)')) {
-          switchUserContext('guest');
+        if (confirm('Sign out of your account? Your progress stays safely saved and you will need to sign in again.')) {
+          const drawer = document.getElementById('navDrawer');
+          const backdrop = document.getElementById('navDrawerBackdrop');
+          if (drawer) drawer.hidden = true;
+          if (backdrop) backdrop.hidden = true;
+          switchUserContext('guest', '🔒 Signed out safely. Please sign in to continue.');
         }
       } else {
         openLoginModal();
       }
-    });
-    document.getElementById('bannerSignInBtn').addEventListener('click', openLoginModal);
-    document.getElementById('closeLoginModal').addEventListener('click', closeLoginModal);
-    document.getElementById('continueGuestBtn').addEventListener('click', closeLoginModal);
-    document.getElementById('loginModal').addEventListener('click', e => {
-      if (e.target.id === 'loginModal') closeLoginModal();
     });
     document.getElementById('togglePwdBtn').addEventListener('click', () => {
       const inp = document.getElementById('loginPassword');

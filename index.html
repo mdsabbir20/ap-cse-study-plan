@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Petrobangla &amp; KUET — Assistant Programmer (CSE) Complete Prep Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20261230z18" />
+  <link rel="stylesheet" href="styles.css?v=20261230z22" />
 </head>
-<body>
+<body class="auth-locked">
   <!-- Top Header (Minimal, Zero-Scroll Navigation) -->
   <header class="topbar">
     <div class="container topbar-inner">
@@ -27,14 +27,6 @@
         </div>
         <button class="btn btn-sm btn-ghost" id="themeToggleBtn" title="Toggle Dark/Light Mode">🌙 Dark</button>
         <button class="btn btn-sm btn-primary nav-menu-btn" id="navMenuToggleBtn" aria-expanded="false" aria-controls="navDrawer">☰ Menu</button>
-      </div>
-    </div>
-
-    <!-- Subtle Guest Mode Notice Bar -->
-    <div class="guest-banner" id="guestBanner">
-      <div class="container guest-banner-inner">
-        <span id="guestBannerText">👤 <strong>Guest Mode Active</strong> — Explore freely! Sign in with your personal account to keep your dedicated study progress, flashcards &amp; wrong answers tracked privately.</span>
-        <button class="btn btn-sm btn-primary" id="bannerSignInBtn" data-i18n="signInBtn">🔐 Sign In</button>
       </div>
     </div>
 
@@ -803,26 +795,25 @@
     </section>
   </main>
 
-  <!-- Professional Account Sign-In Modal -->
-  <div class="modal-backdrop" id="loginModal" hidden>
+  <!-- Mandatory Account Sign-In Gate (Authorized Users Only — No Guest Mode) -->
+  <div class="modal-backdrop auth-gate-backdrop" id="loginModal">
     <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
       <div class="modal-header">
         <div class="brand">
           <div class="brand-logo" aria-hidden="true">AP</div>
           <div>
-            <span class="eyebrow">Personal Study Account</span>
-            <h3 id="loginModalTitle" data-i18n="loginModalTitle">Sign In to Track Your Progress</h3>
+            <span class="eyebrow">Private Study Hub • Authorized Users Only</span>
+            <h3 id="loginModalTitle" data-i18n="loginModalTitle">Sign In to Access Your Study Hub</h3>
           </div>
         </div>
-        <button class="btn-icon" id="closeLoginModal" aria-label="Close">✕</button>
       </div>
 
-      <p class="muted small" style="margin-bottom: 14px;">Sign in with your personal credentials to keep your Syllabus, 60-Day Plan, Flashcards, MCQ Score, Exam History &amp; Wrong Answers Vault saved cleanly under your profile.</p>
+      <p class="muted small" style="margin-bottom: 14px;">Sign in with your authorized account credentials to access your Study Roadmap, Mock Exams, PDF Library, Progress Tracker &amp; Wrong Vault.</p>
 
       <form id="loginForm" class="auth-form" autocomplete="on">
         <label class="auth-field">
           <span class="small"><strong data-i18n="loginUserLbl">Username or Email</strong></span>
-          <input type="text" id="loginUsername" class="search-input" placeholder="e.g. sabbir or mithun" required autocomplete="username" />
+          <input type="text" id="loginUsername" class="search-input" placeholder="Enter your username" required autocomplete="username" />
         </label>
         <label class="auth-field">
           <span class="small"><strong data-i18n="loginPwdLbl">Password</strong></span>
@@ -834,7 +825,6 @@
         <div class="auth-error" id="loginErrorMsg" hidden>Invalid username or password. Please try again.</div>
         <div class="auth-actions">
           <button type="submit" class="btn btn-primary" style="flex:1; justify-content:center;" data-i18n="loginSubmitBtn">🔐 Sign In to My Account</button>
-          <button type="button" class="btn btn-ghost" id="continueGuestBtn" data-i18n="continueGuestBtn">Continue as Guest</button>
         </div>
       </form>
     </div>
@@ -1003,6 +993,6 @@
   <script src="pdf_pack_math_full.js?v=20261230z9"></script>
   <script src="pdf_pack_english_full.js?v=20261230z9"></script>
   <script src="pdf_pack_bangla_petro_boost.js?v=20261230z20"></script>
-  <script src="app.js?v=20261230z21"></script>
+  <script src="app.js?v=20261230z22"></script>
 </body>
 </html>

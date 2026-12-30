@@ -3961,6 +3961,23 @@ body {
   color: var(--primary);
 }
 
+body.auth-locked .topbar,
+body.auth-locked .main-content,
+body.auth-locked .footer,
+body.auth-locked .nav-drawer,
+body.auth-locked .nav-drawer-backdrop,
+body.auth-locked .back-to-top,
+body.auth-locked .ai-fab,
+body.auth-locked .ai-drawer {
+  display: none !important;
+}
+
+.auth-gate-backdrop {
+  background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.18), transparent 45%),
+              radial-gradient(circle at bottom left, rgba(124, 58, 237, 0.16), transparent 45%),
+              var(--bg);
+}
+
 .nav-drawer-backdrop {
   position: fixed;
   inset: 0;
