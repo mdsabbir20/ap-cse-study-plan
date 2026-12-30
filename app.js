@@ -221,6 +221,8 @@
   let activePdfSubtab = 'study';
   let pdfMcqLimit = 20;
   let pdfMcqStudyMode = false;
+  let pdfNoteSearch = '';
+  const pdfCollapsedNotes = new Set();
   let modRulesChapter = 'all';
   let modRulesStatus = 'all';
   let modRulesSearch = '';
@@ -1147,6 +1149,158 @@
     return isNonItOnly() ? all.filter(q => isSubjectAllowed(q.subject) && !isPetroKuetSpecific(q)) : all;
   }
 
+  function formatPdfChipHtml(rawSegment) {
+    const seg = rawSegment.trim();
+    if (!seg) return '';
+    const sepMatch = seg.match(/\s*(↔|⇒|→|=|>)\s*/);
+    if (sepMatch && sepMatch.index > 0 && sepMatch.index < seg.length - 1) {
+      const lhs = seg.slice(0, sepMatch.index).trim();
+      const op = sepMatch[1];
+      const rhs = seg.slice(sepMatch.index + sepMatch[0].length).trim();
+      if (lhs && rhs) {
+        return `<span class="pdf-fact-chip"><strong class="pdf-chip-key">${escapeHtml(lhs)}</strong><span class="pdf-chip-op">${escapeHtml(op)}</span><span class="pdf-chip-val">${escapeHtml(rhs)}</span></span>`;
+      }
+    }
+    return `<span class="pdf-fact-chip"><span class="pdf-chip-val">${escapeHtml(seg)}</span></span>`;
+  }
+
+  function renderRichPdfNoteContent(content, accent, query = '') {
+    const qLower = query.trim().toLowerCase();
+    const rawLines = String(content || '').split('\n');
+    const blocks = [];
+    let i = 0;
+
+    while (i < rawLines.length) {
+      const line = rawLines[i].trim();
+      if (!line) { i++; continue; }
+
+      // 1. ASCII Pipe Table Detection (Header + ---+--- separator + rows)
+      if (line.includes('|') && i + 1 < rawLines.length && /^[-+|=\s]+$/.test(rawLines[i + 1].trim()) && rawLines[i + 1].includes('-')) {
+        const headers = line.split('|').map(c => c.trim()).filter(Boolean);
+        i += 2;
+        const rows = [];
+        while (i < rawLines.length && rawLines[i].includes('|')) {
+          const rLine = rawLines[i].trim();
+          if (/^[-+|=\s]+$/.test(rLine)) { i++; continue; }
+          const cells = rLine.split('|').map(c => c.trim());
+          if (!qLower || rLine.toLowerCase().includes(qLower)) {
+            rows.push(cells);
+          }
+          i++;
+        }
+        blocks.push({ type: 'table', headers, rows });
+        continue;
+      }
+
+      // 2. Section Divider Header
+      if (/^(={2,}|-{3,}|🔹|📌|✅|⚡|📘|📖|🧮|🌍|🌐|📊)/.test(line) && !line.startsWith('•') && (line.endsWith('===') || line.endsWith('---') || !line.includes('|'))) {
+        const cleanTitle = line.replace(/^[=\-\s]+|[=\-\s]+$/g, '').trim();
+        if (cleanTitle.length > 0 && cleanTitle.length <= 85 && !/^[0-9০-৯]+\./.test(cleanTitle)) {
+          blocks.push({ type: 'section', title: cleanTitle });
+          i++;
+          continue;
+        }
+      }
+
+      // 3. Bullet or Numbered Study Point (+ attach indented or '- ' sub-lines)
+      const isItemStart = /^[•●▸▪]/.test(line) || /^[0-9০-৯]+[\.\)]\s/.test(line) || /^Rule\s*\d+/i.test(line);
+      const cleanMain = line.replace(/^[•●▸▪]\s*/, '').trim();
+      const subLines = [];
+      i++;
+      while (i < rawLines.length) {
+        const nextRaw = rawLines[i];
+        const nextTrim = nextRaw.trim();
+        if (!nextTrim) break;
+        const isNextSub = /^[-–—]\s+/.test(nextTrim) || /^\s{2,}/.test(nextRaw) || /^(উদাহরণ|Example|Note|বিঃদ্রঃ|সতর্কতা)/i.test(nextTrim);
+        const isNextHeader = nextTrim.includes('|') && i + 1 < rawLines.length && /^[-+|=\s]+$/.test(rawLines[i + 1].trim());
+        if (isNextSub && !isNextHeader) {
+          subLines.push(nextTrim.replace(/^[-–—]\s+/, '').trim());
+          i++;
+        } else {
+          break;
+        }
+      }
+
+      const fullText = `${cleanMain} ${subLines.join(' ')}`.toLowerCase();
+      if (!qLower || fullText.includes(qLower)) {
+        blocks.push({ type: isItemStart ? 'point' : 'paragraph', text: cleanMain, subLines });
+      }
+    }
+
+    if (!blocks.length) {
+      return '<div class="pdf-empty-filter">এই সার্চ শব্দে এই নোটে কিছু পাওয়া যায়নি।</div>';
+    }
+
+    let html = '';
+    let idx = 0;
+    while (idx < blocks.length) {
+      const b = blocks[idx];
+      if (b.type === 'table') {
+        if (!b.rows.length) { idx++; continue; }
+        html += `
+          <div class="pdf-table-wrap">
+            <table class="pdf-note-table">
+              <thead>
+                <tr>${b.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>
+              </thead>
+              <tbody>
+                ${b.rows.map(r => `
+                  <tr>
+                    ${b.headers.map((_, ci) => {
+                      const val = r[ci] || '';
+                      const cls = ci === 0 ? 'pdf-td-key' : (ci === 2 ? 'pdf-td-syn' : (ci === 3 ? 'pdf-td-ant' : ''));
+                      return `<td class="${cls}">${escapeHtml(val)}</td>`;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        idx++;
+      } else if (b.type === 'section') {
+        html += `<div class="pdf-note-sec-head" style="--note-accent:${accent};">${escapeHtml(b.title)}</div>`;
+        idx++;
+      } else {
+        const group = [];
+        while (idx < blocks.length && (blocks[idx].type === 'point' || blocks[idx].type === 'paragraph')) {
+          group.push(blocks[idx]);
+          idx++;
+        }
+        html += `
+          <div class="pdf-study-grid">
+            ${group.map(item => {
+              let label = '';
+              let body = item.text;
+              const colonIdx = item.text.indexOf(':');
+              if (colonIdx > 0 && colonIdx <= 48 && !/^https?:/i.test(item.text)) {
+                label = item.text.slice(0, colonIdx).trim();
+                body = item.text.slice(colonIdx + 1).trim();
+              }
+              const pipeParts = body.includes(' | ') ? body.split(/\s*\|\s*/).filter(Boolean) : [];
+              const isWide = pipeParts.length >= 3 || body.length > 140 || item.subLines.length > 0;
+              return `
+                <div class="pdf-point-card ${isWide ? 'wide' : ''}" style="--note-accent:${accent};">
+                  ${label ? `<div class="pdf-point-label">${escapeHtml(label)}</div>` : ''}
+                  ${pipeParts.length >= 2
+                    ? `<div class="pdf-fact-chips">${pipeParts.map(formatPdfChipHtml).join('')}</div>`
+                    : (body ? `<div class="pdf-point-body">${escapeHtml(body)}</div>` : '')
+                  }
+                  ${item.subLines.length ? `
+                    <ul class="pdf-sub-list">
+                      ${item.subLines.map(sl => `<li>${escapeHtml(sl)}</li>`).join('')}
+                    </ul>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+    }
+    return html || '<div class="pdf-empty-filter">এই সার্চ শব্দে কোনো তথ্য পাওয়া যায়নি।</div>';
+  }
+
   function renderPdfSpecialHub() {
     const stage = document.getElementById('pdfSpecialStage');
     if (!stage) return;
@@ -1214,15 +1368,41 @@
 
     let bodyHtml = '';
     if (activePdfSubtab === 'study') {
+      const readCount = book.notes.filter((_, ni) => state.readNotes[`pdf-${book.id}-${ni}`]).length;
       bodyHtml = `
-        <div class="qa-list">
-          ${book.notes.map(n => `
-            <article class="shortcut-card" style="border-top: 3px solid ${book.accent};">
-              <span class="badge badge-day">${book.icon} ${escapeHtml(n.badge)}</span>
-              <h4 style="margin-top:6px;">${escapeHtml(n.title)}</h4>
-              <pre>${escapeHtml(n.content)}</pre>
-            </article>
-          `).join('')}
+        <div class="card pdf-study-toolbar">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="score-pill">📖 ${readCount} / ${book.notes.length} Notes Read</span>
+            <span class="muted small">Clean Visual Cards &amp; Tables • Responsive Layout</span>
+          </div>
+          <input type="search" id="pdfNoteSearchInput" class="search-input" value="${escapeHtml(pdfNoteSearch)}" placeholder="🔍 Search inside this book's notes..." style="max-width: 280px;" />
+        </div>
+        <div class="pdf-note-stack">
+          ${book.notes.map((n, ni) => {
+            const noteKey = `pdf-${book.id}-${ni}`;
+            const isRead = !!state.readNotes[noteKey];
+            const isCollapsed = pdfCollapsedNotes.has(noteKey);
+            return `
+              <article class="pdf-note-card ${isRead ? 'is-read' : ''}" style="--note-accent:${book.accent};">
+                <div class="pdf-note-card-head">
+                  <div>
+                    <span class="badge badge-day">${book.icon} ${escapeHtml(n.badge)}</span>
+                    <h3>${escapeHtml(n.title)}</h3>
+                  </div>
+                  <div class="pdf-note-card-actions">
+                    <label class="toggle-inline">
+                      <input type="checkbox" data-pdf-note-read="${noteKey}" ${isRead ? 'checked' : ''} />
+                      ${isRead ? '✅ Read' : 'Mark Read'}
+                    </label>
+                    <button class="btn btn-sm btn-ghost" data-pdf-note-toggle="${noteKey}">${isCollapsed ? '▼ Expand' : '▲ Collapse'}</button>
+                  </div>
+                </div>
+                <div class="pdf-note-body" ${isCollapsed ? 'hidden' : ''}>
+                  ${renderRichPdfNoteContent(n.content, book.accent, pdfNoteSearch)}
+                </div>
+              </article>
+            `;
+          }).join('')}
         </div>
       `;
     } else if (activePdfSubtab === 'practice') {
@@ -4505,6 +4685,14 @@
           renderPdfSpecialHub();
           return;
         }
+        const toggleNoteBtn = e.target.closest('[data-pdf-note-toggle]');
+        if (toggleNoteBtn) {
+          const nk = toggleNoteBtn.dataset.pdfNoteToggle;
+          if (pdfCollapsedNotes.has(nk)) pdfCollapsedNotes.delete(nk);
+          else pdfCollapsedNotes.add(nk);
+          renderPdfSpecialHub();
+          return;
+        }
         const optBtn = e.target.closest('[data-pdf-mcq-id]');
         if (optBtn) {
           const qId = optBtn.dataset.pdfMcqId;
@@ -4550,6 +4738,29 @@
         if (e.target.id === 'pdfStudyModeCheck') {
           pdfMcqStudyMode = e.target.checked;
           renderPdfSpecialHub();
+          return;
+        }
+        const readCb = e.target.closest('[data-pdf-note-read]');
+        if (readCb) {
+          state.readNotes = state.readNotes || {};
+          if (readCb.checked) state.readNotes[readCb.dataset.pdfNoteRead] = true;
+          else delete state.readNotes[readCb.dataset.pdfNoteRead];
+          touchStudyStreak();
+          saveState();
+          renderDashboard();
+          renderPdfSpecialHub();
+        }
+      });
+      pdfSection.addEventListener('input', e => {
+        if (e.target.id === 'pdfNoteSearchInput') {
+          const pos = e.target.selectionStart;
+          pdfNoteSearch = e.target.value || '';
+          renderPdfSpecialHub();
+          const inp = document.getElementById('pdfNoteSearchInput');
+          if (inp) {
+            inp.focus();
+            if (typeof pos === 'number') inp.setSelectionRange(pos, pos);
+          }
         }
       });
     }

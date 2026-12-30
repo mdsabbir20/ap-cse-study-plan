@@ -2961,6 +2961,234 @@ h1, h2, h3, h4, p {
   border-radius: 14px;
 }
 
+/* ==================== RICH VISUAL PDF STUDY NOTES (RESPONSIVE WELLNESS UI) ==================== */
+.pdf-study-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.pdf-note-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pdf-note-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--note-accent, var(--primary));
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+
+.pdf-note-card.is-read {
+  border-top-color: var(--green);
+}
+
+.pdf-note-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pdf-note-card-head h3 {
+  font-size: 1.05rem;
+  line-height: 1.4;
+  margin-top: 6px;
+  color: var(--text);
+}
+
+.pdf-note-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pdf-note-body {
+  margin-top: 14px;
+}
+
+.pdf-note-sec-head {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--note-accent, var(--primary));
+  background: var(--surface-alt);
+  border-left: 3px solid var(--note-accent, var(--primary));
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin: 14px 0 10px;
+  letter-spacing: 0.01em;
+}
+
+.pdf-study-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.pdf-point-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--note-accent, var(--primary));
+  border-radius: 12px;
+  padding: 12px 14px;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.pdf-point-card:hover {
+  border-color: var(--note-accent, var(--primary));
+}
+
+.pdf-point-card.wide {
+  grid-column: 1 / -1;
+}
+
+.pdf-point-label {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--note-accent, var(--primary));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.pdf-point-body {
+  font-size: 0.91rem;
+  line-height: 1.68;
+  color: var(--text);
+}
+
+.pdf-fact-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdf-fact-chip {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 11px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.pdf-chip-key {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.pdf-chip-op {
+  color: var(--note-accent, var(--primary));
+  font-weight: 800;
+}
+
+.pdf-chip-val {
+  color: var(--text);
+}
+
+.pdf-sub-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.pdf-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin: 6px 0;
+}
+
+.pdf-note-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  min-width: 520px;
+}
+
+.pdf-note-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-weight: 800;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+
+.pdf-note-table tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.pdf-note-table tbody tr:nth-child(even) {
+  background: var(--surface-alt);
+}
+
+.pdf-td-key {
+  font-weight: 800;
+  color: var(--primary) !important;
+  letter-spacing: 0.02em;
+}
+
+.pdf-td-syn {
+  color: var(--green) !important;
+  font-weight: 600;
+}
+
+.pdf-td-ant {
+  color: var(--danger) !important;
+  font-weight: 600;
+}
+
+.pdf-empty-filter {
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 640px) {
+  .pdf-note-card {
+    padding: 14px;
+  }
+  .pdf-study-grid {
+    grid-template-columns: 1fr;
+  }
+  .pdf-fact-chip {
+    width: 100%;
+  }
+}
+
 /* ==================== 30-DAY PROGRESSIVE UNLOCK ROADMAP ==================== */
 .rm-progress-card {
   margin-bottom: 16px;
