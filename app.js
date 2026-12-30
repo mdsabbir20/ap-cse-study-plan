@@ -397,11 +397,51 @@
 
   function applyRoleAccessUI() {
     const nonIt = isNonItOnly();
+    const isBn = state.lang === 'bn';
     document.querySelectorAll('[data-cse-only]').forEach(el => {
       el.hidden = nonIt;
     });
     const modBadge = document.getElementById('modulesBadge');
     if (modBadge) modBadge.textContent = String(getAllowedSubjects().length);
+
+    // Dynamic Branding: "Job Preparation" for Non-IT users, "Assistant Programmer (CSE)" otherwise
+    document.title = nonIt
+      ? 'Job Preparation Hub — Bangla, English, Math & GK'
+      : 'Petrobangla & KUET — Assistant Programmer (CSE) Complete Prep Hub';
+    document.querySelectorAll('.brand-logo').forEach(el => {
+      el.textContent = nonIt ? 'JP' : 'AP';
+    });
+    const brandTitleEl = document.querySelector('[data-i18n="brandTitle"]');
+    if (brandTitleEl) {
+      brandTitleEl.textContent = nonIt
+        ? (isBn ? 'জব প্রিপারেশন হাব (বাংলা, ইংরেজি, গণিত, জিকে)' : 'Job Preparation Hub')
+        : t('brandTitle');
+    }
+    const brandSubEl = document.querySelector('[data-i18n="brandSub"]');
+    if (brandSubEl) {
+      brandSubEl.textContent = nonIt
+        ? (isBn ? 'বাংলা • ইংরেজি • গণিত • সাধারণ জ্ঞান • নিয়মভিত্তিক গাইড ও মডেল টেস্ট' : 'Bangla • English • Math • GK • Rule-by-Rule Mastery • Timed Mocks')
+        : t('brandSub');
+    }
+    const cheatEyebrow = document.querySelector('#cheatSheetModal .eyebrow');
+    if (cheatEyebrow) {
+      cheatEyebrow.textContent = nonIt
+        ? 'Last-Night Rapid Revision • Job Preparation (Non-IT)'
+        : 'Last-Night Rapid Revision • Petrobangla (BUET) & KUET AP';
+    }
+    const cheatTitle = document.getElementById('cheatModalTitle');
+    if (cheatTitle) {
+      cheatTitle.textContent = nonIt
+        ? '📋 5-Minute Master Formula & Trap Cheat Sheet (Bangla, English, Math, GK)'
+        : '📋 5-Minute Master Formula & Trap Cheat Sheet (All 5 Subjects)';
+    }
+    const footerP = document.querySelector('footer p');
+    if (footerP) {
+      if (!footerP.dataset.defaultHtml) footerP.dataset.defaultHtml = footerP.innerHTML;
+      footerP.innerHTML = nonIt
+        ? 'Built for <strong>Job Preparation (Non-IT)</strong> • Bangla, English, Math &amp; GK • Rule Guides • Shortcuts • Flashcards • Written &amp; Past Papers'
+        : footerP.dataset.defaultHtml;
+    }
 
     if (nonIt) {
       if (!isSubjectAllowed(activeModuleSubj)) activeModuleSubj = 'Bangla';
