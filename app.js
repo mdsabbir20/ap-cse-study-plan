@@ -475,19 +475,28 @@
     const modBadge = document.getElementById('modulesBadge');
     if (modBadge) modBadge.textContent = String(getAllowedSubjects().length);
 
+    const tabPapersEl = document.querySelector('[data-i18n="tabPapers"]');
+    if (tabPapersEl) {
+      tabPapersEl.textContent = nonIt ? t('papersTabNonIt') : t('tabPapers');
+    }
+
     const examHeading = document.getElementById('examTabHeading');
     if (examHeading) {
       examHeading.textContent = nonIt
         ? (isBn ? '⏱️ টাইমড লাইভ মক এক্সাম (নন-আইটি জব প্রস্তুতি)' : '⏱️ Timer-Wise Live Mock Exam (Non-IT Job Preparation)')
-        : '⏱️ Timer-Wise Live Mock Exam (Petrobangla & KUET Pattern)';
+        : t('examTitle');
     }
     const examAllOpt = document.querySelector('#examCustomSubj option[value="all"]');
     if (examAllOpt) {
-      examAllOpt.textContent = nonIt ? 'All 4 Non-IT Subjects (Mixed)' : 'All Subjects (Mixed)';
+      examAllOpt.textContent = nonIt
+        ? (isBn ? 'সব ৪টি নন-আইটি বিষয় (মিশ্র)' : 'All 4 Non-IT Subjects (Mixed)')
+        : (isBn ? 'সব বিষয় (মিশ্র)' : 'All Subjects (Mixed)');
     }
     const examGkOpt = document.querySelector('#examCustomSubj option[value="GK"]');
     if (examGkOpt) {
-      examGkOpt.textContent = nonIt ? '🌍 General Knowledge (GK)' : '🌍 GK & Energy';
+      examGkOpt.textContent = nonIt
+        ? (isBn ? '🌍 সাধারণ জ্ঞান (GK)' : '🌍 General Knowledge (GK)')
+        : (isBn ? '🌍 সাধারণ জ্ঞান ও জ্বালানি' : '🌍 GK & Energy');
     }
 
     // Dynamic Branding: "Job Preparation" for Non-IT users, "Assistant Programmer (CSE)" otherwise
@@ -529,17 +538,21 @@
     }
     const ppHeroSub = document.getElementById('ppHeroSub');
     if (ppHeroSub) {
-      if (!ppHeroSub.dataset.defaultText) ppHeroSub.dataset.defaultText = ppHeroSub.textContent;
       ppHeroSub.textContent = nonIt
-        ? 'NSI (AD, FO, JFO, Watcher), BCS (40th–46th), Primary Assistant Teacher, NTRCA, Bank & Ministry — বাংলা, English, Math & GK প্রশ্ন ও সমাধান।'
-        : ppHeroSub.dataset.defaultText;
+        ? (isBn
+            ? 'NSI (AD, FO, JFO, Watcher), বাংলাদেশ ব্যাংক, BCS (৪০–৪৬তম), প্রাথমিক সহকারী শিক্ষক, প্রধান শিক্ষক ও NTRCA — বাংলা, English, Math ও GK প্রশ্ন ও সমাধান।'
+            : 'NSI (AD, FO, JFO, Watcher), Bangladesh Bank, BCS (40th–46th), Primary Teacher, Headmaster & NTRCA — Bangla, English, Math & GK Q&As.')
+        : t('papersSub');
     }
     const planRmSub = document.getElementById('planRoadmapSub');
     if (planRmSub) {
-      if (!planRmSub.dataset.defaultText) planRmSub.dataset.defaultText = planRmSub.textContent;
       planRmSub.textContent = nonIt
-        ? 'Day 1 complete korlei Day 2 unlock hobe — protiti dine 4 Subjects (বাংলা, English, Math, GK) split kore deya ache!'
-        : planRmSub.dataset.defaultText;
+        ? (isBn
+            ? 'Day 1 শেষ করলেই Day 2 আনলক হবে — প্রতিটি দিনে ৪টি বিষয় (বাংলা, English, Math, GK) ভাগ করে দেওয়া আছে!'
+            : 'Complete Day 1 to unlock Day 2 — every day splits all 4 subjects (Bangla, English, Math, GK) cleanly!')
+        : (isBn
+            ? 'Day 1 শেষ করলেই Day 2 আনলক হবে — প্রতিটি দিনে ৫টি বিষয় (CSE, বাংলা, English, Math, GK) ভাগ করে দেওয়া আছে!'
+            : 'Complete Day 1 to unlock Day 2 — every day splits all 5 subjects (CSE, Bangla, English, Math, GK) cleanly!');
     }
     const sylSearch = document.getElementById('searchInput');
     if (sylSearch) {
@@ -639,7 +652,7 @@
     vaultRetryPicks = {};
     flippedCards = {};
     applyTheme();
-    renderAuthUI();
+    applyLanguage();
     renderDashboard();
     renderNonItTracksWorkspace();
     renderSubjectModuleWorkspace();
@@ -713,6 +726,7 @@
   }
 
   function subjLabel(id) {
+    if (id === 'GK' && isNonItOnly()) return t('gkNonItName');
     const lang = state.lang === 'bn' ? 'bn' : 'en';
     if (typeof I18N_UI !== 'undefined' && I18N_UI[lang] && I18N_UI[lang].subjNames && I18N_UI[lang].subjNames[id]) {
       return I18N_UI[lang].subjNames[id];
@@ -4431,10 +4445,16 @@
         saveState();
         applyLanguage();
         renderDashboard();
+        renderNonItTracksWorkspace();
         renderSubjectModuleWorkspace();
         renderPastPapers();
         renderCompletedArchive();
         renderWrongVault();
+        renderRoadmap30();
+        renderPlan();
+        renderSyllabus();
+        populateCustomExamTopics();
+        renderResources();
         showToast(state.lang === 'bn' ? '✅ বাংলা মোড চালু হয়েছে!' : '✅ Switched to English mode!');
       });
     }

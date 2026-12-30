@@ -20,7 +20,7 @@
 
       <div class="topbar-actions">
         <!-- Last-Day Exam Cheat Sheet Button -->
-        <button class="btn btn-sm btn-ghost" id="cheatSheetBtn" title="5-Minute Last-Day Exam Formula & Trap Cheat Sheet">📋 Cheat Sheet</button>
+        <button class="btn btn-sm btn-ghost" id="cheatSheetBtn" title="5-Minute Last-Day Exam Formula & Trap Cheat Sheet" data-i18n="cheatSheetBtn">📋 Cheat Sheet</button>
 
         <!-- Daily Study Streak Pill -->
         <span class="streak-pill" id="streakBadge" title="Daily study streak">🔥 0d</span>
@@ -61,7 +61,7 @@
     <nav class="tabs-bar" aria-label="Main Navigation">
       <div class="container tabs-inner">
         <button class="tab-btn active" data-tab="dashboard"><span data-i18n="tabHome">🏠 Home</span></button>
-        <button class="tab-btn" data-tab="tracks" data-nonit-only hidden><span>🕵️ NSI • Primary • Headmaster</span></button>
+        <button class="tab-btn" data-tab="tracks" data-nonit-only hidden><span data-i18n="tabTracks">🕵️ NSI • Primary • Headmaster</span></button>
         <button class="tab-btn" data-tab="modules"><span data-i18n="tabSubjects">🎯 Subjects</span> <span class="tab-count" id="modulesBadge">5</span></button>
         <button class="tab-btn" data-tab="papers"><span data-i18n="tabPapers">📜 20-Yr Papers</span> <span class="tab-count" id="papersBadge">0/20</span></button>
         <button class="tab-btn" data-tab="completed"><span data-i18n="tabCompleted">✅ Completed</span> <span class="tab-count completed-badge" id="completedTotalBadge">0</span></button>
@@ -90,10 +90,10 @@
       <div id="homeNonItTracksWrap" data-nonit-only hidden style="margin-bottom: 22px;">
         <div class="home-section-head">
           <div>
-            <span class="eyebrow">Dedicated Job Exam Tracks • Study + Practice + Timed Test</span>
-            <h2>🕵️ NSI, Primary, Headmaster &amp; BCS Preparation Modules</h2>
+            <span class="eyebrow" data-i18n="homeTracksEyebrow">Dedicated Job Exam Tracks • Study + Practice + Timed Test</span>
+            <h2 data-i18n="homeTracksHeading">🕵️ NSI, Primary, Headmaster, Bank &amp; BCS Preparation Modules</h2>
           </div>
-          <button class="btn btn-primary" data-quick-tab="tracks">Open All Exam Tracks →</button>
+          <button class="btn btn-primary" data-quick-tab="tracks" data-i18n="homeTracksCta">Open All Exam Tracks →</button>
         </div>
         <div class="subject-module-cards" id="homeNonItTracks"></div>
       </div>
@@ -113,12 +113,12 @@
         <div class="card hero-card">
           <div class="hero-top">
             <div>
-              <span class="eyebrow">Overall Job Prep Progress</span>
+              <span class="eyebrow" data-i18n="heroEyebrow">Overall Job Prep Progress</span>
               <h2 class="hero-percent" id="overallPercent">0%</h2>
               <p class="muted" id="overallSummary">0 of 0 syllabus topics completed • 0 of 60 days checked</p>
             </div>
             <div class="hero-cta">
-              <button class="btn btn-primary" id="jumpTodayBtn">Go to Next Study Day →</button>
+              <button class="btn btn-primary" id="jumpTodayBtn" data-i18n="heroNextDay">Go to Next Study Day →</button>
             </div>
           </div>
           <div class="progress-bar lg">
@@ -127,24 +127,24 @@
 
           <div class="stats-grid">
             <div class="stat-box">
-              <div class="stat-label">⚡ Flashcards Memorized</div>
+              <div class="stat-label" data-i18n="statFlashcards">⚡ Flashcards Memorized</div>
               <div class="stat-val" id="fcDashStat">0 / 250</div>
               <div class="progress-bar sm"><div class="progress-fill blue" id="fcDashBar"></div></div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">📘 Deep Chapters Read</div>
+              <div class="stat-label" data-i18n="statChapters">📘 Deep Chapters Read</div>
               <div class="stat-val" id="notesDashStat">0 / 21</div>
               <div class="progress-bar sm"><div class="progress-fill green" id="notesDashBar"></div></div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">❓ MCQ Score (15,225 Qs)</div>
+              <div class="stat-label" data-i18n="statMcq">❓ MCQ Score (15,225 Qs)</div>
               <div class="stat-val" id="mcqDashStat">0 / 15225</div>
               <div class="progress-bar sm"><div class="progress-fill purple" id="mcqDashBar"></div></div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">★ Starred for Revision</div>
+              <div class="stat-label" data-i18n="statRevision">★ Starred for Revision</div>
               <div class="stat-val" id="revisionStat">0 topics</div>
-              <button class="link-btn" id="viewRevisionBtn">Review starred →</button>
+              <button class="link-btn" id="viewRevisionBtn" data-i18n="reviewStarred">Review starred →</button>
             </div>
           </div>
         </div>
@@ -152,8 +152,8 @@
         <!-- Exam Countdown & Daily Routine Card -->
         <div class="card side-card">
           <div data-cse-only>
-            <h3>⏳ Exam Countdowns</h3>
-            <p class="muted small">Date announce hole ekhane set kore rakho:</p>
+            <h3 data-i18n="countdownTitle">⏳ Exam Countdowns</h3>
+            <p class="muted small" data-i18n="countdownSub">Date announce hole ekhane set kore rakho:</p>
             <div class="countdown-list">
               <div class="countdown-item">
                 <div class="countdown-head">
@@ -172,7 +172,7 @@
             </div>
             <hr class="divider" />
           </div>
-          <h3>⏰ Daily Study Formula</h3>
+          <h3 data-i18n="routineTitle">⏰ Daily Study Formula</h3>
           <ul class="routine-list">
             <li data-cse-only><span class="dot blue"></span><strong>2.5 hrs:</strong> CSE Module (Notes + Flashcards + Code/SQL)</li>
             <li><span class="dot green"></span><strong>1.5 hrs:</strong> Non-Dept Module (বাংলা / Eng / Math / GK)</li>
@@ -189,7 +189,7 @@
             <h3 data-i18n="advisorTitle">🧠 Personalized Next-Step Suggestions (Based on Your Progress)</h3>
           </div>
           <div class="qa-right-controls">
-            <button class="btn btn-sm btn-primary" id="fixWeakestChapterBtn">🎯 Fix My Weakest Chapter (10-Q Drill)</button>
+            <button class="btn btn-sm btn-primary" id="fixWeakestChapterBtn" data-i18n="fixWeakestBtn">🎯 Fix My Weakest Chapter (10-Q Drill)</button>
             <span class="score-pill" id="advisorReadinessBadge">Job Readiness: 0%</span>
           </div>
         </div>
@@ -254,9 +254,9 @@
       <div class="subject-switcher-bar" id="trackSwitcherBar"></div>
       <div class="card module-banner" id="activeTrackBanner"></div>
       <div class="module-subtabs" id="trackSubtabsBar">
-        <button class="subtab-btn active" data-track-subtab="study">📖 Study Module &amp; Past Papers</button>
-        <button class="subtab-btn" data-track-subtab="practice">❓ Track Practice MCQs</button>
-        <button class="subtab-btn" data-track-subtab="test">⏱️ Track Timed Tests</button>
+        <button class="subtab-btn active" data-track-subtab="study" data-i18n="trackSubtabStudy">📖 Study Module &amp; Past Papers</button>
+        <button class="subtab-btn" data-track-subtab="practice" data-i18n="trackSubtabPractice">❓ Track Practice MCQs</button>
+        <button class="subtab-btn" data-track-subtab="test" data-i18n="trackSubtabTest">⏱️ Track Timed Tests</button>
       </div>
       <div id="trackStage"></div>
     </section>
@@ -271,7 +271,7 @@
 
       <!-- Sub-tabs Inside Active Subject -->
       <div class="module-subtabs" id="moduleSubtabs">
-        <button class="subtab-btn" data-subtab="easy" id="subEasyBtn" data-cse-only><span>💡 Easy Learn (সহজে বুঝো)</span> <span class="tab-count" id="subEasyCount">0/18</span></button>
+        <button class="subtab-btn" data-subtab="easy" id="subEasyBtn" data-cse-only><span data-i18n="subtabEasy">💡 Easy Learn (সহজে বুঝো)</span> <span class="tab-count" id="subEasyCount">0/18</span></button>
         <button class="subtab-btn active" data-subtab="rules"><span data-i18n="subtabRules">📖 Rules &amp; Examples</span> <span class="tab-count" id="subRulesCount">0</span></button>
         <button class="subtab-btn" data-subtab="mcq"><span data-i18n="subtabMcq">❓ Chapter MCQs</span> <span class="tab-count" id="subMcqCount">0</span></button>
         <button class="subtab-btn" data-subtab="flashcards"><span data-i18n="subtabFlashcards">⚡ Fast Flashcards</span> <span class="tab-count" id="subFcCount">0</span></button>
@@ -290,11 +290,11 @@
       <div class="card pp-hero">
         <div class="pp-hero-top">
           <div>
-            <span class="eyebrow" style="color: var(--purple);">20-Year Question Bank (2006–2025) • 100% In-App, No Links</span>
-            <h2>📜 Past Papers — Question Bank &amp; Solutions</h2>
-            <p class="muted small" id="ppHeroSub">Petrobangla, Titas, BAPEX, GTCL, KUET, RUET, CUET, BUET Pattern, PGCB, BPDB, DESCO, BCC, BPSC, BCS &amp; Bangladesh Bank — সব প্রশ্ন সরাসরি এখানেই। নিচে ৩টা section থেকে যেকোনো একটা বেছে নাও।</p>
+            <span class="eyebrow" style="color: var(--purple);" data-i18n="papersEyebrow">20-Year Question Bank (2006–2025) • 100% In-App, No Links</span>
+            <h2 data-i18n="papersTitle">📜 Past Papers — Question Bank &amp; Solutions</h2>
+            <p class="muted small" id="ppHeroSub" data-i18n="papersSub">Petrobangla, Titas, BAPEX, GTCL, KUET, RUET, CUET, BUET Pattern, PGCB, BPDB, DESCO, BCC, BPSC, BCS &amp; Bangladesh Bank — সব প্রশ্ন সরাসরি এখানেই। নিচে ৩টা section থেকে যেকোনো একটা বেছে নাও।</p>
           </div>
-          <button class="btn btn-primary" id="startPastPaperMockBtn">⏱️ Past Paper Mock (40 Qs • 30 min)</button>
+          <button class="btn btn-primary" id="startPastPaperMockBtn" data-i18n="papersMockBtn">⏱️ Past Paper Mock (40 Qs • 30 min)</button>
         </div>
         <div id="ppStatsRow" class="pp-stats-row"></div>
       </div>
@@ -303,15 +303,15 @@
       <div class="pp-view-switch" id="ppViewSwitch">
         <button class="pp-view-btn active" data-pp-view="mcq">
           <span class="pp-view-icon">❓</span>
-          <span><strong>Past MCQ Practice</strong><small id="ppViewMcqCount">0 questions</small></span>
+          <span><strong data-i18n="ppViewMcq">Past MCQ Practice</strong><small id="ppViewMcqCount">0 questions</small></span>
         </button>
         <button class="pp-view-btn" data-pp-view="papers">
           <span class="pp-view-icon">📜</span>
-          <span><strong>Year-wise Question Papers</strong><small id="ppViewPaperCount">0 papers</small></span>
+          <span><strong data-i18n="ppViewPaper">Year-wise Question Papers</strong><small id="ppViewPaperCount">0 papers</small></span>
         </button>
         <button class="pp-view-btn" data-pp-view="written">
           <span class="pp-view-icon">✍️</span>
-          <span><strong>Written Solutions</strong><small id="ppViewWrCount">0 solutions</small></span>
+          <span><strong data-i18n="ppViewWr">Written Solutions</strong><small id="ppViewWrCount">0 solutions</small></span>
         </button>
       </div>
 
@@ -329,7 +329,7 @@
         <div class="qa-toolbar-top">
           <div>
             <span class="eyebrow" style="color: var(--green);">Mastered &amp; Completed Archive</span>
-            <h2>✅ Completed Study Tracker — Everything You Finished</h2>
+            <h2 data-i18n="completedTitle">✅ Completed Study Tracker — Everything You Finished</h2>
             <p class="muted small">Joto Past Papers, Deep Chapters, Flashcards, Shortcuts, Syllabus Topics, Study Days, Written Solutions, Viva &amp; MCQs mark korba, shob alada kore ekhane show korbe!</p>
           </div>
           <span class="score-pill" id="completedSummaryPill" style="background: var(--green-soft); color: var(--green);">0 items completed</span>
@@ -360,7 +360,7 @@
         <div class="qa-toolbar-top">
           <div>
             <span class="eyebrow" style="color: var(--danger);">Automatic Mistake Notebook</span>
-            <h2>❌ Wrong Answers Vault — Re-Practice Until 100% Perfect</h2>
+            <h2 data-i18n="wrongTitle">❌ Wrong Answers Vault — Re-Practice Until 100% Perfect</h2>
             <p class="muted small">Je kono MCQ (Subject Module ba Timed Mock Exam-e) vhul korlei ekhane auto-save hobe! Ekhane abar try kore sothik korle vault theke remove korte parba.</p>
           </div>
           <div class="qa-right-controls">
@@ -457,8 +457,8 @@
         </div>
 
         <div class="card" style="margin-bottom: 16px;">
-          <h3>🎯 Custom Subject / Chapter-Wise Timed Exam Builder</h3>
-          <p class="muted small">Je kono Subject ba specific Chapter select kore nijer timer-e exam dao:</p>
+          <h3 data-i18n="customExamTitle">🎯 Custom Subject / Chapter-Wise Timed Exam Builder</h3>
+          <p class="muted small" data-i18n="customExamSub">Je kono Subject ba specific Chapter select kore nijer timer-e exam dao:</p>
           <div class="custom-exam-form">
             <label>
               <span class="small muted">Subject</span>
@@ -515,7 +515,7 @@
 
         <div class="card">
           <div class="advisor-head">
-            <h3>📜 Past Mock Exam History</h3>
+            <h3 data-i18n="examHistoryTitle">📜 Past Mock Exam History</h3>
             <button class="btn btn-sm btn-ghost" id="clearExamHistoryBtn">Clear History</button>
           </div>
           <div id="examHistoryContainer"></div>
@@ -570,7 +570,7 @@
       <div class="card phase-bar-card">
         <div class="phase-header">
           <div>
-            <h2>🚀 30-Day Progressive Unlock Roadmap &amp; Study Plan</h2>
+            <h2 data-i18n="planRoadmapTitle">🚀 30-Day Progressive Unlock Roadmap &amp; Study Plan</h2>
             <p class="muted small" id="planRoadmapSub">Day 1 complete korlei Day 2 unlock hobe — protiti dine ALL 5 Subjects (CSE, বাংলা, English, Math, GK) split kore deya ache!</p>
           </div>
           <div class="phase-pills" id="planViewSwitch">
@@ -661,7 +661,7 @@
       <div class="card phase-bar-card">
         <div class="phase-header">
           <div>
-            <h2>🎤 Practical Lab Test &amp; Viva Voce Mastery</h2>
+            <h2 data-i18n="vivaTitle">🎤 Practical Lab Test &amp; Viva Voce Mastery</h2>
             <p class="muted small">KUET &amp; Petrobangla Assistant Programmer — Live Coding, SQL, Linux/Network CLI &amp; 46 Board Viva Q&amp;As</p>
           </div>
           <div class="phase-pills" id="vivaSectionPills">
@@ -693,18 +693,18 @@
     <section id="tab-resources" class="tab-panel">
       <div class="resources-grid">
         <div class="card">
-          <h3>📚 Optional Reference Booklist (If Needed Later)</h3>
+          <h3 data-i18n="resourcesBooksTitle">📚 Optional Reference Booklist (If Needed Later)</h3>
           <div id="booksList" class="resource-list"></div>
         </div>
 
         <div class="stack">
           <div class="card">
-            <h3>🧠 Exam Hall &amp; Study Strategy</h3>
+            <h3 data-i18n="resourcesTipsTitle">🧠 Exam Hall &amp; Study Strategy</h3>
             <div id="tipsList" class="tips-list"></div>
           </div>
 
           <div class="card">
-            <h3>💾 Save / Backup Your Progress</h3>
+            <h3 data-i18n="resourcesBackupTitle">💾 Save / Backup Your Progress</h3>
             <p class="muted small">Progress auto-saves in this browser's localStorage. Export a JSON backup anytime to sync between Mobile &amp; Laptop.</p>
             <div class="backup-actions">
               <button class="btn btn-primary" id="exportBtn">⬇ Export Progress (JSON)</button>
@@ -728,7 +728,7 @@
           <div class="brand-logo" aria-hidden="true">AP</div>
           <div>
             <span class="eyebrow">Personal Study Account</span>
-            <h3 id="loginModalTitle">Sign In to Track Your Progress</h3>
+            <h3 id="loginModalTitle" data-i18n="loginModalTitle">Sign In to Track Your Progress</h3>
           </div>
         </div>
         <button class="btn-icon" id="closeLoginModal" aria-label="Close">✕</button>
@@ -892,11 +892,11 @@
   <script src="qa_15k_gk.js?v=20261230a"></script>
   <script src="rules_and_gaps_complete.js?v=20261230d"></script>
   <script src="roadmap_30_days.js?v=20261230d"></script>
-  <script src="i18n.js?v=20261230d"></script>
+  <script src="i18n.js?v=20261230q"></script>
   <script src="qa_nonit_general_exams_pack.js?v=20261230m"></script>
   <script src="nonit_exam_tracks_data.js?v=20261230m"></script>
   <script src="qa_bangladesh_bank_pack.js?v=20261230p"></script>
   <script src="cse_easy_learn_data.js?v=20261230n"></script>
-  <script src="app.js?v=20261230p"></script>
+  <script src="app.js?v=20261230q"></script>
 </body>
 </html>
