@@ -401,8 +401,26 @@
     document.querySelectorAll('[data-cse-only]').forEach(el => {
       el.hidden = nonIt;
     });
+    document.querySelectorAll('[data-nonit-only]').forEach(el => {
+      el.hidden = !nonIt;
+    });
     const modBadge = document.getElementById('modulesBadge');
     if (modBadge) modBadge.textContent = String(getAllowedSubjects().length);
+
+    const examHeading = document.getElementById('examTabHeading');
+    if (examHeading) {
+      examHeading.textContent = nonIt
+        ? (isBn ? '⏱️ টাইমড লাইভ মক এক্সাম (নন-আইটি জব প্রস্তুতি)' : '⏱️ Timer-Wise Live Mock Exam (Non-IT Job Preparation)')
+        : '⏱️ Timer-Wise Live Mock Exam (Petrobangla & KUET Pattern)';
+    }
+    const examAllOpt = document.querySelector('#examCustomSubj option[value="all"]');
+    if (examAllOpt) {
+      examAllOpt.textContent = nonIt ? 'All 4 Non-IT Subjects (Mixed)' : 'All Subjects (Mixed)';
+    }
+    const examGkOpt = document.querySelector('#examCustomSubj option[value="GK"]');
+    if (examGkOpt) {
+      examGkOpt.textContent = nonIt ? '🌍 General Knowledge (GK)' : '🌍 GK & Energy';
+    }
 
     // Dynamic Branding: "Job Preparation" for Non-IT users, "Assistant Programmer (CSE)" otherwise
     document.title = nonIt
@@ -663,15 +681,17 @@
     return a;
   }
 
-  const RECENT_EXAM_KEY = 'ap_cse_recent_exam_qids_v1';
+  function getRecentExamKey() {
+    return `ap_cse_recent_exam_qids_${currentUser}_v1`;
+  }
   function getRecentExamIds() {
-    try { return JSON.parse(sessionStorage.getItem(RECENT_EXAM_KEY) || '[]'); } catch { return []; }
+    try { return JSON.parse(sessionStorage.getItem(getRecentExamKey()) || '[]'); } catch { return []; }
   }
   function rememberExamIds(ids) {
     try {
       const prev = getRecentExamIds();
       const merged = [...new Set([...ids, ...prev])].slice(0, 400);
-      sessionStorage.setItem(RECENT_EXAM_KEY, JSON.stringify(merged));
+      sessionStorage.setItem(getRecentExamKey(), JSON.stringify(merged));
     } catch {}
   }
 
@@ -2551,6 +2571,45 @@
   function buildPresetQuestions(type) {
     const allowed = getAllowedMcqs();
     const bySubj = (s, n) => pickDynamicQuestions(allowed.filter(q => q.subject === s), n);
+    if (type === 'nonit_full') {
+      return {
+        title: '🏛️ Full Non-IT Job Model Test (80 Qs)',
+        minutes: 60,
+        negMark: 0.25,
+        questions: shuffleArr([
+          ...bySubj('Bangla', 20),
+          ...bySubj('English', 20),
+          ...bySubj('Math', 20),
+          ...bySubj('GK', 20)
+        ])
+      };
+    }
+    if (type === 'nonit_standard') {
+      return {
+        title: '🏦 Standard Non-IT Job Mock (50 Qs)',
+        minutes: 35,
+        negMark: 0.25,
+        questions: shuffleArr([
+          ...bySubj('Bangla', 13),
+          ...bySubj('English', 13),
+          ...bySubj('Math', 12),
+          ...bySubj('GK', 12)
+        ])
+      };
+    }
+    if (type === 'nonit_blitz') {
+      return {
+        title: '⚡ 15-Minute Non-IT Speed Drill (20 Qs)',
+        minutes: 15,
+        negMark: 0.25,
+        questions: shuffleArr([
+          ...bySubj('Bangla', 5),
+          ...bySubj('English', 5),
+          ...bySubj('Math', 5),
+          ...bySubj('GK', 5)
+        ])
+      };
+    }
     if (type === 'petrobangla' && !isNonItOnly()) {
       return {
         title: '⛽ Petrobangla Hybrid Pattern Mock (50 Qs)',
