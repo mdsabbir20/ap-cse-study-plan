@@ -1,5 +1,5 @@
 // ============================================================================
-// STRUCTURED BOOK-BY-BOOK PDF SPECIAL PACK (ALL 11 LOCAL PDFs — PRINTED + HANDWRITTEN)
+// STRUCTURED BOOK-BY-BOOK PDF SPECIAL PACK (ALL 13 LOCAL PDFs — PRINTED + HANDWRITTEN)
 // Clean Book Architecture: Each PDF Book has its OWN Study + Practice + Dynamic Exam!
 // ============================================================================
 
@@ -278,6 +278,129 @@ TYRANNY       | স্বৈরশাসন              | Despotism, Autocracy 
         content:
 `• বাংলা অংশ: সন্ধি বিচ্ছেদ, সমাস, কারক ও বিভক্তি, শুদ্ধ বানান, বাগধারা, এককথায় প্রকাশ, মুক্তিযুদ্ধ ও আধুনিক বাংলা সাহিত্য।
 • ইংরেজি অংশ: Appropriate Preposition, Subject-Verb Agreement, Right Form of Verbs, Voice, Narration, Spelling, Synonym-Antonym ও Idioms।`
+      }
+    ]
+  },
+  {
+    id: 'petro_full_solution',
+    icon: '📘',
+    accent: '#b91c1c',
+    cseOnly: true,
+    title: 'পেট্রোবাংলা ফুল বিগত প্রশ্ন সমাধান (221 Pages)',
+    source: 'পেট্রোবাংলা_ফুল_পিডিএফ_বিগত_প্রশ্ন_সমাধান_Pdf_made_by_Sarkar_Musa.pdf (221 Pages • 1+ Publication)',
+    subject: 'CSE',
+    desc: 'পেট্রোবাংলা, BGFCL, তিতাস গ্যাস, SGFL-সহ সব সাবসিডিয়ারির বিগত পরীক্ষার বাংলা, ইংরেজি, গণিত, জিকে ও বিজনেস অ্যাফেয়ার্স সম্পূর্ণ সমাধান ও MCQ।',
+    notes: [
+      {
+        title: '📖 বাংলা বিগত প্রশ্ন সারসংক্ষেপ (পেট্রোবাংলা ও BGFCL)',
+        badge: 'Combined PetroBangla PDF (Pages 22–23)',
+        content:
+`• ব্যাকরণ ভাষার অনুগামী — ব্যাকরণ শব্দের অর্থ 'বিশেষভাবে বিশ্লেষণ'।
+• সাধু ও চলিত ভাষার মূল পার্থক্য পরিলক্ষিত হয় ক্রিয়া ও সর্বনাম পদে।
+• অর্ধ-তৎসম শব্দ: গৃহিণী > গিন্নী, জ্যোৎস্না > জোছনা, পুত্র > পুত্তুর, পুরোহিত > পুরুত, বৈষ্ণব > বোষ্টম, শ্রাদ্ধ > ছেরাদ্দ, কুৎসিত > কুচ্ছিত।
+• সন্ধি বিচ্ছেদ: শশ + অঙ্ক = শশাঙ্ক | নর + অধম = নরাধম | হস্ত + অন্তর = হস্তান্তর | হিত + অহিত = হিতাহিত।
+• ধনাত্মক দ্বিরুক্তি: টাপুর টুপুর (বৃষ্টি পতন), হাপুস হুপুস, কিচির মিচির।
+• ক্রিয়ার কাল: ‘শিশুগুলো খেলছিল’ = ঘটমান অতীত কাল।
+• বাগধারা: উত্তম-মধ্যম = প্রহার/পিটুনি | রুই কাতলা = ক্ষমতাশালী ব্যক্তি | ইতর বিশেষ = পার্থক্য | উনপাঁজুরে = হতভাগ্য/দুর্বল | একাদশে বৃহস্পতি = সৌভাগ্যের বিষয়।
+• বিপরীত শব্দ: ঐচ্ছিক ↔ আবশ্যিক | ঔদার্য ↔ কার্পণ্য | কনিষ্ঠ ↔ জ্যেষ্ঠ | নির্মল ↔ পঙ্কিল | নন্দিত ↔ নিন্দিত | প্রাচী ↔ প্রতীচী | প্রাচ্য ↔ প্রতীচ্য।
+• শুদ্ধ বানান: বিভীষিকা, বীণাপাণি, ঐক্য, কিংবদন্তি, শিরশ্ছেদ, স্নেহাশিস, উচ্ছৃঙ্খল, পরিষ্কার।
+• এককথায় প্রকাশ: পঙ্কে জন্মে যা = পঙ্কজ | দু'বার জন্মে যা = দ্বিজ | যে ভূমিতে ফসল জন্মায় না = ঊষর | ৬০ বছর পূর্তিতে উৎসব = হীরক জয়ন্তী | ১৫০ বছর = সার্ধশতবর্ষ।
+• সমার্থক শব্দ: আকাশ = গগন, ব্যোম, শূন্য, অন্তরীক্ষ, অম্বর, নভঃ | স্বর্গ = অমরা, ত্রিদিব, দেবলোক | পাখি = খগ, বিহগ | হাতি = কুঞ্জর, করী, গজ, হস্তী, দ্বিপ।
+• বাক্যের শেষে বসে ৩টি বিরামচিহ্ন: প্রশ্নচিহ্ন (?), দাঁড়ি (।), বিস্ময়চিহ্ন (!)।`
+      },
+      {
+        title: '✍️ English Past Questions Cheat Sheet (Fill in the Gaps, Prepositions & Tense)',
+        badge: 'Combined PetroBangla PDF (Page 77)',
+        content:
+`• Collocations: "decisive factor" (নির্ণায়ক/চূড়ান্ত উপাদান) | "sound advice" (যুক্তিসম্মত উপদেশ) | "evidence" (সাক্ষ্যপ্রমাণ)।
+• Gerund Phrase: "It is no good + V-ing" → "It is no good getting angry at once."
+• Appropriate Prepositions:
+  - Opt for something (বেছে নেওয়া / মনস্থির করা)
+  - Reconciliation to something (কোনো কিছুর সামঞ্জস্যবিধান / মিটমাট)
+  - Differ on opinion / something (মতাদর্শে ভিন্নমত প্রকাশ করা)
+• Negative Inversion: Never / Hardly / Seldom বাক্যের শুরুতে বসলে → Adverbial + Auxiliary + Subject + Main Verb।
+  উদাহরণ: "Never have I heard of such a thing."
+• Before / After Tense Rule:
+  - Past Perfect + before + Past Indefinite ("Ratul had left before I came.")
+  - Past Indefinite + after + Past Perfect।`
+      },
+      {
+        title: '🧮 Math & Venn Diagram Past Patterns (Combined PetroBangla)',
+        badge: 'Combined PetroBangla PDF (Page 139)',
+        content:
+`• পরম মান (Absolute Value): |x − 1| = 2x ⇒ (x−1) = 2x (x=−1 অগ্রাহ্য কারণ 2x ঋণাত্মক) অথবা −(x−1) = 2x ⇒ 3x = 1 ⇒ x = 1/3।
+• সময় ও গতিবেগ: 60/x − 60/(x+2) = 1 ⇒ x² + 2x − 120 = 0 ⇒ (x+12)(x−10) = 0 ⇒ x = 10 mph।
+• সমান্তর ধারা (AP): n-তম পদ = a + (n−1)d। প্রথম দিন ২টি, প্রতিদিন ৩টি করে বাড়লে ১০০তম দিনে = 2 + (100−1)×3 = 299।
+• ৩ সেটের ভেনচিত্র: n(T) = n(A) + n(B) + n(C) − n(A∩B) − n(B∩C) − n(A∩C) + n(A∩B∩C) + None।
+• সরল সুদ-আসল পার্থক্য: ৫ বছরে ৫০০ টাকা ও ৩ বছরে ৪৬০ টাকা ⇒ ২ বছরের সুদ ৪০ টাকা ⇒ ৩ বছরের সুদ ৬০ টাকা ⇒ আসল = ৪৬০ − ৬০ = ৪০০ টাকা।`
+      },
+      {
+        title: '📊 Business Affairs & Accounting Principles (Petrobangla Exam Special)',
+        badge: 'Combined PetroBangla PDF (Page 217)',
+        content:
+`• Accounting Equation: Assets = Liabilities + Owner's Equity (ΔAssets = ΔLiabilities + ΔEquity)।
+• Dividend Pay-out Ratio = (Total Cash Dividends / Net Income) × 100।
+• Retention Ratio = Net Income-এর যে অংশ ব্যবসায়ে পুনঃবিনিয়োগের জন্য রেখে দেওয়া হয় (1 − Payout Ratio)।
+• Business Entity Concept: ব্যবসায়ের সত্তা মালিকের ব্যক্তিগত সত্তা থেকে পৃথক।
+• Going Concern Assumption: ব্যবসায় অনির্দিষ্টকাল চলতে থাকবে ধরে হিসাব রাখা হয়।
+• Full Disclosure Principle: আর্থিক বিবরণীতে সব গুরুত্বপূর্ণ তথ্য প্রকাশ করতে হবে; গোপন করলে এই নীতি ভঙ্গ হয়।
+• Historical Cost Principle: স্থায়ী সম্পত্তি সর্বদা ক্রয়মূল্যে (at cost) লিপিবদ্ধ করতে হয়, বাজারমূল্যে নয়।
+• Drawings: Partner's Current Account-এ Drawings একটি Debit Entry।`
+      }
+    ]
+  },
+  {
+    id: 'petro_math_gk',
+    icon: '🧮',
+    accent: '#0f766e',
+    cseOnly: true,
+    title: 'পেট্রোবাংলা সাধারণ গণিত ও সাধারণ জ্ঞান সমাধান (140 Pages)',
+    source: 'পেট্রোবাংলার_সাধারণ_গণিত_ও_সাধারণ_জ্ঞান_প্রশ্ন_সমাধান_.pdf (140 Pages • 1+ Publication)',
+    subject: 'CSE',
+    desc: 'পেট্রোবাংলা, BGFCL, তিতাস গ্যাস ও SGFL বিগত পরীক্ষার সাধারণ গণিত (শর্টকাট সমাধানসহ) এবং বাংলাদেশ, আন্তর্জাতিক, জ্বালানি ও ICT সাধারণ জ্ঞান।',
+    notes: [
+      {
+        title: '🧮 সাধারণ গণিত বিগত সমাধান শর্টকাট (BGFCL ২০১১ ও Titas Gas ২০১৮)',
+        badge: 'PetroBangla Math PDF (Pages 100–142)',
+        content:
+`• আয়তন ও লিটার: ১০০০ লিটার = ১ ঘনমিটার। ২৮,৯০০ লিটার = ২৮.৯ ঘনমিটার।
+• পিথাগোরাস ত্রিভুজ: ভূমি ৮ মি. ও উচ্চতা ১৫ মি. হলে মইয়ের দৈর্ঘ্য = √(15² + 8²) = √289 = ১৭ মিটার।
+• ল.সা.গু (ঘণ্টা বাজার অঙ্ক): ৩, ৫, ৭, ৮, ১০ সেকেন্ডের ল.সা.গু = ৮৪০ সেকেন্ড = ১৪ মিনিট।
+• লাভ-ক্ষতি (লেবু/পণ্য): ৪% ক্ষতিতে (৯৬%) ১২টি হলে ৪৪% লাভে (১৪৪%) সংখ্যা = 12 × (96 / 144) = ৮টি!
+• মূল্যবৃদ্ধি ও ব্যবহার হ্রাস: দাম r% বাড়লে খরচ অপরিবর্তিত রাখতে ব্যবহার কমাতে হবে = [r / (100+r)] × 100%। (২৫% বাড়লে = 25/125 × 100 = ২০%)।
+• শতকরা বৃদ্ধি-হ্রাস: ১৫০ কে ৬০% বাড়ালে ২৪০; ২৪০ থেকে x% কমিয়ে ১৯২ ⇒ (48/240)×100 = ২০%।
+• বীজগণিত: (a−b)² = (a+b)² − 4ab | w+x = −4, x+y = 25, y+w = 15 ⇒ যোগ করে 2(w+x+y) = 36 ⇒ গড় = 18/3 = ৬।
+• বিজোড় ভাজক (Odd Divisors): 540 = 2² × 3³ × 5¹ ⇒ বিজোড় ভাজক সংখ্যা = (3+1)(1+1) = ৮টি (1, 3, 5, 9, 15, 27, 45, 135)।`
+      },
+      {
+        title: '🌍 বাংলাদেশ, জ্বালানি ও বিদ্যুৎ সাধারণ জ্ঞান (SGFL ও Titas Gas ২০২১)',
+        badge: 'PetroBangla GK PDF (Pages 178–196)',
+        content:
+`• ২ মার্চ ১৯৭১: ঢাকা বিশ্ববিদ্যালয়ের বটতলায় আ.স.ম. আব্দুর রব প্রথম জাতীয় পতাকা উত্তোলন করেন (২ মার্চ জাতীয় পতাকা দিবস)।
+• ২৬ মার্চ জাতীয় দিবস ঘোষণা: ১৯৮০ সালের ৩ অক্টোবর ২৬ মার্চকে জাতীয় দিবস হিসেবে উদযাপনের সিদ্ধান্ত গৃহীত হয়।
+• ECNEC: Executive Committee of the National Economic Council (সভাপতি: প্রধানমন্ত্রী)।
+• BIDF: Bangladesh Infrastructure Development Fund — বৈদেশিক মুদ্রার রিজার্ভ থেকে উন্নয়ন প্রকল্পে অর্থায়নের তহবিল।
+• CPP (Cyclone Preparedness Program): দুর্যোগ মোকাবিলায় ‘Smith Tumsaroch Fund Award 1998’ লাভ করে।
+• 333 Call Centre: ১২ এপ্রিল ২০১৮ চালু হয়; ২০১৯ সালে এশিয়ার ‘Best Citizen Engagement Project’ পুরস্কার জেতে।
+• BEZA: বাংলাদেশে অর্থনৈতিক অঞ্চলের (Economic Zones) নিয়ন্ত্রক সংস্থা।
+• মৈত্রী সুপার থার্মাল পাওয়ার প্ল্যান্ট: বাগেরহাটের রামপালে অবস্থিত (১৩২০ মেগাওয়াট, বাংলাদেশ-ভারত যৌথ উদ্যোগ)।
+• বুড়িগঙ্গা নদী: যমুনার শাখা ধলেশ্বরী, আর ধলেশ্বরীর শাখা নদী বুড়িগঙ্গা।
+• প্রথম বাংলাদেশি গ্র্যান্ডমাস্টার: নিয়াজ মোর্শেদ (মোট ৫ জন গ্র্যান্ডমাস্টার)।
+• মন্ত্রণালয়ের প্রধান: নির্বাহী প্রধান = মন্ত্রী | প্রশাসনিক প্রধান = সচিব (Secretary)।`
+      },
+      {
+        title: '🌐 আন্তর্জাতিক, বিজ্ঞান ও ICT মেমোরি ইউনিট (Petrobangla Repeated GK)',
+        badge: 'PetroBangla GK PDF (Pages 178–221)',
+        content:
+`• G-15: ১৯৯০ সালে প্রতিষ্ঠিত উন্নয়নশীল (Third World) দেশগুলোর অর্থনৈতিক জোট (সদর দপ্তর: জেনেভা)।
+• সমুদ্রের পানির গড় লবণাক্ততা: ৩.৫% (৩৫ গ্রাম/লিটার) | বিশুদ্ধ পানির ঘনত্ব: 1 g/cm³।
+• বিশ্ব মানবাধিকার দিবস: ১০ ডিসেম্বর (১৯৪৮ সালে সর্বজনীন মানবাধিকার ঘোষণাপত্র গৃহীত)।
+• CTBT (Comprehensive Nuclear-Test-Ban Treaty): পরমাণু অস্ত্র পরীক্ষা নিষিদ্ধকরণ চুক্তি (১০ সেপ্টেম্বর ১৯৯৬)।
+• UN SDGs: ১৭টি লক্ষ্যমাত্রা ও ১৬৯টি সুনির্দিষ্ট লক্ষ্য (২০১৬–২০৩০ এজেন্ডা)।
+• QUAD (Quadrilateral Security Dialogue): ৪ দেশ — USA, India, Japan, Australia।
+• খ্যাতনামা তথ্য: Principia Mathematica = Isaac Newton (১৬৮৭) | রুশো = ফরাসি রাজনৈতিক দার্শনিক | পাবলো পিকাসো = স্পেন | মাউন্ট সুমেরু আগ্নেয়গিরি = ইন্দোনেশিয়া | নেপালের প্রথম নারী প্রেসিডেন্ট = বিদ্যা দেবী ভান্ডারী | শেয়ার বাজারের ঊর্ধ্বগতি = Bullish Market।
+• ICT ডাটা ইউনিট: ৮ বিট = ১ বাইট | ১০২৪ বাইট = ১ KB | ১০২৪ KB = ১ MB | ১০২৪ MB = ১ GB | ১০২৪ GB = ১ TB | ১০২৪ TB = ১ Petabyte (PB) | ১০২৪ PB = ১ Exabyte (EB) | ১০২৪ EB = ১ Zettabyte (ZB) | ১০২৪ ZB = ১ Yottabyte (YB)।
+• Search Engine নয়: Cortana (এটি Microsoft-এর Virtual Assistant; বাংলাদেশের প্রথম সার্চ ইঞ্জিন পিপীলিকা)।`
       }
     ]
   }
@@ -981,6 +1104,310 @@ PDF_SPECIAL_MCQS.push(
     q: '[Petrobangla PDF] "It is high time we ____ the safety valve."',
     options: ['check', 'checked', 'will check', 'have checked'], ans: 1,
     exp: '"It is high time + Subject + V2 (Past Indefinite)" → "checked".'
+  },
+
+  // ==================== PETROBANGLA FULL PAST PAPER SOLUTION PDF (221 PAGES — 25 VERIFIED MCQs) ====================
+  {
+    id: 'mcq-pdfsp-pbfull-1', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[পেট্রোবাংলা ২০১১ — ফুল PDF] নিচের কোন বক্তব্যটি সঠিক?',
+    options: ['ব্যাকরণ ভাষার অনুগামী', 'ভাষা ব্যাকরণের অনুগামী', 'ব্যাকরণ শিক্ষার অনুগামী', 'ব্যাকরণ শব্দ যন্ত্রের অনুগামী'], ans: 0,
+    exp: 'ব্যাকরণ ভাষার অনুগামী এবং ভাষাকে বর্ণনা করে; ব্যাকরণকে ভাষার সংবিধান বলা হয়।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-2', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[পেট্রোবাংলা ২০১১ — ফুল PDF] সাধু ও চলিত ভাষার মূল পার্থক্য পরিলক্ষিত হয় কোন পদে সবচেয়ে বেশি?',
+    options: ['বিশেষ্য ও বিশেষণে', 'বিশেষ্য ও সর্বনামে', 'ক্রিয়া ও সর্বনামে', 'বিশেষণ ও ক্রিয়ায়'], ans: 2,
+    exp: 'সাধু রীতিতে সর্বনাম ও ক্রিয়াপদের পূর্ণরূপ (তাহারা, খাইতেছিল) এবং চলিত রীতিতে সংক্ষিপ্ত রূপ (তারা, খাচ্ছিল) ব্যবহৃত হয়।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-3', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[পেট্রোবাংলা ২০১১ — ফুল PDF] ‘গিন্নী’ কোন প্রকার শব্দ?',
+    options: ['অর্ধ-তৎসম', 'দেশি', 'বিদেশি', 'সংস্কৃত'], ans: 0,
+    exp: 'তৎসম ‘গৃহিণী’ শব্দ লোকমুখে সামান্য বিকৃত হয়ে ‘গিন্নী’ হয়েছে — এটি অর্ধ-তৎসম শব্দ।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-4', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[পেট্রোবাংলা ২০১১ — ফুল PDF] ‘শিশুগুলো খেলছিল’ — এটি কোন কাল?',
+    options: ['সাধারণ অতীত', 'ঘটমান অতীত', 'পুরাঘটিত অতীত', 'নিত্যবৃত্ত অতীত'], ans: 1,
+    exp: 'অতীত কালে কোনো কাজ চলছিল বোঝালে ক্রিয়ার ঘটমান অতীত কাল হয়।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-5', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[পেট্রোবাংলা ২০১১ — ফুল PDF] ‘আকাশ’ শব্দের প্রতিশব্দ কোনগুলো?',
+    options: ['অলক, কুন্তল, চিকুর', 'অনল, পাবক, বহ্নি', 'ব্যোম, অন্তরীক্ষ, শূন্য', 'ধরিত্রী, মহী, মেদিনী'], ans: 2,
+    exp: 'আকাশের সমার্থক শব্দ: গগন, ব্যোম, শূন্য, অন্তরীক্ষ, অম্বর, আসমান, নভঃ।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-6', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[পেট্রোবাংলা ২০১১ — ফুল PDF] ‘শশাঙ্ক’ শব্দের সঠিক সন্ধি বিচ্ছেদ কোনটি?',
+    options: ['শশ + অঙ্ক', 'শস + অঙ্ক', 'মশা + অঙ্ক', 'শম + অঙ্ক'], ans: 0,
+    exp: 'স্বরসন্ধি: শশ + অঙ্ক = শশাঙ্ক (অ + অ = আ)।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-7', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[পেট্রোবাংলা ২০১১ — ফুল PDF] ‘রুই কাতলা’ বাগধারাটি কাকে বোঝায়?',
+    options: ['ক্ষমতাশালী ব্যক্তি', 'সম্মানিত ব্যক্তি', 'পদস্থ ব্যক্তি', 'জ্ঞানী ব্যক্তি'], ans: 0,
+    exp: '‘রুই কাতলা’ বাগধারার অর্থ ক্ষমতাশালী বা প্রভাবশালী ব্যক্তি।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-8', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[পেট্রোবাংলা ২০১১ — ফুল PDF] ‘বৃষ্টি পড়ে টাপুর টুপুর নদে এলো বান’ — এখানে ‘টাপুর টুপুর’ কোন ধরনের শব্দ?',
+    options: ['অবস্থা বাচক শব্দ', 'বাক্যালঙ্কার শব্দ', 'ধনাত্মক শব্দ', 'অনুকার শব্দ'], ans: 2,
+    exp: 'যুগ্মরীতিতে গঠিত বৃষ্টি পতনের ধ্বনি অনুকরণে সৃষ্ট ‘টাপুর টুপুর’ একটি ধনাত্মক দ্বিরুক্ত শব্দ।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-9', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[BGFCL ২০১১ — ফুল PDF] ‘উত্তম-মধ্যম’ বাগধারাটির অর্থ কী?',
+    options: ['ভালো-মন্দ', 'ভেদাভেদ', 'প্রহার', 'বিচক্ষণ'], ans: 2,
+    exp: '‘উত্তম-মধ্যম’ বাগধারার অর্থ প্রহার, পিটুনি বা মারা।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-10', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[BGFCL ২০১১ — ফুল PDF] ‘ঐচ্ছিক’-এর বিপরীত শব্দ কোনটি?',
+    options: ['আবশ্যিক', 'অনিচ্ছা', 'আচ্ছাদন', 'পারত্রিক'], ans: 0,
+    exp: 'ঐচ্ছিক (ইচ্ছাধীন)-এর বিপরীত শব্দ আবশ্যিক।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-11', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[BGFCL ২০১১ — ফুল PDF] ‘অমরা’ ও ‘খগ’ শব্দের অর্থ যথাক্রমে কী?',
+    options: ['স্বর্গ ও পাখি', 'চিরজীবী ও বাঘ', 'বনবাস ও ঘোড়া', 'জীবন্মৃত ও মানুষ'], ans: 0,
+    exp: 'অমরা = স্বর্গ (ত্রিদিব, দেবলোক) এবং খগ = পাখি (আকাশে গমন করে যে)।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-12', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[BGFCL ২০১১ — ফুল PDF] ‘সে যেতে চায় তথাপি বসে আছে’ — এটি কোন শ্রেণির বাক্য?',
+    options: ['সরল বাক্য', 'জটিল বাক্য', 'যৌগিক বাক্য', 'মিশ্র বাক্য'], ans: 2,
+    exp: 'দুটি স্বাধীন বাক্য ‘তথাপি’ অব্যয় দ্বারা যুক্ত হওয়ায় এটি যৌগিক বাক্য।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-13', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[BGFCL ২০১১ — ফুল PDF] ‘পঙ্কে জন্মে যা’ — এককথায় কী বলে এবং বাংলায় বাক্যের শেষে কয়টি যতিচিহ্ন বসে?',
+    options: ['পঙ্কজ এবং ৩টি', 'পঙ্কিল এবং ২টি', 'পঙ্ক এবং ৪টি', 'পাঙ্ক এবং ১টি'], ans: 0,
+    exp: 'পঙ্কে জন্মে যা = পঙ্কজ (পদ্ম)। বাক্যের শেষে ৩টি বিরামচিহ্ন বসে: প্রশ্নচিহ্ন (?), দাঁড়ি (।) ও বিস্ময়চিহ্ন (!)।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-14', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[Combined PetroBangla — ফুল PDF] "Secrecy was a ____ factor in the success of winning the deal."',
+    options: ['decisive', 'coherent', 'conspicuous', 'delicate'], ans: 0,
+    exp: '"Decisive factor" means determining/conclusive factor.'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-15', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[Combined PetroBangla — ফুল PDF] "It was a/an ____ advice but the scientists did not pay attention to it."',
+    options: ['interesting', 'rudimentary', 'sound', 'radical'], ans: 2,
+    exp: '"Sound advice" means logical, well-founded advice (যুক্তিসম্মত উপদেশ)।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-16', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[Combined PetroBangla — ফুল PDF] "Never ____ heard of such a thing."',
+    options: ['I have', 'did I', 'I did', 'have I'], ans: 3,
+    exp: 'Negative adverbial "Never" at the start triggers inversion: Never + have + I + V3 (heard).'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-17', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[Combined PetroBangla — ফুল PDF] "It is no good ____ angry at once."',
+    options: ['getting', 'to get', 'for getting', 'to be'], ans: 0,
+    exp: 'Structure: "It is no good + V-ing (Gerund)" → "It is no good getting angry at once."'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-18', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[Combined PetroBangla — ফুল PDF] "We opted ____ a reconciliation ____ the dispute."',
+    options: ['with, for', 'for, to', 'on, with', 'on, for'], ans: 1,
+    exp: '"Opt for" (বেছে নেওয়া) and "reconciliation to" (সামঞ্জস্যবিধান/মিটমাট) → "for, to".'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-19', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[Combined PetroBangla — ফুল PDF] "Every man differs ____ opinion from each other." & "Ratul ____ before I came."',
+    options: ['on ; had left', 'with ; left', 'in ; will leave', 'to ; would leave'], ans: 0,
+    exp: '"Differ on opinion" (মতাদর্শে ভিন্নমত) এবং Past Perfect + before + Past Indefinite → "had left".'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-20', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[Combined PetroBangla — ফুল PDF] If |x − 1| = 2x, what is the value of x?',
+    options: ['−1', '1/3', '4/3', '2'], ans: 1,
+    exp: 'x−1 = 2x ⇒ x = −1 (অগ্রাহ্য, কারণ 2x ≥ 0 হতে হবে)। −(x−1) = 2x ⇒ 3x = 1 ⇒ x = 1/3।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-21', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[Combined PetroBangla — ফুল PDF] Karim traveled 60 miles. If his speed were 2 mph faster, he would need 1 hour less. What was his initial speed?',
+    options: ['8 mph', '10 mph', '12 mph', '15 mph'], ans: 1,
+    exp: '60/x − 60/(x+2) = 1 ⇒ x(x+2) = 120 ⇒ x = 10 miles per hour.'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-22', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[Combined PetroBangla — ফুল PDF] A bacteria population is 2 on day 1 and increases by 3 each day. What will it be on day 100?',
+    options: ['199', '299', '302', '399'], ans: 1,
+    exp: 'AP: a = 2, d = 3, n = 100 ⇒ a_100 = 2 + (100−1)×3 = 2 + 297 = 299.'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-23', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[Combined PetroBangla — ফুল PDF] In a class of 60 students, 20 like Math, 25 English, 30 Science; 5 like M&E, 7 M&S, 8 E&S, and 3 like none. How many like all three?',
+    options: ['2', '3', '4', '5'], ans: 0,
+    exp: '60 = 20 + 25 + 30 − 5 − 7 − 8 + x + 3 ⇒ 60 = 58 + x ⇒ x = 2.'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-24', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[Combined PetroBangla — ফুল PDF] A sum invested amounts to BDT 460 in 3 years and BDT 500 in 5 years. What is the principal?',
+    options: ['BDT 300', 'BDT 350', 'BDT 400', 'BDT 450'], ans: 2,
+    exp: '২ বছরের সুদ = ৫০০ − ৪৬০ = ৪০ টাকা ⇒ ৩ বছরের সুদ = ৬০ টাকা ⇒ আসল = ৪৬০ − ৬০ = ৪০০ টাকা।'
+  },
+  {
+    id: 'mcq-pdfsp-pbfull-25', subject: 'CSE', topic: 'Petrobangla Full Solution', exam: 'Petrobangla', bookId: 'petro_full_solution', pdfCat: 'Petrobangla Full PDF (221p)',
+    q: '[Combined PetroBangla — ফুল PDF] Management concealing important financial information violates which accounting principle?',
+    options: ['Materiality principle', 'Historical cost principle', 'Full disclosure principle', 'Consistency principle'], ans: 2,
+    exp: 'Full Disclosure Principle (পূর্ণ প্রকাশ নীতি) অনুযায়ী সব গুরুত্বপূর্ণ আর্থিক তথ্য বিবরণীতে প্রকাশ বাধ্যতামূলক।'
+  },
+
+  // ==================== PETROBANGLA GENERAL MATH & GK SOLUTION PDF (140 PAGES — 25 VERIFIED MCQs) ====================
+  {
+    id: 'mcq-pdfsp-pbmgk-1', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[BGFCL ২০১১ — গণিত PDF] একটি মইয়ের এক প্রান্ত ১৫ মিটার উঁচু জানালায় পৌঁছায় এবং অপর প্রান্ত ঘর থেকে ৮ মিটার দূরে থাকলে মইয়ের দৈর্ঘ্য কত?',
+    options: ['১৭ মিটার', '১৮ মিটার', '১৯ মিটার', '২০ মিটার'], ans: 0,
+    exp: 'মইয়ের দৈর্ঘ্য = √(15² + 8²) = √(225 + 64) = √289 = ১৭ মিটার।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-2', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[BGFCL ২০১১ — গণিত PDF] 4a² + 11a + 6 = 0 হলে a-এর মান কত?',
+    options: ['−2', '−0.75', '2', '−2 এবং −0.75 উভয়ই'], ans: 3,
+    exp: '4a² + 8a + 3a + 6 = 0 ⇒ (a+2)(4a+3) = 0 ⇒ a = −2 অথবা a = −3/4 = −0.75।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-3', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[BGFCL ২০১১ — গণিত PDF] পাঁচটি ঘণ্টা একত্রে বেজে ৩, ৫, ৭, ৮ ও ১০ সেকেন্ড অন্তর বাজতে লাগল। কতক্ষণ পর আবার একত্রে বাজবে?',
+    options: ['১০ মিনিট', '১৪ মিনিট', '১৮ মিনিট', '২৩ মিনিট'], ans: 1,
+    exp: '৩, ৫, ৭, ৮, ১০-এর ল.সা.গু = ৮৪০ সেকেন্ড = ৮৪০/৬০ = ১৪ মিনিট।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-4', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[BGFCL ২০১১ — গণিত PDF] টাকায় ১২টি লেবু বিক্রি করায় ৪% ক্ষতি হয়। ৪৪% লাভ করতে হলে টাকায় কয়টি লেবু বিক্রি করতে হবে?',
+    options: ['৮টি', '৯টি', '১০টি', '১১টি'], ans: 0,
+    exp: 'শর্টকাট: 12 × (100−4)/(100+44) = 12 × (96/144) = ৮টি।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-5', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[BGFCL ২০১১ — গণিত PDF] বার্ষিক ৬% হারে ৯৫০ টাকার ৮ বছরে যত সুদ হয়, বার্ষিক ৭.৫% হারে কত টাকার ১৯ বছরে তত সুদ হবে?',
+    options: ['২৮০ টাকা', '৩২০ টাকা', '৩৮০ টাকা', '৪৮০ টাকা'], ans: 1,
+    exp: 'সুদ = 950 × 8 × 6/100 = ৪৫৬ টাকা। P × 19 × 7.5/100 = 456 ⇒ P = ৩২০ টাকা।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-6', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[BGFCL ২০১১ — গণিত PDF] a + b = 9m এবং ab = 18m² হলে a − b = কত?',
+    options: ['3m', '−3m', '±3m (উভয়ই)', '6m'], ans: 2,
+    exp: '(a−b)² = (9m)² − 4(18m²) = 81m² − 72m² = 9m² ⇒ a − b = ±3m।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-7', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[BGFCL ২০১১ — গণিত PDF] একটি তেল কোম্পানি তেলের দাম ২৫% বৃদ্ধি করল। খরচ অপরিবর্তিত রাখতে তেলের ব্যবহার শতকরা কত কমাতে হবে?',
+    options: ['১৫%', '২০%', '২৫%', '১০%'], ans: 1,
+    exp: 'ব্যবহার কমাতে হবে = [25 / (100+25)] × 100% = (25/125) × 100% = ২০%।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-8', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[BGFCL ২০১১ — গণিত PDF] আখের নমুনায় ১২.৫% চিনি রয়েছে। ৫০ কেজি চিনি উৎপাদনের জন্য কত কেজি আখ প্রয়োজন?',
+    options: ['৫০০ কেজি', '২৫০ কেজি', '৪০০ কেজি', '৬০০ কেজি'], ans: 2,
+    exp: '১২.৫% = ৫০ কেজি ⇒ ১০০% = (50 × 100) / 12.5 = ৪০০ কেজি।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-9', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[BGFCL ২০১১ — গণিত PDF] একটি পুতুল ২৫% লাভে ৩৭৫ টাকায় বিক্রয় করা হলো। পুতুলটির ক্রয়মূল্য কত ছিল?',
+    options: ['২৭৫ টাকা', '৩০০ টাকা', '২৬০ টাকা', '২৭০ টাকা'], ans: 1,
+    exp: '১২৫% = ৩৭৫ টাকা ⇒ ১০০% = (375 × 100) / 125 = ৩০০ টাকা।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-10', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[তিতাস গ্যাস ২০১৮ — গণিত PDF] If one-third of one-fourth of a number is 15, then three-tenth of that number is:',
+    options: ['35', '36', '45', '54'], ans: 3,
+    exp: '(1/3)×(1/4)×x = 15 ⇒ x = 180 ⇒ (3/10)×180 = 54.'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-11', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[তিতাস গ্যাস ২০১৮ — গণিত PDF] How many odd, positive divisors does 540 have?',
+    options: ['6', '8', '12', '15'], ans: 1,
+    exp: '540 = 2² × 3³ × 5¹। বিজোড় ভাজক = (3+1)(1+1) = ৮টি (1, 3, 5, 9, 15, 27, 45, 135)।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-12', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[তিতাস গ্যাস ২০১৮ — গণিত PDF] Given w + x = −4, x + y = 25, and y + w = 15, what is the arithmetic mean of w, x and y?',
+    options: ['36', '18', '9', '6'], ans: 3,
+    exp: 'যোগ করে: 2(w+x+y) = −4 + 25 + 15 = 36 ⇒ w+x+y = 18 ⇒ গড় = 18/3 = 6।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-13', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[তিতাস গ্যাস ২০১৮ — গণিত PDF] If 150 is increased by 60% and then decreased by x%, the result is 192. What is x?',
+    options: ['20', '30', '32', '25'], ans: 0,
+    exp: '150 + 60% = 240। 240 থেকে 192 কমলো 48 ⇒ x = (48/240)×100 = 20%।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-14', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[SGFL ২০২১ — জিকে PDF] ECNEC stands for —',
+    options: ['Executive Committee of the National Economic Council', 'Executive Council of the National Economic Council', 'Executive Committee of the National Economic Committee', 'Executive Council of the National Economic Community'], ans: 0,
+    exp: 'ECNEC = Executive Committee of the National Economic Council (জাতীয় অর্থনৈতিক পরিষদের নির্বাহী কমিটি)।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-15', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[SGFL ২০২১ — জিকে PDF] What is the density of pure water and the average salinity of sea water?',
+    options: ['1 g/cm³ and 3.5%', '4 g/cm³ and 2.5%', '1 g/cm³ and 5%', '6 g/cm³ and 1%'], ans: 0,
+    exp: 'বিশুদ্ধ পানির ঘনত্ব 1 g/cm³ এবং সমুদ্রের পানির গড় লবণাক্ততা প্রায় ৩.৫% (৩৫ গ্রাম/লিটার)।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-16', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[SGFL ২০২১ — জিকে PDF] Which Bangladesh government program won the "Smith Tumsaroch Fund Award 1998" and which project won "Best Citizen Engagement Project of Asia 2019"?',
+    options: ['CPP and 333 Call Centre', 'NSSS and Community Clinic', 'SSPS and Metro Rail', 'SPFMSP and Polio Vaccination'], ans: 0,
+    exp: 'Cyclone Preparedness Program (CPP) ১৯৯৮ সালে Smith Tumsaroch পুরস্কার এবং ৩৩৩ কল সেন্টার ২০১৯ সালে এশিয়ার Best Citizen Engagement Project পুরস্কার জেতে।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-17', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[SGFL ২০২১ — জিকে PDF] The regulatory authority of economic zones in Bangladesh is —',
+    options: ['BEZA', 'BEPZA', 'BIDA', 'BSEC'], ans: 0,
+    exp: 'BEZA (Bangladesh Economic Zones Authority) বাংলাদেশের অর্থনৈতিক অঞ্চলসমূহের নিয়ন্ত্রক সংস্থা।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-18', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[তিতাস গ্যাস ২০২১ — জিকে PDF] "Maitree Super Thermal Power Project" is located at —',
+    options: ['Rampal', 'Matarbari', 'Payra', 'Haripur'], ans: 0,
+    exp: 'মৈত্রী সুপার থার্মাল পাওয়ার প্ল্যান্ট (১৩২০ মেগাওয়াট) বাগেরহাটের রামপালে অবস্থিত।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-19', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[তিতাস গ্যাস ২০২১ — জিকে PDF] One Petabyte (PB) is equal to 1024 —',
+    options: ['Exabyte', 'Terabyte', 'Gigabyte', 'Zettabyte'], ans: 1,
+    exp: '1024 GB = 1 TB এবং 1024 Terabyte (TB) = 1 Petabyte (PB)।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-20', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[Combined PetroBangla — জিকে PDF] Which of the following is NOT an internet search engine?',
+    options: ['Google', 'MSN', 'Cortana', 'Yahoo'], ans: 2,
+    exp: 'Cortana হলো Microsoft-এর Virtual Assistant, সার্চ ইঞ্জিন নয়।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-21', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[Combined PetroBangla — জিকে PDF] The river Buriganga is a branch of which river, and who is the first Chess Grandmaster of Bangladesh?',
+    options: ['Dhaleshwari & Niaz Morshed', 'Jamuna & Ziaur Rahman', 'Padma & Rani Hamid', 'Turag & Rifat Bin Sattar'], ans: 0,
+    exp: 'বুড়িগঙ্গা ধলেশ্বরী নদীর শাখা নদী এবং বাংলাদেশের প্রথম দাবা গ্র্যান্ডমাস্টার নিয়াজ মোর্শেদ।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-22', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[Combined PetroBangla — জিকে PDF] In Bangladesh, who acts as the administrative head of any ministry?',
+    options: ['Minister', 'Secretary', 'Director General', 'Rector'], ans: 1,
+    exp: 'মন্ত্রণালয়ের নির্বাহী প্রধান হলেন মন্ত্রী এবং প্রশাসনিক প্রধান হলেন সচিব (Secretary)।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-23', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[Combined PetroBangla — জিকে PDF] Which treaty was signed for banning nuclear explosions, and on which date is World Human Rights Day observed?',
+    options: ['CTBT & 10 December', 'NPT & 17 March', 'SALT & 12 May', 'NATO & 24 February'], ans: 0,
+    exp: 'CTBT (Comprehensive Nuclear-Test-Ban Treaty) পরমাণু পরীক্ষা নিষিদ্ধকরণ চুক্তি এবং ১০ ডিসেম্বর বিশ্ব মানবাধিকার দিবস।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-24', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[SGFL ২০২১ — জিকে PDF] "QUAD" is a group of four countries: India, United States, Japan and —',
+    options: ['Russia', 'Australia', 'New Zealand', 'Cuba'], ans: 1,
+    exp: 'QUAD (Quadrilateral Security Dialogue)-এর ৪ সদস্য: যুক্তরাষ্ট্র, ভারত, জাপান ও অস্ট্রেলিয়া।'
+  },
+  {
+    id: 'mcq-pdfsp-pbmgk-25', subject: 'CSE', topic: 'Petrobangla Math & GK', exam: 'Petrobangla', bookId: 'petro_math_gk', pdfCat: 'Petrobangla Math-GK PDF (140p)',
+    q: '[SGFL ২০২১ — জিকে PDF] How many Sustainable Development Goals (SDGs) are there in the UN 2030 Agenda, and where is Mount Semeru located?',
+    options: ['15 & Australia', '17 & Indonesia', '12 & Philippines', '13 & Denmark'], ans: 1,
+    exp: 'জাতিসংঘের SDG লক্ষ্যমাত্রা ১৭টি (২০১৬–২০৩০) এবং মাউন্ট সুমেরু আগ্নেয়গিরি ইন্দোনেশিয়ার ইস্ট জাভায় অবস্থিত।'
   }
 );
 

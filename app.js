@@ -244,6 +244,10 @@
 
   // Viva view
   let vivaView = 'all';
+  let cseVpCat = 'all';
+  let cseVpSearch = '';
+  let cseVpShowAll = false;
+  const cseVpOpenIds = new Set();
 
   // Live Timed Mock Exam state
   let activeExam = null;
@@ -824,24 +828,54 @@
   }
 
   function getRecentExamKey() {
-    return `ap_cse_recent_exam_qids_${currentUser}_v1`;
+    return `ap_cse_recent_exam_qids_${currentUser}_v2`;
+  }
+  function getRecentExamTextKey() {
+    return `ap_cse_recent_exam_qtxt_${currentUser}_v2`;
+  }
+  function normalizeQuestionKey(q) {
+    return String((q && q.q) || '')
+      .replace(/^\[[^\]]+\]\s*/, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
   }
   function getRecentExamIds() {
-    try { return JSON.parse(sessionStorage.getItem(getRecentExamKey()) || '[]'); } catch { return []; }
+    try { return JSON.parse(localStorage.getItem(getRecentExamKey()) || '[]'); } catch { return []; }
   }
-  function rememberExamIds(ids) {
+  function getRecentExamTexts() {
+    try { return JSON.parse(localStorage.getItem(getRecentExamTextKey()) || '[]'); } catch { return []; }
+  }
+  function rememberExamQuestions(qs) {
     try {
-      const prev = getRecentExamIds();
-      const merged = [...new Set([...ids, ...prev])].slice(0, 400);
-      sessionStorage.setItem(getRecentExamKey(), JSON.stringify(merged));
+      const ids = qs.map(q => q.id).filter(Boolean);
+      const texts = qs.map(normalizeQuestionKey).filter(Boolean);
+      const mergedIds = [...new Set([...ids, ...getRecentExamIds()])].slice(0, 2000);
+      const mergedTexts = [...new Set([...texts, ...getRecentExamTexts()])].slice(0, 2000);
+      localStorage.setItem(getRecentExamKey(), JSON.stringify(mergedIds));
+      localStorage.setItem(getRecentExamTextKey(), JSON.stringify(mergedTexts));
     } catch {}
   }
 
+  function dedupQuestionPool(pool) {
+    const seen = new Set();
+    const unique = [];
+    for (const q of shuffleArr(pool)) {
+      const tk = normalizeQuestionKey(q);
+      if (tk && seen.has(tk)) continue;
+      if (tk) seen.add(tk);
+      unique.push(q);
+    }
+    return unique;
+  }
+
   function pickDynamicQuestions(pool, count) {
-    const recent = new Set(getRecentExamIds());
-    const fresh = shuffleArr(pool.filter(q => !recent.has(q.id)));
-    const seen = shuffleArr(pool.filter(q => recent.has(q.id)));
-    return [...fresh, ...seen].slice(0, count);
+    const uniquePool = dedupQuestionPool(pool);
+    const recentIds = new Set(getRecentExamIds());
+    const recentTexts = new Set(getRecentExamTexts());
+    const fresh = shuffleArr(uniquePool.filter(q => !recentIds.has(q.id) && !recentTexts.has(normalizeQuestionKey(q))));
+    const seen = shuffleArr(uniquePool.filter(q => recentIds.has(q.id) || recentTexts.has(normalizeQuestionKey(q))));
+    return shuffleArr([...fresh, ...seen].slice(0, count));
   }
 
   function randomizeExamQuestion(q) {
@@ -1307,23 +1341,94 @@
     }).join('');
   }
 
+  function getRoadmap30Progress() {
+    if (typeof THIRTY_DAY_ROADMAP === 'undefined') {
+      return { doneDays: 0, totalDays: 30, studyDone: 0, testDone: 0, totalSlots: 0, completedSteps: 0, totalSteps: 0, pct: 0, exactPct: '0' };
+    }
+    const doneMap = state.roadmap30Done || {};
+    const stMap = state.roadmap30Study || {};
+    const tsMap = state.roadmap30Test || {};
+    let doneDays = 0;
+    let studyDone = 0;
+    let testDone = 0;
+    let totalSlots = 0;
+
+    THIRTY_DAY_ROADMAP.forEach(d => {
+      const vis = getRoadmapVisibleSlots(d);
+      const isDayDone = !!doneMap[d.day];
+      if (isDayDone) doneDays++;
+      totalSlots += vis.length;
+      vis.forEach(({ idx }) => {
+        const sk = `${d.day}-${idx}`;
+        if (isDayDone || stMap[sk]) studyDone++;
+        if (isDayDone || tsMap[sk]) testDone++;
+      });
+    });
+
+    const completedSteps = studyDone + testDone;
+    const totalSteps = totalSlots * 2;
+    const rawPct = totalSteps ? (completedSteps / totalSteps) * 100 : 0;
+    const pct = Math.min(100, Math.max(0, Math.round(rawPct)));
+    const exactPct = rawPct.toFixed(1).replace(/\.0$/, '');
+    return {
+      doneDays,
+      totalDays: THIRTY_DAY_ROADMAP.length,
+      studyDone,
+      testDone,
+      totalSlots,
+      completedSteps,
+      totalSteps,
+      pct,
+      exactPct
+    };
+  }
+
+  function renderCircularProgressRing(pct, exactPct, { size = 112, stroke = 10, compact = false, gradId = 'rmGradMain', subLabel = 'Done' } = {}) {
+    const r = (size - stroke) / 2;
+    const circ = 2 * Math.PI * r;
+    const clamped = Math.min(100, Math.max(0, pct));
+    const offset = circ - (clamped / 100) * circ;
+    return `
+      <div class="rm-ring-wrap ${compact ? 'compact' : ''}" style="width:${size}px;height:${size}px;" role="progressbar" aria-valuenow="${clamped}" aria-valuemin="0" aria-valuemax="100" aria-label="30-Day Roadmap Progress ${exactPct}%">
+        <svg class="rm-ring-svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2563eb" />
+              <stop offset="55%" stop-color="#0d9488" />
+              <stop offset="100%" stop-color="#10b981" />
+            </linearGradient>
+          </defs>
+          <circle class="rm-ring-track" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" />
+          <circle class="rm-ring-fill" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" stroke="url(#${gradId})" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" />
+        </svg>
+        <div class="rm-ring-center">
+          <span class="rm-ring-pct">${exactPct}%</span>
+          <span class="rm-ring-sub">${escapeHtml(subLabel)}</span>
+        </div>
+      </div>
+    `;
+  }
+
   function renderHomeTodayRoadmap() {
     const box = document.getElementById('homeTodayRoadmap');
     if (!box || typeof THIRTY_DAY_ROADMAP === 'undefined') return;
     const doneMap = state.roadmap30Done || {};
     const stMap = state.roadmap30Study || {};
     const tsMap = state.roadmap30Test || {};
-    const doneCount = THIRTY_DAY_ROADMAP.filter(d => doneMap[d.day]).length;
+    const prog = getRoadmap30Progress();
     const activeDay = THIRTY_DAY_ROADMAP.find(d => !doneMap[d.day]) || THIRTY_DAY_ROADMAP[THIRTY_DAY_ROADMAP.length - 1];
     const icons = { CSE: '💻', Bangla: '📖', English: '✍️', Math: '🧮', GK: '🌍' };
     box.innerHTML = `
       <div class="rm-hero-top">
-        <div>
-          <span class="eyebrow">🚀 30-Day Guided Study Plan (${doneCount}/30 Days Done)</span>
+        <div class="rm-hero-main">
+          <span class="eyebrow">🚀 30-Day Guided Study Plan (${prog.doneDays}/${prog.totalDays} Days • ${prog.completedSteps}/${prog.totalSteps} Tasks)</span>
           <h3>🔓 Active Now: Day ${activeDay.day} — ${escapeHtml(getRoadmapDayTitle(activeDay))}</h3>
           <p class="muted small">Direct ekhan thekei protiti subject-er Study &amp; Test start koro — kono menu khujte hobe na!</p>
         </div>
-        <button class="btn btn-primary" id="homeOpenFullRoadmapBtn">🚀 Open Full 30-Day Roadmap →</button>
+        <div class="rm-home-right">
+          ${renderCircularProgressRing(prog.pct, prog.exactPct, { size: 74, stroke: 7, compact: true, gradId: 'rmGradHome', subLabel: 'Roadmap' })}
+          <button class="btn btn-primary" id="homeOpenFullRoadmapBtn">🚀 Open Full 30-Day Roadmap →</button>
+        </div>
       </div>
       <div class="rm-home-slots">
         ${getRoadmapVisibleSlots(activeDay).map(({ s, idx: i }) => {
@@ -3006,28 +3111,35 @@
     const doneMap = state.roadmap30Done || {};
     const stMap = state.roadmap30Study || {};
     const tsMap = state.roadmap30Test || {};
-    const doneCount = THIRTY_DAY_ROADMAP.filter(d => doneMap[d.day]).length;
-    const pct = Math.round((doneCount / THIRTY_DAY_ROADMAP.length) * 100);
+    const prog = getRoadmap30Progress();
+    const doneCount = prog.doneDays;
+    const pct = prog.pct;
     const activeDayObj = THIRTY_DAY_ROADMAP.find(d => !doneMap[d.day]) || THIRTY_DAY_ROADMAP[THIRTY_DAY_ROADMAP.length - 1];
 
     const cntEl = document.getElementById('roadmap30Count');
-    if (cntEl) cntEl.textContent = `${doneCount}/30`;
+    if (cntEl) cntEl.textContent = `${doneCount}/30 (${prog.exactPct}%)`;
 
     const hero = document.getElementById('roadmap30Hero');
     if (hero) {
       hero.innerHTML = `
         <div class="rm-hero-top">
-          <div>
+          <div class="rm-hero-main">
             <span class="eyebrow">All-in-One Guided Study &amp; Test Roadmap • Zero Searching</span>
             <h3>${doneCount === 30 ? '🏆 Congratulations! All 30 Days Completed!' : `🔓 Active Today: Day ${activeDayObj.day} — ${escapeHtml(getRoadmapDayTitle(activeDayObj))}`}</h3>
             <p class="muted small">Protiti subject-er <strong>📖 Study</strong> + <strong>❓ Practice / ⏱️ Test</strong> complete kore mark korlei <strong>Day ${Math.min(30, activeDayObj.day + 1)}</strong> automatic unlock hobe!</p>
+            <div class="progress-bar lg" style="margin-top:12px;">
+              <div class="progress-fill green" style="width:${pct}%"></div>
+            </div>
           </div>
-          <div class="rm-hero-badges">
-            <span class="score-pill">${doneCount} / 30 Days (${pct}%)</span>
+          <div class="rm-ring-panel">
+            ${renderCircularProgressRing(pct, prog.exactPct, { size: 112, stroke: 10, compact: false, gradId: 'rmGradHero', subLabel: 'Complete' })}
+            <div class="rm-ring-stats">
+              <div class="rm-ring-stat-row"><span>📅 Days Done</span><strong>${doneCount} / ${prog.totalDays}</strong></div>
+              <div class="rm-ring-stat-row"><span>📖 Study Done</span><strong>${prog.studyDone} / ${prog.totalSlots}</strong></div>
+              <div class="rm-ring-stat-row"><span>🎯 Practice/Test</span><strong>${prog.testDone} / ${prog.totalSlots}</strong></div>
+              <div class="rm-ring-stat-row"><span>✅ Total Tasks</span><strong>${prog.completedSteps} / ${prog.totalSteps}</strong></div>
+            </div>
           </div>
-        </div>
-        <div class="progress-bar lg" style="margin-top:12px;">
-          <div class="progress-fill green" style="width:${pct}%"></div>
         </div>
         <div class="rm-dots-strip">
           ${THIRTY_DAY_ROADMAP.map(d => {
@@ -3460,15 +3572,15 @@
     };
   }
 
-  function startTimedExam({ title, questions, minutes, negMark, rmMeta = null }) {
+  function startTimedExam({ title, questions, minutes, negMark, rmMeta = null, retryFn = null }) {
     if (!questions.length) {
       alert('No questions available in this filter!');
       return;
     }
     stopActiveExamTimer();
-    // Dynamic test engine: shuffle question order + randomize A/B/C/D options every single test!
-    const dynamicQs = shuffleArr(questions).map(randomizeExamQuestion);
-    rememberExamIds(dynamicQs.map(q => q.id));
+    // Dynamic test engine: deduplicate, shuffle question order + randomize A/B/C/D options every single test!
+    const dynamicQs = dedupQuestionPool(questions).map(randomizeExamQuestion);
+    rememberExamQuestions(dynamicQs);
     activeExam = {
       title,
       questions: dynamicQs,
@@ -3476,6 +3588,7 @@
       flagged: {},
       negMark,
       rmMeta,
+      retryFn,
       totalSec: minutes * 60,
       secLeft: minutes * 60,
       currentIdx: 0,
@@ -3604,7 +3717,7 @@
         ? '👍 Solid Performance! Fix the wrong areas to cross 75%+'
         : '⚠️ Needs Revision — flip the Flashcards & review wrong explanations!';
 
-    lastExamResult = { title, questions, answers, correct, wrong, skipped, negMark, deduction, netScore, pct, timeUsedStr, verdict, subjBreakdown };
+    lastExamResult = { title, questions, answers, correct, wrong, skipped, negMark, deduction, netScore, pct, timeUsedStr, verdict, subjBreakdown, retryFn: activeExam.retryFn || null };
     reviewFilter = 'all';
 
     state.examHistory = [
@@ -3677,7 +3790,8 @@
       </div>
 
       <div class="backup-actions">
-        <button class="btn btn-primary" id="backToExamLobbyBtn">← Back to Exam Lobby</button>
+        ${r.retryFn ? '<button class="btn btn-primary" id="retakeRandomExamBtn">🔄 New Random Exam (Fresh Qs)</button>' : ''}
+        <button class="btn ${r.retryFn ? 'btn-ghost' : 'btn-primary'}" id="backToExamLobbyBtn">← Back to Exam Lobby</button>
       </div>
     `;
     renderExamReviewList();
@@ -3757,16 +3871,75 @@
   }
 
   // ==================== VIVA & PRACTICAL ====================
-  function renderVivaPractical() {
-    document.getElementById('practicalBlock').style.display = vivaView === 'viva' ? 'none' : 'block';
-    document.getElementById('vivaBlock').style.display = vivaView === 'practical' ? 'none' : 'block';
+  function renderCseVivaPractical() {
+    const listEl = document.getElementById('cseVivaPracticalList');
+    if (!listEl || typeof CSE_VIVA_PRACTICAL_BANK === 'undefined') return;
+    const qLower = cseVpSearch.trim().toLowerCase();
+    const items = CSE_VIVA_PRACTICAL_BANK.filter(item => {
+      if (cseVpCat !== 'all' && item.cat !== cseVpCat) return false;
+      if (qLower) {
+        const hay = `${item.q} ${item.answer} ${item.code || ''} ${item.tip || ''} ${item.badge}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+    const cntEl = document.getElementById('cseVpCount');
+    if (cntEl) {
+      const doneCnt = CSE_VIVA_PRACTICAL_BANK.filter(x => state.completedViva[x.id]).length;
+      cntEl.textContent = `${items.length} shown • ${doneCnt}/${CSE_VIVA_PRACTICAL_BANK.length} Done`;
+    }
+    if (!items.length) {
+      listEl.innerHTML = '<div class="card empty-state"><p>এই সার্চ বা ফিল্টারে কোনো CSE Viva/Practical প্রশ্ন পাওয়া যায়নি।</p></div>';
+      return;
+    }
+    listEl.innerHTML = items.map((item, idx) => {
+      const isDone = !!state.completedViva[item.id];
+      const isOpen = cseVpShowAll || cseVpOpenIds.has(item.id);
+      return `
+        <article class="cse-vp-card ${isDone ? 'done' : ''}">
+          <div class="cse-vp-head">
+            <div class="badges">
+              <span class="badge badge-dept">${escapeHtml(item.badge)}</span>
+              <span class="badge badge-mcq">${escapeHtml(item.type)}</span>
+              <span class="badge badge-high">${escapeHtml(item.freq)}</span>
+            </div>
+            <label class="toggle-inline">
+              <input type="checkbox" data-cse-vp-done="${item.id}" ${isDone ? 'checked' : ''} />
+              ${isDone ? '✅ Done' : 'Mark Done'}
+            </label>
+          </div>
+          <div class="cse-vp-q">Q${idx + 1}. ${escapeHtml(item.q)}</div>
+          <div class="cse-vp-actions">
+            <button class="btn btn-sm ${isOpen ? 'btn-ghost' : 'btn-primary'}" data-toggle-cse-vp="${item.id}">
+              ${isOpen ? '🙈 Hide Answer' : '👁️ Show Answer'}
+            </button>
+          </div>
+          <div class="cse-vp-answer" ${isOpen ? '' : 'hidden'}>
+            <div class="cse-vp-ans-text"><strong>✅ Model Answer:</strong>\n${escapeHtml(item.answer)}</div>
+            ${item.code ? `<pre class="cse-vp-code">${escapeHtml(item.code)}</pre>` : ''}
+            ${item.tip ? `<div class="topic-tip" style="margin-top:10px;">🎯 <strong>Board Follow-Up Tip:</strong> ${escapeHtml(item.tip)}</div>` : ''}
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
 
-    document.getElementById('practicalGrid').innerHTML = VIVA_PRACTICAL_DATA.practicalSections.map(sec => `
+  function renderVivaPractical() {
+    const cseBlock = document.getElementById('cseVivaPracticalBlock');
+    if (cseBlock) cseBlock.style.display = (vivaView === 'all' || vivaView === 'cse_qa') ? 'block' : 'none';
+    document.getElementById('practicalBlock').style.display = (vivaView === 'all' || vivaView === 'practical') ? 'block' : 'none';
+    document.getElementById('vivaBlock').style.display = (vivaView === 'all' || vivaView === 'viva') ? 'block' : 'none';
+
+    renderCseVivaPractical();
+
+    const catByIdx = ['coding', 'sql', 'network', 'web'];
+    document.getElementById('practicalGrid').innerHTML = VIVA_PRACTICAL_DATA.practicalSections.map((sec, idx) => `
       <div class="card">
         <span class="eyebrow">${escapeHtml(sec.freq)}</span>
         <h4>${escapeHtml(sec.title)}</h4>
         <ul class="practical-tasks">${sec.tasks.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
         <div class="topic-tip">💡 ${escapeHtml(sec.tip)}</div>
+        <button class="btn btn-sm btn-primary" style="margin-top:10px;" data-jump-cse-vp="${catByIdx[idx] || 'all'}">👁️ View Code &amp; Answers →</button>
       </div>
     `).join('');
 
@@ -4216,35 +4389,45 @@
       trackTabSection.addEventListener('click', e => {
         const fullMockBtn = e.target.closest('[data-track-full-mock]');
         if (fullMockBtn) {
+          const mockKey = fullMockBtn.dataset.trackFullMock;
+          const launch = () => startTimedExam({ ...buildPresetQuestions(mockKey), retryFn: launch });
           switchTab('exam');
-          startTimedExam(buildPresetQuestions(fullMockBtn.dataset.trackFullMock));
+          launch();
           return;
         }
         const drillBtn = e.target.closest('[data-track-drill]');
         if (drillBtn && typeof NONIT_TRACK_STUDY_GUIDES !== 'undefined') {
           const tr = NONIT_TRACK_STUDY_GUIDES[drillBtn.dataset.trackDrill];
           if (!tr) return;
-          const pool = shuffleArr(getAllowedMcqs().filter(q => tr.sourceRe.test(q.q))).slice(0, 25);
+          const launch = () => {
+            const pool = pickDynamicQuestions(getAllowedMcqs().filter(q => tr.sourceRe.test(q.q)), 25);
+            startTimedExam({
+              title: `${tr.icon} ${tr.shortTitle} Dedicated Drill (${pool.length} Qs)`,
+              questions: pool,
+              minutes: 20,
+              negMark: 0.25,
+              retryFn: launch
+            });
+          };
           switchTab('exam');
-          startTimedExam({
-            title: `${tr.icon} ${tr.shortTitle} Dedicated Drill (${pool.length} Qs)`,
-            questions: pool,
-            minutes: 20,
-            negMark: 0.25
-          });
+          launch();
           return;
         }
         const subjTestBtn = e.target.closest('[data-track-subj-test]');
         if (subjTestBtn) {
           const s = subjTestBtn.dataset.trackSubjTest;
-          const pool = pickDynamicQuestions(getAllowedMcqs().filter(q => q.subject === s), 15);
+          const launch = () => {
+            const pool = pickDynamicQuestions(getAllowedMcqs().filter(q => q.subject === s), 15);
+            startTimedExam({
+              title: `🎯 ${subjLabel(s)} Mini-Test (${pool.length} Qs)`,
+              questions: pool,
+              minutes: 10,
+              negMark: 0.25,
+              retryFn: launch
+            });
+          };
           switchTab('exam');
-          startTimedExam({
-            title: `🎯 ${subjLabel(s)} Mini-Test (${pool.length} Qs)`,
-            questions: pool,
-            minutes: 10,
-            negMark: 0.25
-          });
+          launch();
           return;
         }
         const openPaper = e.target.closest('[data-track-paper-open]');
@@ -4342,21 +4525,25 @@
         if (exBtn) {
           const [bid, cntStr] = exBtn.dataset.pdfExam.split(':');
           const count = Number(cntStr) || 25;
-          const allPdf = getAllowedPdfMcqs();
-          const pool = bid === 'all' ? allPdf : allPdf.filter(q => q.bookId === bid);
-          const bookObj = getAllowedPdfBooks().find(b => b.id === bid);
-          const title = bid === 'all'
-            ? '📚 All-PDF Special Dynamic Mock'
-            : `${bookObj ? `${bookObj.icon} ${bookObj.title}` : '📚 PDF Book'} Dynamic Test`;
-          const picked = pickDynamicQuestions(pool, count);
-          const mins = Math.max(10, Math.round(picked.length * 0.75));
+          const launch = () => {
+            const allPdf = getAllowedPdfMcqs();
+            const pool = bid === 'all' ? allPdf : allPdf.filter(q => q.bookId === bid);
+            const bookObj = getAllowedPdfBooks().find(b => b.id === bid);
+            const title = bid === 'all'
+              ? '📚 All-PDF Special Dynamic Mock'
+              : `${bookObj ? `${bookObj.icon} ${bookObj.title}` : '📚 PDF Book'} Dynamic Test`;
+            const picked = pickDynamicQuestions(pool, count);
+            const mins = Math.max(10, Math.round(picked.length * 0.75));
+            startTimedExam({
+              title: `${title} (${picked.length} Qs)`,
+              questions: picked,
+              minutes: mins,
+              negMark: 0.25,
+              retryFn: launch
+            });
+          };
           switchTab('exam');
-          startTimedExam({
-            title: `${title} (${picked.length} Qs)`,
-            questions: picked,
-            minutes: mins,
-            negMark: 0.25
-          });
+          launch();
         }
       });
       pdfSection.addEventListener('change', e => {
@@ -4380,10 +4567,13 @@
     const startPpMockBtn = document.getElementById('startPastPaperMockBtn');
     if (startPpMockBtn) {
       startPpMockBtn.addEventListener('click', () => {
-        const pool = shuffleArr(getPastMcqs());
-        const picked = (pool.length >= 40 ? pool : shuffleArr(getAllowedMcqs())).slice(0, 40);
+        const launch = () => {
+          const pastPool = getPastMcqs();
+          const picked = pickDynamicQuestions(pastPool.length >= 40 ? pastPool : getAllowedMcqs(), 40);
+          startTimedExam({ title: `📜 20-Yr Past Papers Timed Mock (${picked.length} Qs)`, questions: picked, minutes: 30, negMark: 0.25, retryFn: launch });
+        };
         switchTab('exam');
-        startTimedExam({ title: `📜 20-Yr Past Papers Timed Mock (${picked.length} Qs)`, questions: picked, minutes: 30, negMark: 0.25 });
+        launch();
       });
     }
 
@@ -4406,9 +4596,12 @@
       const btn = e.target.closest('[data-start-subj-exam]');
       if (!btn) return;
       const subj = btn.dataset.startSubjExam;
-      const qs = shuffleArr(MCQ_BANK.filter(q => q.subject === subj)).slice(0, 20);
+      const launch = () => {
+        const qs = pickDynamicQuestions(getAllowedMcqs().filter(q => q.subject === subj), 20);
+        startTimedExam({ title: `🎯 ${subj} Timed Subject Test (${qs.length} Qs)`, questions: qs, minutes: 15, negMark: 0.25, retryFn: launch });
+      };
       switchTab('exam');
-      startTimedExam({ title: `🎯 ${subj} Timed Subject Test (${qs.length} Qs)`, questions: qs, minutes: 15, negMark: 0.25 });
+      launch();
     });
 
     document.getElementById('moduleSubtabs').addEventListener('click', e => {
@@ -4693,14 +4886,20 @@
           });
           const topKey = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
           const [subj, topic] = topKey.split('::');
-          const pool = shuffleArr(allowedMcqs.filter(q => q.subject === subj && q.topic === topic)).slice(0, 10);
+          const launch = () => {
+            const pool = pickDynamicQuestions(allowedMcqs.filter(q => q.subject === subj && q.topic === topic), 10);
+            startTimedExam({ title: `🎯 Weak-Chapter Recovery: ${topic} (${pool.length} Qs)`, questions: pool, minutes: 8, negMark: 0.25, retryFn: launch });
+          };
           switchTab('exam');
-          startTimedExam({ title: `🎯 Weak-Chapter Recovery: ${topic} (${pool.length} Qs)`, questions: pool, minutes: 8, negMark: 0.25 });
+          launch();
         } else {
           // Launch high-yield mixed diagnostic 10-Q drill
-          const pool = shuffleArr(allowedMcqs).slice(0, 10);
+          const launch = () => {
+            const pool = pickDynamicQuestions(allowedMcqs, 10);
+            startTimedExam({ title: `🎯 Smart Diagnostic Drill (${pool.length} Qs)`, questions: pool, minutes: 8, negMark: 0.25, retryFn: launch });
+          };
           switchTab('exam');
-          startTimedExam({ title: `🎯 Smart Diagnostic Drill (10 Qs)`, questions: pool, minutes: 8, negMark: 0.25 });
+          launch();
         }
       });
     }
@@ -4879,22 +5078,39 @@
       checkAndAutoUnlockDay(dayNum);
       saveState();
       renderRoadmap30();
+      renderHomeTodayRoadmap();
     });
 
     function launchRmSlotTest(dayNum, slotIdx) {
       const dayObj = THIRTY_DAY_ROADMAP.find(d => d.day === dayNum);
       if (!dayObj || !dayObj.slots[slotIdx]) return;
       const slot = dayObj.slots[slotIdx];
-      const chPool = MCQ_BANK.filter(q => q.subject === slot.subj && q.topic === slot.topic);
-      const picked = pickDynamicQuestions(chPool.length >= 10 ? chPool : MCQ_BANK.filter(q => q.subject === slot.subj), 10);
+      const launch = () => {
+        const chPool = getAllowedMcqs().filter(q => q.subject === slot.subj && q.topic === slot.topic);
+        const subjPool = getAllowedMcqs().filter(q => q.subject === slot.subj);
+        const recentIds = new Set(getRecentExamIds());
+        const recentTexts = new Set(getRecentExamTexts());
+        const freshCh = dedupQuestionPool(chPool).filter(q => !recentIds.has(q.id) && !recentTexts.has(normalizeQuestionKey(q)));
+        let picked;
+        if (freshCh.length >= 10) {
+          picked = freshCh.slice(0, 10);
+        } else {
+          const pickedIds = new Set(freshCh.map(q => q.id));
+          const extraPool = chPool.length >= 20 ? chPool : subjPool;
+          const extra = pickDynamicQuestions(extraPool.filter(q => !pickedIds.has(q.id)), 10 - freshCh.length);
+          picked = shuffleArr([...freshCh, ...extra]);
+        }
+        startTimedExam({
+          title: `🚀 Day ${dayNum} Mini-Test: ${slot.topic} (${picked.length} Qs)`,
+          questions: picked,
+          minutes: 8,
+          negMark: 0.25,
+          rmMeta: { day: dayNum, slotKey: `${dayNum}-${slotIdx}` },
+          retryFn: launch
+        });
+      };
       switchTab('exam');
-      startTimedExam({
-        title: `🚀 Day ${dayNum} Mini-Test: ${slot.topic} (${picked.length} Qs)`,
-        questions: picked,
-        minutes: 8,
-        negMark: 0.25,
-        rmMeta: { day: dayNum, slotKey: `${dayNum}-${slotIdx}` }
-      });
+      launch();
     }
 
     document.getElementById('roadmap30List').addEventListener('click', e => {
@@ -4917,19 +5133,24 @@
         const dayNum = Number(dayTestBtn.dataset.rmDayTest);
         const dayObj = THIRTY_DAY_ROADMAP.find(d => d.day === dayNum);
         if (!dayObj) return;
-        const qs = [];
-        const visibleSlots = dayObj.slots.filter(s => isSubjectAllowed(s.subj));
-        visibleSlots.forEach(s => {
-          qs.push(...pickDynamicQuestions(MCQ_BANK.filter(q => q.subject === s.subj && q.topic === s.topic), 5));
-        });
+        const launch = () => {
+          const qs = [];
+          const visibleSlots = dayObj.slots.filter(s => isSubjectAllowed(s.subj));
+          visibleSlots.forEach(s => {
+            const chPool = getAllowedMcqs().filter(q => q.subject === s.subj && q.topic === s.topic);
+            qs.push(...pickDynamicQuestions(chPool.length >= 5 ? chPool : getAllowedMcqs().filter(q => q.subject === s.subj), 5));
+          });
+          startTimedExam({
+            title: `🚀 Day ${dayNum} Combined Test — ${visibleSlots.length} Subjects (${qs.length} Qs)`,
+            questions: shuffleArr(qs),
+            minutes: 15,
+            negMark: 0.25,
+            rmMeta: { day: dayNum, allSlots: true },
+            retryFn: launch
+          });
+        };
         switchTab('exam');
-        startTimedExam({
-          title: `🚀 Day ${dayNum} Combined Test — ${visibleSlots.length} Subjects (${qs.length} Qs)`,
-          questions: shuffleArr(qs),
-          minutes: 15,
-          negMark: 0.25,
-          rmMeta: { day: dayNum, allSlots: true }
-        });
+        launch();
         return;
       }
       const compBtn = e.target.closest('[data-rm-complete]');
@@ -5121,7 +5342,11 @@
 
     // Timed Mock Exam Events
     document.querySelectorAll('[data-preset-exam]').forEach(btn => {
-      btn.addEventListener('click', () => startTimedExam(buildPresetQuestions(btn.dataset.presetExam)));
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.presetExam;
+        const launch = () => startTimedExam({ ...buildPresetQuestions(preset), retryFn: launch });
+        launch();
+      });
     });
     document.getElementById('examCustomSubj').addEventListener('change', populateCustomExamTopics);
     ['examCustomTopic', 'examCustomCount', 'examCustomTime'].forEach(id => {
@@ -5133,10 +5358,13 @@
       const count = Number(document.getElementById('examCustomCount').value);
       const minutes = Number(document.getElementById('examCustomTime').value);
       const negMark = Number(document.getElementById('examCustomNeg').value);
-      const pool = getAllowedMcqs().filter(q => (subj === 'all' || q.subject === subj) && (topic === 'all' || q.topic === topic));
-      const picked = pickDynamicQuestions(pool, count);
-      const label = topic !== 'all' ? `🎯 Chapter Exam: ${topic}` : (subj === 'all' ? '🎯 Custom Mixed Exam' : `🎯 Custom ${subj} Exam`);
-      startTimedExam({ title: `${label} (${picked.length} Qs)`, questions: picked, minutes, negMark });
+      const launch = () => {
+        const pool = getAllowedMcqs().filter(q => (subj === 'all' || q.subject === subj) && (topic === 'all' || q.topic === topic));
+        const picked = pickDynamicQuestions(pool, count);
+        const label = topic !== 'all' ? `🎯 Chapter Exam: ${topic}` : (subj === 'all' ? '🎯 Custom Mixed Exam' : `🎯 Custom ${subj} Exam`);
+        startTimedExam({ title: `${label} (${picked.length} Qs)`, questions: picked, minutes, negMark, retryFn: launch });
+      };
+      launch();
     });
     document.getElementById('clearExamHistoryBtn').addEventListener('click', () => {
       if (!confirm('Clear saved mock exam history?')) return;
@@ -5186,6 +5414,10 @@
       renderExamRunner();
     });
     document.getElementById('examResultSummaryCard').addEventListener('click', e => {
+      if (e.target.id === 'retakeRandomExamBtn' && lastExamResult && typeof lastExamResult.retryFn === 'function') {
+        lastExamResult.retryFn();
+        return;
+      }
       if (e.target.id === 'backToExamLobbyBtn') {
         document.getElementById('examResultView').hidden = true;
         document.getElementById('examLobbyView').hidden = false;
@@ -5207,6 +5439,63 @@
       document.querySelectorAll('#vivaSectionPills .pill').forEach(p => p.classList.toggle('active', p === pill));
       renderVivaPractical();
     });
+    const practicalGrid = document.getElementById('practicalGrid');
+    if (practicalGrid) {
+      practicalGrid.addEventListener('click', e => {
+        const jumpBtn = e.target.closest('[data-jump-cse-vp]');
+        if (!jumpBtn) return;
+        vivaView = 'cse_qa';
+        cseVpCat = jumpBtn.dataset.jumpCseVp || 'all';
+        document.querySelectorAll('#vivaSectionPills .pill').forEach(p => p.classList.toggle('active', p.dataset.vivaView === 'cse_qa'));
+        document.querySelectorAll('#cseVpCatPills .pill').forEach(p => p.classList.toggle('active', p.dataset.cseVpCat === cseVpCat));
+        renderVivaPractical();
+        document.getElementById('cseVivaPracticalBlock')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+    const cseVpCatPills = document.getElementById('cseVpCatPills');
+    if (cseVpCatPills) {
+      cseVpCatPills.addEventListener('click', e => {
+        const pill = e.target.closest('[data-cse-vp-cat]');
+        if (!pill) return;
+        cseVpCat = pill.dataset.cseVpCat;
+        cseVpCatPills.querySelectorAll('.pill').forEach(p => p.classList.toggle('active', p === pill));
+        renderCseVivaPractical();
+      });
+    }
+    const cseVpSearchInput = document.getElementById('cseVpSearchInput');
+    if (cseVpSearchInput) {
+      cseVpSearchInput.addEventListener('input', e => {
+        cseVpSearch = e.target.value || '';
+        renderCseVivaPractical();
+      });
+    }
+    const cseVpShowAllCheck = document.getElementById('cseVpShowAllCheck');
+    if (cseVpShowAllCheck) {
+      cseVpShowAllCheck.addEventListener('change', e => {
+        cseVpShowAll = e.target.checked;
+        renderCseVivaPractical();
+      });
+    }
+    const cseVpList = document.getElementById('cseVivaPracticalList');
+    if (cseVpList) {
+      cseVpList.addEventListener('click', e => {
+        const btn = e.target.closest('[data-toggle-cse-vp]');
+        if (!btn) return;
+        const id = btn.dataset.toggleCseVp;
+        if (cseVpOpenIds.has(id)) cseVpOpenIds.delete(id);
+        else cseVpOpenIds.add(id);
+        renderCseVivaPractical();
+      });
+      cseVpList.addEventListener('change', e => {
+        const cb = e.target.closest('[data-cse-vp-done]');
+        if (!cb) return;
+        state.completedViva[cb.dataset.cseVpDone] = cb.checked;
+        saveState();
+        renderDashboard();
+        renderCseVivaPractical();
+        renderCompletedArchive();
+      });
+    }
     document.getElementById('vivaCategoriesContainer').addEventListener('click', e => {
       const btn = e.target.closest('[data-toggle-viva]');
       if (!btn) return;

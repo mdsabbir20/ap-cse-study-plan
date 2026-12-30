@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Petrobangla &amp; KUET — Assistant Programmer (CSE) Complete Prep Hub</title>
-  <link rel="stylesheet" href="styles.css?v=20261230z6" />
+  <link rel="stylesheet" href="styles.css?v=20261230z12" />
 </head>
 <body>
   <!-- Top Header -->
@@ -672,10 +672,38 @@
           </div>
           <div class="phase-pills" id="vivaSectionPills">
             <button class="pill active" data-viva-view="all">All (Practical + Viva)</button>
+            <button class="pill" data-viva-view="cse_qa">💻 CSE Viva &amp; Practical (With Answers)</button>
             <button class="pill" data-viva-view="practical">🖥️ Practical Lab Test</button>
             <button class="pill" data-viva-view="viva">🎙️ Viva Voce Q&amp;A</button>
           </div>
         </div>
+      </div>
+
+      <!-- Dedicated CSE Viva & Practical Section (With Show/Hide Answers & Code) -->
+      <div id="cseVivaPracticalBlock">
+        <div class="card qa-toolbar" style="margin-bottom: 14px; border-left: 4px solid var(--primary);">
+          <div class="qa-toolbar-top">
+            <div>
+              <span class="eyebrow">Dedicated CSE Viva &amp; Practical Lab Answers • Code, SQL, CLI &amp; Board Q&amp;A</span>
+              <h3>💻 CSE Viva &amp; Practical — Question &amp; Model Answers (<span id="cseVpCount">30</span>)</h3>
+            </div>
+            <label class="toggle-inline">
+              <input type="checkbox" id="cseVpShowAllCheck" /> 👁️ Show All Answers
+            </label>
+          </div>
+          <div class="qa-controls-row" style="margin-top: 10px;">
+            <div class="phase-pills" id="cseVpCatPills">
+              <button class="pill active" data-cse-vp-cat="all">All CSE</button>
+              <button class="pill" data-cse-vp-cat="coding">💻 Live Coding</button>
+              <button class="pill" data-cse-vp-cat="sql">🗄️ SQL Lab</button>
+              <button class="pill" data-cse-vp-cat="network">🌐 Network &amp; Linux</button>
+              <button class="pill" data-cse-vp-cat="web">🕸️ Web &amp; Security</button>
+              <button class="pill" data-cse-vp-cat="viva">🎙️ CSE Viva</button>
+            </div>
+            <input type="search" id="cseVpSearchInput" class="search-input" placeholder="Search SQL, Prime, Subnet, Deadlock, OOP..." style="max-width: 280px;" />
+          </div>
+        </div>
+        <div id="cseVivaPracticalList" class="qa-list" style="margin-bottom: 22px;"></div>
       </div>
 
       <div id="practicalBlock">
@@ -864,7 +892,7 @@
   <button class="back-to-top" id="backToTopBtn" title="Back to Top" hidden>↑ Top</button>
 
   <script src="data.js?v=20261229j"></script>
-  <script src="study_mastery_data.js?v=20261229j"></script>
+  <script src="study_mastery_data.js?v=20261230z12"></script>
   <script src="deep_notes_data.js?v=20261229j"></script>
   <script src="fast_memory_data.js?v=20261229j"></script>
   <script src="fast_memory_extra_data.js?v=20261229j"></script>
@@ -903,11 +931,11 @@
   <script src="nonit_exam_tracks_data.js?v=20261230m"></script>
   <script src="qa_bangladesh_bank_pack.js?v=20261230p"></script>
   <script src="cse_easy_learn_data.js?v=20261230n"></script>
-  <script src="pdf_special_pack.js?v=20261230z8"></script>
+  <script src="pdf_special_pack.js?v=20261230z10"></script>
   <script src="pdf_pack_ca200.js?v=20261230z9"></script>
   <script src="pdf_pack_vocab_full.js?v=20261230z9"></script>
   <script src="pdf_pack_math_full.js?v=20261230z9"></script>
   <script src="pdf_pack_english_full.js?v=20261230z9"></script>
-  <script src="app.js?v=20261230z7"></script>
+  <script src="app.js?v=20261230z12"></script>
 </body>
 </html>
