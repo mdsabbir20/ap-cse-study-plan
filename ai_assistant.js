@@ -73,6 +73,7 @@
     lastTopic: '',
     lastQuery: '',
     lastAnswerText: '',
+    lastAltLang: null, // { bn, en } for instant exact bilingual switching
     lastHits: [],
     hitOffset: 0,
     preferredLang: null // 'bn' | 'en' | null
@@ -83,6 +84,7 @@
       lastTopic: '',
       lastQuery: '',
       lastAnswerText: '',
+      lastAltLang: null,
       lastHits: [],
       hitOffset: 0,
       preferredLang: null
@@ -145,53 +147,47 @@
   function tryConversationalReply(rawQuery, outLang, nonIt) {
     const q = rawQuery.trim().toLowerCase();
     const isBn = outLang === 'bn' || /(kmn|kemon|acho|koro|tumi|ami|vai|bhai|salam|dhonnobad|valo|bhalo|আছো|করো|তুমি|সালাম|ধন্যবাদ|হ্যালো|হাই)/i.test(q);
-    const subjHint = nonIt
-      ? (isBn ? 'বাংলা, ইংরেজি, গণিত, সাধারণ জ্ঞান, NSI, প্রাইমারি, প্রধান শিক্ষক, বাংলাদেশ ব্যাংক ও বিসিএস' : 'Bangla, English, Math, GK, NSI, Primary, Headmaster, Bangladesh Bank & BCS')
-      : (isBn ? 'CSE (C, DSA, SQL, OS, Networking, OOP), বাংলা, ইংরেজি, গণিত ও সাধারণ জ্ঞান' : 'CSE (C, DSA, SQL, OS, Networking, OOP), Bangla, English, Math & GK');
+    const subjBn = nonIt
+      ? 'বাংলা, ইংরেজি, গণিত, সাধারণ জ্ঞান, NSI, প্রাইমারি, প্রধান শিক্ষক, বাংলাদেশ ব্যাংক ও বিসিএস'
+      : 'CSE (C, DSA, SQL, OS, Networking, OOP), বাংলা, ইংরেজি, গণিত ও সাধারণ জ্ঞান';
+    const subjEn = nonIt
+      ? 'Bangla, English, Math, GK, NSI, Primary, Headmaster, Bangladesh Bank & BCS'
+      : 'CSE (C, DSA, SQL, OS, Networking, OOP), Bangla, English, Math & GK';
 
-    // 1. Salam / Religious greetings
+    let pair = null;
     if (/^(assalamu\s*alaikum|as-salamu|salam|সালাম|আসসালামু\s*আলাইকুম|ওয়ালাইকুম)/i.test(q)) {
-      return isBn
-        ? `ওয়ালাইকুম আসসালাম! 😊 আশা করি ভালো আছেন। আমি আপনার AI স্টাডি টিউটর — ${subjHint} নিয়ে যেকোনো প্রশ্ন করলে সাথে সাথে নির্ভুল উত্তর ও ব্যাখ্যা দিতে প্রস্তুত। আজ কোন টপিক নিয়ে পড়বেন?`
-        : `Wa Alaikum Assalam! 😊 Hope you're doing great. I'm your AI Study Tutor — ready to help you with ${subjHint}. What topic would you like to study today?`;
+      pair = {
+        bn: `ওয়ালাইকুম আসসালাম! 😊 আশা করি ভালো আছেন। আমি আপনার AI স্টাডি টিউটর — ${subjBn} নিয়ে যেকোনো প্রশ্ন করলে সাথে সাথে নির্ভুল উত্তর ও ব্যাখ্যা দিতে প্রস্তুত। আজ কোন টপিক নিয়ে পড়বেন?`,
+        en: `Wa Alaikum Assalam! 😊 Hope you're doing great. I'm your AI Study Tutor — ready to help you with ${subjEn}. What topic would you like to study today?`
+      };
+    } else if (/^(hi+|he+llo+|hlw+|hey+|yo+|hii+|good\s*(morning|afternoon|evening|night)|হাই|হ্যালো|শুভ\s*(সকাল|সন্ধ্যা|রাত্রি))[\s!?.]*$/i.test(q)) {
+      pair = {
+        bn: `হ্যালো! 👋 কেমন আছেন? আমি আপনার স্মার্ট AI স্টাডি অ্যাসিস্ট্যান্ট। ${subjBn}-এর যেকোনো প্রশ্ন, শর্টকাট বা অনুশীলন চাইলে নিচে লিখুন — আমি সর্বোচ্চ চেষ্টা করব আপনাকে সাহায্য করতে!`,
+        en: `Hello! 👋 Great to see you! I'm your Smart AI Study Tutor. Ask me any question, shortcut, or practice MCQ from ${subjEn} — I'll do my best to help you clearly!`
+      };
+    } else if (/(how\s*are\s*you|how\s*r\s*u|kmn\s*acho|kemon\s*acho|kemon\s*asen|valo\s*acho|bhalo\s*acho|কেমন\s*আছ|কেমন\s*আছেন|ভালো\s*আছ)/i.test(q)) {
+      pair = {
+        bn: `আলহামদুলিল্লাহ, আমি একদম ভালো আছি এবং আপনাকে পড়াশোনায় সাহায্য করতে পুরোপুরি প্রস্তুত! 😊 আপনি কেমন আছেন? আজ কোন বিষয় বা প্রশ্ন নিয়ে আলোচনা করব বলুন!`,
+        en: `I'm doing great and always ready to help you study! 😊 How are you doing? Tell me any specific topic or exam question you'd like to explore today!`
+      };
+    } else if (/(ki\s*koro|ki\s*korcho|ki\s*korteso|what\s*are\s*you\s*doing|wyd|কি\s*কর|কী\s*করছ|tumi\s*ke|who\s*are\s*you|apni\s*ke|তুমি\s*কে|আপনি\s*কে)/i.test(q)) {
+      pair = {
+        bn: `আমি আপনার স্মার্ট AI স্টাডি টিউটর 🤖 — এখন আপনার প্রশ্নের অপেক্ষায় আছি! আমি ${subjBn}-এর যেকোনো টপিক সহজ ব্যাখ্যা, শর্টকাট ও যাচাইকৃত MCQ-সহ আপনাকে শেখাতে পারি। কোনো নির্দিষ্ট প্রশ্ন থাকলে বলুন!`,
+        en: `I'm your Smart AI Study Tutor 🤖 — right here waiting to help you! I can explain concepts, give exam shortcuts, and quiz you on ${subjEn}. Ask me any specific study question!`
+      };
+    } else if (/^(thanks|thank\s*you|thx|ty|dhonnobad|ধন্যবাদ|অনেক\s*ধন্যবাদ|tnx|great|awesome|nice|good\s*job|দারুণ|অসাধারণ)[\s!?.]*$/i.test(q)) {
+      pair = {
+        bn: `আপনাকেও অসংখ্য ধন্যবাদ! 🌟 পড়াশোনার যেকোনো প্রশ্নে আমি সবসময় পাশে আছি। আর কোনো টপিক বা প্রশ্ন থাকলে নির্দ্বিধায় জিজ্ঞাসা করুন!`,
+        en: `You're very welcome! 🌟 I'm always here for your exam prep. Feel free to ask your next question anytime!`
+      };
+    } else if (/^(bye+|goodbye|allah\s*hafez|khoda\s*hafez|see\s*you|টাটা|বিদায়|আল্লাহ\s*হাফেজ)[\s!?.]*$/i.test(q)) {
+      pair = {
+        bn: `আল্লাহ হাফেজ! 👋 মন দিয়ে পড়াশোনা চালিয়ে যান — আবার কোনো প্রশ্ন থাকলে চলে আসবেন। শুভকামনা!`,
+        en: `Goodbye & best of luck with your studies! 👋 Come back anytime you have a question!`
+      };
     }
-
-    // 2. Hi / Hello / Good morning / Good night
-    if (/^(hi+|he+llo+|hlw+|hey+|yo+|hii+|good\s*(morning|afternoon|evening|night)|হাই|হ্যালো|শুভ\s*(সকাল|সন্ধ্যা|রাত্রি))[\s!?.]*$/i.test(q)) {
-      return isBn
-        ? `হ্যালো! 👋 কেমন আছেন? আমি আপনার স্মার্ট AI স্টাডি অ্যাসিস্ট্যান্ট। ${subjHint}-এর যেকোনো প্রশ্ন, শর্টকাট বা অনুশীলন চাইলে নিচে লিখুন — আমি সর্বোচ্চ চেষ্টা করব আপনাকে সাহায্য করতে!`
-        : `Hello! 👋 Great to see you! I'm your Smart AI Study Tutor. Ask me any question, shortcut, or practice MCQ from ${subjHint} — I'll do my best to help you clearly!`;
-    }
-
-    // 3. How are you / Kemon acho
-    if (/(how\s*are\s*you|how\s*r\s*u|kmn\s*acho|kemon\s*acho|kemon\s*asen|valo\s*acho|bhalo\s*acho|কেমন\s*আছ|কেমন\s*আছেন|ভালো\s*আছ)/i.test(q)) {
-      return isBn
-        ? `আলহামদুলিল্লাহ, আমি একদম ভালো আছি এবং আপনাকে পড়াশোনায় সাহায্য করতে পুরোপুরি প্রস্তুত! 😊 আপনি কেমন আছেন? আজ কোন বিষয় বা প্রশ্ন নিয়ে আলোচনা করব বলুন!`
-        : `I'm doing great and always ready to help you study! 😊 How are you doing? Tell me any specific topic or exam question you'd like to explore today!`;
-    }
-
-    // 4. What are you doing / Ki koro / Who are you / Tumi ke
-    if (/(ki\s*koro|ki\s*korcho|ki\s*korteso|what\s*are\s*you\s*doing|wyd|কি\s*কর|কী\s*করছ|tumi\s*ke|who\s*are\s*you|apni\s*ke|তুমি\s*কে|আপনি\s*কে)/i.test(q)) {
-      return isBn
-        ? `আমি আপনার স্মার্ট AI স্টাডি টিউটর 🤖 — এখন আপনার প্রশ্নের অপেক্ষায় আছি! আমি ${subjHint}-এর যেকোনো টপিক সহজ ব্যাখ্যা, শর্টকাট ও যাচাইকৃত MCQ-সহ আপনাকে শেখাতে পারি। কোনো নির্দিষ্ট প্রশ্ন থাকলে বলুন!`
-        : `I'm your Smart AI Study Tutor 🤖 — right here waiting to help you! I can explain concepts, give exam shortcuts, and quiz you on ${subjHint}. Ask me any specific study question!`;
-    }
-
-    // 5. Thanks / Appreciation
-    if (/^(thanks|thank\s*you|thx|ty|dhonnobad|ধন্যবাদ|অনেক\s*ধন্যবাদ|tnx|great|awesome|nice|good\s*job|দারুণ|অসাধারণ)[\s!?.]*$/i.test(q)) {
-      return isBn
-        ? `আপনাকেও অসংখ্য ধন্যবাদ! 🌟 পড়াশোনার যেকোনো প্রশ্নে আমি সবসময় পাশে আছি। আর কোনো টপিক বা প্রশ্ন থাকলে নির্দ্বিধায় জিজ্ঞাসা করুন!`
-        : `You're very welcome! 🌟 I'm always here for your exam prep. Feel free to ask your next question anytime!`;
-    }
-
-    // 6. Bye / See you
-    if (/^(bye+|goodbye|allah\s*hafez|khoda\s*hafez|see\s*you|টাটা|বিদায়|আল্লাহ\s*হাফেজ)[\s!?.]*$/i.test(q)) {
-      return isBn
-        ? `আল্লাহ হাফেজ! 👋 মন দিয়ে পড়াশোনা চালিয়ে যান — আবার কোনো প্রশ্ন থাকলে চলে আসবেন। শুভকামনা!`
-        : `Goodbye & best of luck with your studies! 👋 Come back anytime you have a question!`;
-    }
-
-    return null;
+    if (!pair) return null;
+    return { text: isBn ? pair.bn : pair.en, pair, lang: isBn ? 'bn' : 'en' };
   }
 
   function buildOutOfScopeReply(outLang, nonIt) {
@@ -221,7 +217,8 @@
       .replace(/(bangla\s*te|banglay|in\s*bangla|to\s*bangla|english\s*e|in\s*english|to\s*english|translate|বাংলায়|বাংলাতে|বাংলা\s*করে|বাংলা\s*অনুবাদ|বাংলা|ইংরেজিতে|ইংরেজি|shortcut|trick|formula|sutro|সূত্র|শর্টকাট|mcq|quiz|practice|more|next|aro|detail|bistarito|example|udahoron|dao|bolo|koro|দাও|বলো|করো|আরো|বিস্তারিত|উদাহরণ|প্রশ্ন|দেখাও|দেখো|please|explain|in|to|of)/gi, ' ')
       .trim();
     const remainingTokens = tokenize(stripped);
-    const isFollowUp = remainingTokens.length === 0 && Boolean(chatMemory.lastTopic);
+    const isCommandOnly = remainingTokens.length === 0;
+    const isFollowUp = isCommandOnly && Boolean(chatMemory.lastAnswerText || chatMemory.lastTopic);
 
     return {
       wantsBangla,
@@ -229,6 +226,7 @@
       wantsShortcut,
       wantsMcq,
       wantsMore,
+      isCommandOnly,
       isFollowUp,
       topicQuery: isFollowUp ? chatMemory.lastTopic : (stripped.length >= 2 ? stripped : rawQuery.trim())
     };
@@ -615,39 +613,63 @@
     // 0. Natural Greetings, Small Talk & Friendly Replies (hi, hlw, kmn acho, ki koro, thanks, bye)
     const chatReply = tryConversationalReply(q, outLang, ctx.nonIt);
     if (chatReply) {
+      chatMemory.lastAnswerText = chatReply.text;
+      chatMemory.lastAltLang = chatReply.pair;
+      chatMemory.lastTopic = '';
       appendMsg('bot', `
-        <div class="ai-badge">🤖 ${outLang === 'bn' ? 'স্মার্ট AI স্টাডি টিউটর' : 'Smart AI Study Tutor'}</div>
-        <div class="ai-pre">${esc(chatReply)}</div>
+        <div class="ai-badge">🤖 ${chatReply.lang === 'bn' ? 'স্মার্ট AI স্টাডি টিউটর' : 'Smart AI Study Tutor'}</div>
+        <div class="ai-pre">${esc(chatReply.text)}</div>
       `);
       return;
     }
 
-    // 1. Follow-up translation of the PREVIOUS answer ("bangla te dao" / "english e dao")
-    if (intent.isFollowUp && (intent.wantsBangla || intent.wantsEnglish) && chatMemory.lastAnswerText) {
+    // 1. Follow-up translation of the PREVIOUS answer ("bangla te dao" / "banglay bolo" / "english e dao")
+    if (intent.isCommandOnly && (intent.wantsBangla || intent.wantsEnglish)) {
       const targetLang = intent.wantsBangla ? 'bn' : 'en';
-      // First try finding a native verified hit in the target language for the same topic
-      const nativeHits = searchVerifiedKnowledge(chatMemory.lastTopic, { preferLang: targetLang, mode: 'all' })
-        .filter(h => (targetLang === 'bn' ? h.isBn : !h.isBn));
-      if (nativeHits.length) {
-        const picked = nativeHits.slice(0, 2);
-        chatMemory.lastHits = nativeHits;
-        chatMemory.lastAnswerText = `${picked[0].title}\n${picked[0].answer}\n${picked[0].detail || ''}`;
-        appendMsg('bot', formatHitsHtml(picked, targetLang));
+      // Case A: Exact bilingual pair stored (e.g. previous greeting or out-of-scope reply) -> instant 0ms switch!
+      if (chatMemory.lastAltLang && chatMemory.lastAltLang[targetLang]) {
+        const text = chatMemory.lastAltLang[targetLang];
+        chatMemory.lastAnswerText = text;
+        appendMsg('bot', `
+          <div class="ai-badge">${targetLang === 'bn' ? '🇧🇩 বাংলায়' : '🇬🇧 In English'}</div>
+          <div class="ai-pre">${esc(text)}</div>
+        `);
         return;
       }
-      // Otherwise live-translate the previous verified answer cleanly!
-      const loadEl = appendMsg('bot', `<span class="muted small">${targetLang === 'bn' ? '🇧🇩 বাংলায় অনুবাদ করা হচ্ছে...' : '🇬🇧 Translating to English...'}</span>`);
-      const translated = await translateText(chatMemory.lastAnswerText, targetLang);
-      if (translated && loadEl) {
-        chatMemory.lastAnswerText = translated;
-        loadEl.innerHTML = `
-          <div class="ai-badge">${targetLang === 'bn' ? '🇧🇩 বাংলা অনুবাদ (আগের উত্তর)' : '🇬🇧 English Translation (Previous Answer)'}</div>
-          <div class="ai-pre">${esc(translated)}</div>
-          ${buildFollowUpBar(targetLang)}
-        `;
-        return;
+      // Case B: Previous study topic exists -> check native target-language verified hit first
+      if (chatMemory.lastTopic) {
+        const nativeHits = searchVerifiedKnowledge(chatMemory.lastTopic, { preferLang: targetLang, mode: 'all' })
+          .filter(h => (targetLang === 'bn' ? h.isBn : !h.isBn));
+        if (nativeHits.length) {
+          const picked = nativeHits.slice(0, 2);
+          chatMemory.lastHits = nativeHits;
+          chatMemory.lastAltLang = null;
+          chatMemory.lastAnswerText = `${picked[0].title}\n${picked[0].answer}\n${picked[0].detail || ''}`;
+          appendMsg('bot', formatHitsHtml(picked, targetLang));
+          return;
+        }
       }
-      if (loadEl) loadEl.remove();
+      // Case C: Translate previous answer text directly into Bangla / English
+      if (chatMemory.lastAnswerText) {
+        const loadEl = appendMsg('bot', `<span class="muted small">${targetLang === 'bn' ? '🇧🇩 বাংলায় অনুবাদ করা হচ্ছে...' : '🇬🇧 Translating to English...'}</span>`);
+        const translated = await translateText(chatMemory.lastAnswerText, targetLang);
+        if (translated && loadEl) {
+          chatMemory.lastAnswerText = translated;
+          chatMemory.lastAltLang = null;
+          loadEl.innerHTML = `
+            <div class="ai-badge">${targetLang === 'bn' ? '🇧🇩 বাংলা অনুবাদ (আগের উত্তর)' : '🇬🇧 English Translation (Previous Answer)'}</div>
+            <div class="ai-pre">${esc(translated)}</div>
+            ${buildFollowUpBar(targetLang)}
+          `;
+          return;
+        }
+        if (loadEl) loadEl.remove();
+      }
+      // Case D: No previous message yet -> confirm language preference cleanly
+      appendMsg('bot', targetLang === 'bn'
+        ? `<div class="ai-badge">🇧🇩 বাংলা মোড</div><div class="ai-pre">ঠিক আছে! এখন থেকে বাংলায় উত্তর দেব। আপনার প্রশ্নটি লিখুন! 😊</div>`
+        : `<div class="ai-badge">🇬🇧 English Mode</div><div class="ai-pre">Sure! I'll answer in English from now on. Ask your question! 😊</div>`);
+      return;
     }
 
     // 2. Follow-up "More / Next" on previous topic
@@ -687,6 +709,7 @@
       chatMemory.lastTopic = topicToSearch;
       chatMemory.lastQuery = q;
       chatMemory.lastHits = hits;
+      chatMemory.lastAltLang = null;
       chatMemory.hitOffset = 0;
       chatMemory.lastAnswerText = `${topHits[0].title}\n${topHits[0].answer}\n${topHits[0].detail || ''}`;
 
