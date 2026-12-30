@@ -54,33 +54,60 @@
     return acc.allowedSubjects.includes(subj);
   }
 
+  const PETRO_KUET_TOPIC_RE = /petrobangla|kuet|energy sector/i;
+  const PETRO_KUET_BODY_RE = /petrobangla|kuet|bapex|gtcl|titas gas|bgfcl|sgfl|rpgcl|bcmcl|mgmcl|fulbarigate|assistant programmer/i;
+
+  function isPetroKuetSpecific(item) {
+    if (!item) return false;
+    const topicText = `${item.topic || ''} ${item.chapter || ''} ${item.title || ''} ${item.badge || ''}`;
+    if (PETRO_KUET_TOPIC_RE.test(topicText)) return true;
+    if (item.subject === 'GK') {
+      const body = String(item.q || item.front || item.rule || item.content || '').replace(/^\[[^\]]+\]\s*/, '');
+      if (PETRO_KUET_BODY_RE.test(body)) return true;
+    }
+    return false;
+  }
+
+  function formatQuestionText(text) {
+    const s = String(text || '');
+    if (!isNonItOnly()) return s;
+    return s.replace(/^\[[^\]]*(petrobangla|kuet|buet|bapex|gtcl|titas|pgcb|bpdb|desco|ap\b)[^\]]*\]\s*/i, '');
+  }
+
+  function getActivePastPapersArchive() {
+    if (isNonItOnly() && typeof NONIT_PAST_PAPERS_ARCHIVE !== 'undefined') {
+      return NONIT_PAST_PAPERS_ARCHIVE;
+    }
+    return PAST_PAPERS_ARCHIVE;
+  }
+
   function getAllowedSubjects() {
     return SUBJECT_MODULES.filter(m => isSubjectAllowed(m.id));
   }
 
   function getAllowedMcqs() {
-    return isNonItOnly() ? MCQ_BANK.filter(q => isSubjectAllowed(q.subject)) : MCQ_BANK;
+    return isNonItOnly() ? MCQ_BANK.filter(q => isSubjectAllowed(q.subject) && !isPetroKuetSpecific(q)) : MCQ_BANK;
   }
 
   function getAllowedWritten() {
-    return isNonItOnly() ? WRITTEN_QA_BANK.filter(w => isSubjectAllowed(w.subject)) : WRITTEN_QA_BANK;
+    return isNonItOnly() ? WRITTEN_QA_BANK.filter(w => isSubjectAllowed(w.subject) && !isPetroKuetSpecific(w)) : WRITTEN_QA_BANK;
   }
 
   function getAllowedFlashcards() {
-    return isNonItOnly() ? FAST_FLASHCARDS.filter(c => isSubjectAllowed(c.subject)) : FAST_FLASHCARDS;
+    return isNonItOnly() ? FAST_FLASHCARDS.filter(c => isSubjectAllowed(c.subject) && !isPetroKuetSpecific(c)) : FAST_FLASHCARDS;
   }
 
   function getAllowedNotes() {
-    return isNonItOnly() ? DEEP_NOTES.filter(n => isSubjectAllowed(n.subject)) : DEEP_NOTES;
+    return isNonItOnly() ? DEEP_NOTES.filter(n => isSubjectAllowed(n.subject) && !isPetroKuetSpecific(n)) : DEEP_NOTES;
   }
 
   function getAllowedShortcuts() {
-    return isNonItOnly() ? SHORTCUTS_DATA.filter(s => isSubjectAllowed(s.subject)) : SHORTCUTS_DATA;
+    return isNonItOnly() ? SHORTCUTS_DATA.filter(s => isSubjectAllowed(s.subject) && !isPetroKuetSpecific(s)) : SHORTCUTS_DATA;
   }
 
   function getAllowedRules() {
     const all = typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : [];
-    return isNonItOnly() ? all.filter(r => isSubjectAllowed(r.subject)) : all;
+    return isNonItOnly() ? all.filter(r => isSubjectAllowed(r.subject) && !isPetroKuetSpecific(r)) : all;
   }
 
   function getAllowedSyllabus() {
@@ -463,7 +490,7 @@
     if (ppHeroSub) {
       if (!ppHeroSub.dataset.defaultText) ppHeroSub.dataset.defaultText = ppHeroSub.textContent;
       ppHeroSub.textContent = nonIt
-        ? 'BCS, Bank & General Job Exam — Bangla, English, Math & GK past MCQs & written practice directly inside this app.'
+        ? 'BCS (40th–46th), Primary Assistant Teacher, NTRCA, Bank, Ministry & General Govt Exams — বাংলা, English, Math & GK প্রশ্ন ও সমাধান।'
         : ppHeroSub.dataset.defaultText;
     }
     const qSearch = document.getElementById('homeQuickSearch');
@@ -484,7 +511,7 @@
       if (!isSubjectAllowed(activeModuleSubj)) activeModuleSubj = 'Bangla';
       modMcqExam = 'all';
       ppSource = 'all';
-      if (ppView === 'papers') ppView = 'mcq';
+      papersCat = 'all';
       if (ppSubj !== 'all' && !isSubjectAllowed(ppSubj)) ppSubj = 'all';
       if (wrongVaultSubj !== 'all' && !isSubjectAllowed(wrongVaultSubj)) wrongVaultSubj = 'all';
       const examSubjSel = document.getElementById('examCustomSubj');
@@ -877,8 +904,9 @@
     const wrongVaultCount = allowedMcqs.filter(q => state.wrongVault[q.id]).length;
     document.getElementById('wrongVaultBadge').textContent = wrongVaultCount;
 
-    const papersDone = PAST_PAPERS_ARCHIVE.filter(p => state.completedPapers[p.id]).length;
-    document.getElementById('papersBadge').textContent = `${papersDone}/${PAST_PAPERS_ARCHIVE.length}`;
+    const activePapers = getActivePastPapersArchive();
+    const papersDone = activePapers.filter(p => state.completedPapers[p.id]).length;
+    document.getElementById('papersBadge').textContent = `${papersDone}/${activePapers.length}`;
 
     const scDone = allowedSc.filter((_, i) => state.completedShortcuts[`sc-${i}`]).length;
     const vivaDone = isNonItOnly() ? 0 : Object.values(state.completedViva || {}).filter(Boolean).length;
@@ -1055,17 +1083,16 @@
     `).join('');
 
     const mod = allowedMods.find(m => m.id === activeModuleSubj) || allowedMods[0];
-    const allRules = typeof RULES_MASTER_BANK !== 'undefined' ? RULES_MASTER_BANK : [];
-    const rules = allRules.filter(r => r.subject === mod.id);
+    const rules = getAllowedRules().filter(r => r.subject === mod.id);
     const rulesDone = rules.filter(r => (state.completedRules || {})[r.id]).length;
-    const fcs = FAST_FLASHCARDS.filter(c => c.subject === mod.id);
+    const fcs = getAllowedFlashcards().filter(c => c.subject === mod.id);
     const fcDone = fcs.filter(c => state.memorizedCards[c.id]).length;
-    const scs = SHORTCUTS_DATA.filter(s => s.subject === mod.id);
-    const notes = DEEP_NOTES.filter(n => n.subject === mod.id);
+    const scs = getAllowedShortcuts().filter(s => s.subject === mod.id);
+    const notes = getAllowedNotes().filter(n => n.subject === mod.id);
     const notesDone = notes.filter(n => state.readNotes[n.id]).length;
-    const mcqs = MCQ_BANK.filter(q => q.subject === mod.id);
+    const mcqs = getAllowedMcqs().filter(q => q.subject === mod.id);
     const mcqCorrect = mcqs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
-    const wrs = WRITTEN_QA_BANK.filter(w => w.subject === mod.id);
+    const wrs = getAllowedWritten().filter(w => w.subject === mod.id);
 
     // 2. Active Module Banner
     document.getElementById('activeModuleBanner').innerHTML = `
@@ -1373,7 +1400,7 @@
                 </div>
                 <span class="muted small">Q#${idx + 1} / ${filtered.length}</span>
               </div>
-              <div class="mcq-q">${escapeHtml(q.q)}</div>
+              <div class="mcq-q">${escapeHtml(formatQuestionText(q.q))}</div>
               <div class="mcq-options">
                 ${q.options.map((opt, optIdx) => {
                   let cls = 'mcq-opt';
@@ -1541,6 +1568,14 @@
     { id: 'buet', label: '⚡ BUET Pattern / PGCB / BPDB / DESCO', re: /buet|pgcb|bpdb|desco/i },
     { id: 'bcs', label: '🏛️ BCS / BPSC / Bank / BCC', re: /bcs|bpsc|bank|bcc/i }
   ];
+  const NONIT_PP_SOURCES = [
+    { id: 'all', label: 'All General Exams', re: null },
+    { id: 'bcs', label: '🏛️ BCS (40th–46th)', re: /bcs|bpsc/i },
+    { id: 'primary', label: '🏫 Primary Teacher', re: /primary/i },
+    { id: 'ntrca', label: '🎓 NTRCA', re: /ntrca/i },
+    { id: 'bank', label: '🏦 Bank (BB/Combined)', re: /bank/i },
+    { id: 'ministry', label: '📋 Ministry / Govt', re: /ministry|food|govt/i }
+  ];
   const PP_SUBJ_LABEL = { CSE: '💻 CSE', Bangla: '📖 বাংলা', English: '✍️ English', Math: '🧮 Math', GK: '🌍 GK' };
   let ppView = 'mcq';
   let ppSubj = 'all';
@@ -1556,7 +1591,7 @@
   let ppShownAns = {};
 
   function isPastPaperMcq(q) {
-    return /^mcq-(ppcse|ppnd|bp|kuet)-/.test(q.id);
+    return /^mcq-(ppcse|ppnd|bp|kuet|ppgen)-/.test(q.id);
   }
   function getPastMcqs() {
     return getAllowedMcqs().filter(isPastPaperMcq);
@@ -1565,8 +1600,11 @@
     return getAllowedWritten().filter(w => /^wr-pp(cse|nd)-/.test(w.id));
   }
   function mcqSourceTag(q) {
-    if (isNonItOnly()) return 'Past Job Exam';
     const m = q.q.match(/^\[([^\]]+)\]/);
+    if (isNonItOnly()) {
+      if (m && !/petrobangla|kuet|buet|bapex|gtcl|titas|pgcb|bpdb|desco|ap\b/i.test(m[1])) return m[1];
+      return 'General Job Exam';
+    }
     return m ? m[1] : (q.exam === 'KUET' ? 'KUET Pattern' : q.exam === 'Petrobangla' ? 'Petrobangla / BUET Pattern' : 'Petrobangla & KUET');
   }
   function mcqTextWithoutTag(q) {
@@ -1579,29 +1617,24 @@
   function renderPastPapers() {
     const pastMcqs = getPastMcqs();
     const pastWr = getPastWritten();
-    const papersDone = PAST_PAPERS_ARCHIVE.filter(p => state.completedPapers[p.id]).length;
+    const archive = getActivePastPapersArchive();
+    const papersDone = archive.filter(p => state.completedPapers[p.id]).length;
     const mcqCorrect = pastMcqs.filter(q => state.mcqAnswers[q.id] === q.ans).length;
     const mcqTried = pastMcqs.filter(q => state.mcqAnswers[q.id] !== undefined).length;
-    const paperQs = PAST_PAPERS_ARCHIVE.reduce((a, p) => a + p.questions.length, 0);
+    const paperQs = archive.reduce((a, p) => a + p.questions.length, 0);
 
-    document.getElementById('papersProgressPill').textContent = `${papersDone} / ${PAST_PAPERS_ARCHIVE.length} Papers Completed`;
-    const statsItems = isNonItOnly()
-      ? [
-          ['❓', pastMcqs.length, 'Past MCQs'],
-          ['✅', `${mcqCorrect}/${mcqTried}`, 'Your Score'],
-          ['✍️', pastWr.length, 'Written Solutions']
-        ]
-      : [
-          ['❓', pastMcqs.length, 'Past MCQs'],
-          ['✅', `${mcqCorrect}/${mcqTried}`, 'Your Score'],
-          ['📜', `${papersDone}/${PAST_PAPERS_ARCHIVE.length}`, 'Papers Done'],
-          ['📝', paperQs, 'Paper Solved Qs'],
-          ['✍️', pastWr.length, 'Written Solutions']
-        ];
+    document.getElementById('papersProgressPill').textContent = `${papersDone} / ${archive.length} Papers Completed`;
+    const statsItems = [
+      ['❓', pastMcqs.length, 'Past MCQs'],
+      ['✅', `${mcqCorrect}/${mcqTried}`, 'Your Score'],
+      ['📜', `${papersDone}/${archive.length}`, 'Papers Done'],
+      ['📝', paperQs, 'Paper Solved Qs'],
+      ['✍️', pastWr.length, 'Written Solutions']
+    ];
     document.getElementById('ppStatsRow').innerHTML = statsItems.map(([i, v, l]) => `<div class="pp-stat"><span>${i}</span><strong>${v}</strong><small>${l}</small></div>`).join('');
 
     document.getElementById('ppViewMcqCount').textContent = `${pastMcqs.length} questions • click to answer`;
-    document.getElementById('ppViewPaperCount').textContent = `${PAST_PAPERS_ARCHIVE.length} papers • ${paperQs} solved Qs`;
+    document.getElementById('ppViewPaperCount').textContent = `${archive.length} papers • ${paperQs} solved Qs`;
     document.getElementById('ppViewWrCount').textContent = `${pastWr.length} full model answers`;
     document.querySelectorAll('#ppViewSwitch .pp-view-btn').forEach(b => b.classList.toggle('active', b.dataset.ppView === ppView));
 
@@ -1614,7 +1647,8 @@
     const bySubj = pastMcqs.filter(q => ppSubj === 'all' || q.subject === ppSubj);
     const topics = [...new Set(bySubj.map(q => q.topic))].sort();
     if (ppTopic !== 'all' && !topics.includes(ppTopic)) ppTopic = 'all';
-    const src = PP_SOURCES.find(s => s.id === ppSource) || PP_SOURCES[0];
+    const activeSources = isNonItOnly() ? NONIT_PP_SOURCES : PP_SOURCES;
+    const src = activeSources.find(s => s.id === ppSource) || activeSources[0];
     const query = ppSearch.trim().toLowerCase();
 
     const filtered = bySubj.filter(q => {
@@ -1636,14 +1670,12 @@
           ${Object.keys(PP_SUBJ_LABEL).filter(isSubjectAllowed).map(s => ppPill('pp-subj', s, ppSubj, `${PP_SUBJ_LABEL[s]} (${pastMcqs.filter(q => q.subject === s).length})`)).join('')}
         </div>
       </div>
-      ${isNonItOnly() ? '' : `
       <div class="pp-filter-row">
         <span class="pp-filter-label">Exam</span>
         <div class="phase-pills">
-          ${PP_SOURCES.map(s => ppPill('pp-source', s.id, ppSource, s.label)).join('')}
+          ${activeSources.map(s => ppPill('pp-source', s.id, ppSource, s.label)).join('')}
         </div>
       </div>
-      `}
       <div class="pp-filter-row pp-filter-controls">
         <select id="ppTopicSelect" class="select-input">
           <option value="all">All Chapters (${topics.length})</option>
@@ -1699,11 +1731,17 @@
 
   function renderPpPapers() {
     const query = ppSearch.trim().toLowerCase();
-    const cats = [
-      ['all', 'All Papers'], ['Petrobangla/Gas', '⛽ Petrobangla & Gas'], ['KUET/University', '🎓 KUET & Universities'],
-      ['Power/BUET', '⚡ Power / BUET'], ['Bank/BPSC', '🏛️ BPSC & Bank']
-    ];
-    const filtered = PAST_PAPERS_ARCHIVE.filter(p => {
+    const archive = getActivePastPapersArchive();
+    const cats = isNonItOnly()
+      ? [
+          ['all', 'All Papers'], ['BCS', '🏛️ BCS'], ['Primary', '🏫 Primary Teacher'],
+          ['NTRCA', '🎓 NTRCA'], ['Bank', '🏦 Bank'], ['Ministry/Govt', '📋 Ministry / Govt']
+        ]
+      : [
+          ['all', 'All Papers'], ['Petrobangla/Gas', '⛽ Petrobangla & Gas'], ['KUET/University', '🎓 KUET & Universities'],
+          ['Power/BUET', '⚡ Power / BUET'], ['Bank/BPSC', '🏛️ BPSC & Bank']
+        ];
+    const filtered = archive.filter(p => {
       if (papersCat !== 'all' && p.category !== papersCat) return false;
       if (ppEra === '2021-2025' && p.year < 2021) return false;
       if (ppEra === '2016-2020' && (p.year < 2016 || p.year > 2020)) return false;
@@ -1716,8 +1754,8 @@
 
     document.getElementById('ppFilterBar').innerHTML = `
       <div class="pp-filter-row">
-        <span class="pp-filter-label">Organization</span>
-        <div class="phase-pills">${cats.map(([v, l]) => ppPill('pp-cat', v, papersCat, `${l} (${v === 'all' ? PAST_PAPERS_ARCHIVE.length : PAST_PAPERS_ARCHIVE.filter(p => p.category === v).length})`)).join('')}</div>
+        <span class="pp-filter-label">${isNonItOnly() ? 'Exam Type' : 'Organization'}</span>
+        <div class="phase-pills">${cats.map(([v, l]) => ppPill('pp-cat', v, papersCat, `${l} (${v === 'all' ? archive.length : archive.filter(p => p.category === v).length})`)).join('')}</div>
       </div>
       <div class="pp-filter-row pp-filter-controls">
         <select id="ppEraSelect" class="select-input">
@@ -1844,9 +1882,10 @@
       items: doneRules.map(r => ({ label: r.title, sub: `${r.subject} • ${r.chapter}`, unmarkType: 'rule', unmarkId: r.id }))
     });
 
-    const donePapers = PAST_PAPERS_ARCHIVE.filter(p => state.completedPapers[p.id]);
+    const activePapers = getActivePastPapersArchive();
+    const donePapers = activePapers.filter(p => state.completedPapers[p.id]);
     groups.push({
-      key: 'papers', title: `📜 Completed 20-Year Past Papers (${donePapers.length}/${PAST_PAPERS_ARCHIVE.length})`,
+      key: 'papers', title: `📜 Completed Past Papers (${donePapers.length}/${activePapers.length})`,
       items: donePapers.map(p => ({ label: `[${p.year}] ${p.org}`, sub: p.category, unmarkType: 'paper', unmarkId: p.id }))
     });
 
@@ -2611,7 +2650,20 @@
     const bySubj = (s, n) => pickDynamicQuestions(allowed.filter(q => q.subject === s), n);
     if (type === 'nonit_full') {
       return {
-        title: '🏛️ Full Non-IT Job Model Test (80 Qs)',
+        title: '🏛️ BCS Preliminary Pattern Mock (80 Qs)',
+        minutes: 60,
+        negMark: 0.5,
+        questions: shuffleArr([
+          ...bySubj('Bangla', 20),
+          ...bySubj('English', 20),
+          ...bySubj('Math', 20),
+          ...bySubj('GK', 20)
+        ])
+      };
+    }
+    if (type === 'nonit_primary') {
+      return {
+        title: '🏫 Primary Assistant Teacher Full Mock (80 Qs)',
         minutes: 60,
         negMark: 0.25,
         questions: shuffleArr([
@@ -3246,7 +3298,7 @@
       }
       const showAll = e.target.closest('[data-pp-showall]');
       if (showAll) {
-        const p = PAST_PAPERS_ARCHIVE.find(x => x.id === showAll.dataset.ppShowall);
+        const p = getActivePastPapersArchive().find(x => x.id === showAll.dataset.ppShowall);
         if (!p) return;
         const allShown = p.questions.every((_, i) => ppShownAns[`${p.id}-${i}`]);
         p.questions.forEach((_, i) => { ppShownAns[`${p.id}-${i}`] = !allShown; });
